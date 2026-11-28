@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://worksphere-api.onrender.com/api/:path*"
+      "destination": "https://worksphere-api-ku9x.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
