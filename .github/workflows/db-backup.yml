@@ -1,0 +1,69 @@
+name: Database Backup
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Database Backup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check configuration
+        id: cfg
+        env:
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$PROD_DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::Database Backup not configured yet, skipping"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL Client
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: |
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/keyrings/postgresql.gpg
+          echo "deb [signed-by=/etc/apt/keyrings/postgresql.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+          # Detect server major version and install matching client to avoid pg_dump version mismatch
+          PG_VERSION=$(psql "$PROD_DATABASE_URL" -t -A -c "SHOW server_version;" 2>/dev/null | awk -F'.' '{print $1}' | tr -d '[:space:]')
+          if [ -n "$PG_VERSION" ] && [ "$PG_VERSION" -ge 12 ] 2>/dev/null; then
+            echo "Detected PostgreSQL server major version: $PG_VERSION"
+            sudo apt-get install -y -qq "postgresql-client-$PG_VERSION"
+            if [ -d "/usr/lib/postgresql/$PG_VERSION/bin" ]; then
+              echo "/usr/lib/postgresql/$PG_VERSION/bin" >> $GITHUB_PATH
+            fi
+          fi
+
+      - name: Run pg_dump
+        if: steps.cfg.outputs.configured == 'true'
+        env:
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          BACKUP_FILE="db_backup_$(date +%Y%m%d_%H%M%S).dump"
+          pg_dump --version
+          pg_dump "$PROD_DATABASE_URL" --format=custom --schema=public --no-owner --no-privileges --file="$BACKUP_FILE"
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o "$BACKUP_FILE.gpg" "$BACKUP_FILE"
+          rm -f "$BACKUP_FILE"
+          echo "BACKUP_FILE=$BACKUP_FILE.gpg" >> $GITHUB_ENV
+
+      - name: Upload backup artifact
+        if: steps.cfg.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: "*.dump.gpg"
+          retention-days: 7
