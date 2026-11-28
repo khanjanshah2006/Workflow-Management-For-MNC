@@ -9,6 +9,10 @@ Usage (from backend/):
     python scripts/seed_wave3_demo.py
 
 All accounts share the password in env SEED_PASSWORD (default: Password@123).
+
+Only SQLite is seeded with the default password. Any other database needs
+SEED_ALLOW_NON_SQLITE=1 and a SEED_PASSWORD that is not a public demo password,
+and its tables must already exist (run `alembic upgrade head` first).
 """
 import json
 import os
@@ -16,6 +20,7 @@ import sys
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from typing import Mapping
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
@@ -53,7 +58,25 @@ from app.models.team import Team, TeamMember
 from app.models.user_account import UserAccount
 
 DEFAULT_PASSWORD = "Password@123"
+PUBLIC_DEMO_PASSWORDS = frozenset({"Password@123", "Admin@123"})
 PROJECT_CODE = "ALPHA-ERP"
+
+
+def resolve_seed_target(url: str, environ: Mapping[str, str]) -> str:
+    """Return the password to seed with, or exit if this database must not be seeded."""
+    if url.startswith("sqlite"):
+        return environ.get("SEED_PASSWORD") or DEFAULT_PASSWORD
+    if environ.get("SEED_ALLOW_NON_SQLITE") != "1":
+        sys.exit(
+            f"Refusing to seed {url.rsplit('@', 1)[-1]}: DATABASE_URL is not SQLite. "
+            "Set SEED_ALLOW_NON_SQLITE=1 to seed a non-SQLite database deliberately."
+        )
+    password = environ.get("SEED_PASSWORD", "").strip()
+    if not password:
+        sys.exit("SEED_PASSWORD is required for a non-SQLite database.")
+    if password in PUBLIC_DEMO_PASSWORDS:
+        sys.exit("SEED_PASSWORD must not be a public demo password.")
+    return password
 
 
 def _get_or_create(db: Session, model, lookup: dict, **values):
@@ -270,14 +293,19 @@ def seed_wave3_demo(db: Session, today: date | None = None, password: str | None
 
 
 def main() -> None:
+    url = os.environ["DATABASE_URL"]
+    password = resolve_seed_target(url, os.environ)
+
     from app.db.base import Base
     from app.db.session import SessionLocal, engine
 
-    Base.metadata.create_all(bind=engine)
+    if url.startswith("sqlite"):
+        Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        seed_wave3_demo(db)
-        print("Wave 3 demo data seeded. All demo accounts use SEED_PASSWORD (default Password@123).")
+        seed_wave3_demo(db, password=password)
+        default_note = " (default Password@123)" if url.startswith("sqlite") else ""
+        print(f"Wave 3 demo data seeded. All demo accounts use SEED_PASSWORD{default_note}.")
     except Exception:
         db.rollback()
         raise

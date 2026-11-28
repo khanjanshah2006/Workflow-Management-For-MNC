@@ -20,6 +20,13 @@ from app.core.security import hash_password
 
 
 def seed():
+    # Every password below is public, so the guard is run with that password: it allows SQLite only.
+    if not os.environ["DATABASE_URL"].startswith("sqlite"):
+        sys.exit(
+            "seed_test_users.py uses the public demo passwords, so it only seeds SQLite. "
+            "For another database use scripts/seed_rich_demo.py with SEED_ALLOW_NON_SQLITE=1 "
+            "and a private SEED_PASSWORD."
+        )
     print("Ensuring database tables exist...")
     Base.metadata.create_all(bind=engine)
 
