@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: worksphere-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
+    healthCheckPath: /health
+    envVars:
+      - { key: ENV, value: production }
+      - { key: PYTHON_VERSION, value: 3.12.7 }
+      # Set in the Render dashboard (sync: false), not stored here.
+      - { key: DATABASE_URL, sync: false }
+      - { key: JWT_SECRET_KEY, generateValue: true }
+      # Set in the Render dashboard (sync: false), not stored here.
+      - { key: CORS_ORIGINS, sync: false }
+      # Set in the Render dashboard (sync: false), not stored here.
+      # JOB_TOKEN must equal the GitHub secret JOB_TOKEN.
+      - { key: JOB_TOKEN, sync: false }
+      - { key: COOKIE_SECURE, value: "true" }
+      - { key: COOKIE_SAMESITE, value: lax }
+      - { key: ENFORCE_ADMIN_MFA, value: "true" }
+      # Set ENABLE_DOCS to false after the demo.
+      - { key: ENABLE_DOCS, value: "true" }
+      - { key: FORWARDED_ALLOW_IPS, value: "*" }
+      - { key: DB_POOL_SIZE, value: "3" }
+      - { key: DB_MAX_OVERFLOW, value: "2" }

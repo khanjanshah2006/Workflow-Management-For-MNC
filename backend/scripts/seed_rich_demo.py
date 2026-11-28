@@ -71,6 +71,7 @@ from scripts.seed_wave3_demo import (
     _account,
     _business_days,
     _get_or_create,
+    resolve_seed_target,
     seed_wave3_demo,
 )
 
@@ -1505,20 +1506,18 @@ def seed_rich_demo(db: Session, today: date | None = None, password: str | None 
 
 def main() -> None:
     url = os.environ["DATABASE_URL"]
-    if not url.startswith("sqlite") and os.getenv("SEED_ALLOW_NON_SQLITE") != "1":
-        sys.exit(
-            f"Refusing to seed {url.split('@')[-1]}: DATABASE_URL is not SQLite. "
-            "Set SEED_ALLOW_NON_SQLITE=1 to seed it deliberately."
-        )
+    password = resolve_seed_target(url, os.environ)
 
     from app.db.base import Base
     from app.db.session import SessionLocal, engine
 
-    Base.metadata.create_all(bind=engine)
+    if url.startswith("sqlite"):
+        Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        seed_rich_demo(db)
-        print("Rich demo data seeded. All demo accounts use SEED_PASSWORD (default Password@123).")
+        seed_rich_demo(db, password=password)
+        default_note = " (default Password@123)" if url.startswith("sqlite") else ""
+        print(f"Rich demo data seeded. All demo accounts use SEED_PASSWORD{default_note}.")
     except Exception:
         db.rollback()
         raise
