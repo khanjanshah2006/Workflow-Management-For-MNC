@@ -43,8 +43,14 @@ def test_development_allows_defaults():
     dev = Settings.from_env({}).validate()
     assert not dev.is_production
     assert dev.jwt_secret_key == DEFAULT_JWT_SECRET
-    assert dev.cors_origins == ["http://localhost:5173"]
+    assert dev.cors_origins == ["http://localhost:5173", "http://127.0.0.1:5173"]
     assert dev.database_url.startswith("postgresql+psycopg2://")
+
+
+def test_default_cors_origins_include_loopback():
+    expected = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    assert Settings().cors_origins == expected
+    assert Settings.from_env({}).cors_origins == expected
 
 
 def test_cors_origins_parsed_from_env():

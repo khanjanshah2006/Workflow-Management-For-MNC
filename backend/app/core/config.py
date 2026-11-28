@@ -21,6 +21,7 @@ load_dotenv()
 
 DEFAULT_JWT_SECRET = "your-secret-key-change-in-production"
 DEFAULT_DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/postgres"
+DEFAULT_CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 MIN_JWT_SECRET_LENGTH = 32
 VALID_SAMESITE = ("lax", "strict", "none")
 
@@ -68,7 +69,7 @@ class Settings:
     job_token: str = ""
 
     # HTTP
-    cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173"])
+    cors_origins: list[str] = field(default_factory=lambda: list(DEFAULT_CORS_ORIGINS))
     cookie_secure: bool = False
     cookie_samesite: str = "lax"
     enable_docs: bool = True
@@ -109,7 +110,7 @@ class Settings:
             refresh_token_expire_days=_int(e.get("REFRESH_TOKEN_EXPIRE_DAYS"), 7),
             enforce_admin_mfa=_bool(e.get("ENFORCE_ADMIN_MFA"), False),
             job_token=e.get("JOB_TOKEN") or "",
-            cors_origins=cors or ["http://localhost:5173"],
+            cors_origins=cors or list(DEFAULT_CORS_ORIGINS),
             cookie_secure=_bool(e.get("COOKIE_SECURE"), False),
             cookie_samesite=(e.get("COOKIE_SAMESITE") or "lax").strip().lower(),
             enable_docs=_bool(e.get("ENABLE_DOCS"), True),
