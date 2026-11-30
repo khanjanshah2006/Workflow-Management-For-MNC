@@ -7,6 +7,7 @@ import ApproveLeaveModal from "./ApproveLeaveModal";
 import RejectLeaveModal from "./RejectLeaveModal";
 import "../leave/leave.css";
 import "./leaveTriage.css";
+import Icon from "../../components/ui/Icon";
 
 /**
  * TeamLeaveTriagePage Component (US-14, US-16, US-17 / Issue #106)
@@ -157,7 +158,7 @@ export default function TeamLeaveTriagePage() {
       {toast && (
         <div className="leave-toast-container" role="status" aria-live="polite">
           <div className={`leave-toast leave-toast-${toast.type}`}>
-            <span>✓ {toast.message}</span>
+            <span><Icon name="check" size={14} /> {toast.message}</span>
             <button
               type="button"
               className="leave-toast-close"
@@ -204,7 +205,7 @@ export default function TeamLeaveTriagePage() {
             </select>
           </div>
 
-          <div style={{ fontSize: "13px", color: "#64748b", fontWeight: "600" }}>
+          <div style={{ fontSize: "13px", color: "var(--ws-text-2)", fontWeight: "600" }}>
             Total in queue: {total}
           </div>
         </div>
@@ -212,7 +213,7 @@ export default function TeamLeaveTriagePage() {
         {/* Loading State */}
         {isLoading && (
           <div className="leave-empty-state" aria-busy="true">
-            <div className="empty-state-icon">⏳</div>
+            <div className="empty-state-icon"><Icon name="audit" size={24} /></div>
             <p className="empty-state-title">Loading leave review queue...</p>
           </div>
         )}
@@ -220,7 +221,7 @@ export default function TeamLeaveTriagePage() {
         {/* Error State */}
         {isError && (
           <div className="leave-empty-state">
-            <div className="empty-state-icon">⚠️</div>
+            <div className="empty-state-icon"><Icon name="risk" size={14} /></div>
             <p className="empty-state-title">Unable to load leave queue</p>
             <p className="empty-state-desc">{error?.message || "Server error occurred"}</p>
             <button
@@ -236,7 +237,7 @@ export default function TeamLeaveTriagePage() {
         {/* Empty State */}
         {!isLoading && !isError && items.length === 0 && (
           <div className="leave-empty-state" data-testid="triage-empty-state">
-            <div className="empty-state-icon">🎉</div>
+            <div className="empty-state-icon"><Icon name="check" size={14} /></div>
             <p className="empty-state-title">No leave requests pending review</p>
             <p className="empty-state-desc">
               {statusFilter === "PENDING"
@@ -273,10 +274,10 @@ export default function TeamLeaveTriagePage() {
                       <tr key={req.leave_id} data-testid={`triage-row-${req.leave_id}`}>
                         <td>
                           <div style={{ display: "flex", flexDirection: "column" }}>
-                            <strong style={{ color: "#0f172a" }}>
+                            <strong style={{ color: "var(--ws-text)" }}>
                               {req.employee_name || `Employee #${req.employee_id || req.emp_id}`}
                             </strong>
-                            <span style={{ fontSize: "11px", color: "#64748b" }}>
+                            <span style={{ fontSize: "11px", color: "var(--ws-text-2)" }}>
                               Emp ID #{req.employee_id || req.emp_id}
                             </span>
                           </div>
@@ -308,11 +309,11 @@ export default function TeamLeaveTriagePage() {
                           >
                             {hasConflicts ? (
                               <>
-                                <span>⚠️</span> {conflictCount} {conflictCount === 1 ? "conflict" : "conflicts"}
+                                <span><Icon name="risk" size={14} /></span> {conflictCount} {conflictCount === 1 ? "conflict" : "conflicts"}
                               </>
                             ) : (
                               <>
-                                <span>✓</span> 0 conflicts
+                                <span><Icon name="check" size={14} /></span> 0 conflicts
                               </>
                             )}
                           </span>
@@ -327,9 +328,9 @@ export default function TeamLeaveTriagePage() {
                               fontSize: "11px",
                               fontWeight: "700",
                               textTransform: "uppercase",
-                              background: statusStr === "PENDING" ? "#fffbeb" : statusStr === "APPROVED" ? "#ecfdf5" : "#fef2f2",
-                              color: statusStr === "PENDING" ? "#92400e" : statusStr === "APPROVED" ? "#065f46" : "#991b1b",
-                              border: `1px solid ${statusStr === "PENDING" ? "#fde68a" : statusStr === "APPROVED" ? "#a7f3d0" : "#fecaca"}`,
+                              background: statusStr === "PENDING" ? "var(--ws-warn-bg)" : statusStr === "APPROVED" ? "var(--ws-success-bg)" : "var(--ws-danger-bg)",
+                              color: statusStr === "PENDING" ? "var(--ws-warn-fg)" : statusStr === "APPROVED" ? "var(--ws-success-fg)" : "var(--ws-danger-fg)",
+                              border: `1px solid ${statusStr === "PENDING" ? "var(--ws-warn-bg)" : statusStr === "APPROVED" ? "var(--ws-success-bg)" : "var(--ws-danger-bg)"}`,
                             }}
                           >
                             {statusStr}
@@ -337,7 +338,7 @@ export default function TeamLeaveTriagePage() {
                         </td>
 
                         <td>
-                          <span style={{ fontSize: "12px", color: "#64748b" }}>
+                          <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
                             {req.applied_at ? String(req.applied_at).split("T")[0] : "—"}
                           </span>
                         </td>
@@ -375,7 +376,7 @@ export default function TeamLeaveTriagePage() {
                 >
                   ← Previous
                 </button>
-                <span style={{ fontSize: "13px", fontWeight: "600", color: "#334155" }}>
+                <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--ws-text)" }}>
                   Page {page} of {totalPages}
                 </span>
                 <button

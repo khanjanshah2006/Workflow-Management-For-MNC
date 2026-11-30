@@ -10,6 +10,7 @@ import ReassignTaskModal from "./ReassignTaskModal";
 import TaskReviewQueue from "./TaskReviewQueue";
 import ReviewDecisionModal from "./ReviewDecisionModal";
 import "./teamLead.css";
+import Icon from "../../components/ui/Icon";
 
 const STATUS_COLUMNS = [
   { key: "TODO", label: "To Do", badgeClass: "badge-status-todo" },
@@ -226,9 +227,9 @@ export default function TeamLeadTaskWorkspace() {
         </header>
 
         <div className="empty-workspace-state" style={{ textAlign: "center", padding: "60px 20px" }}>
-          <div style={{ fontSize: "3rem", marginBottom: "16px" }}>👥</div>
+          <div style={{ marginBottom: "16px", color: "var(--ws-text-2)" }}><Icon name="people" size={32} /></div>
           <h2>You don't lead an active team yet</h2>
-          <p style={{ color: "#64748b", maxWidth: "480px", margin: "8px auto" }}>
+          <p style={{ color: "var(--ws-text-2)", maxWidth: "480px", margin: "8px auto" }}>
             Once an administrator or project manager assigns you to lead a team, your team workspace, roster, and task review queue will appear here.
           </p>
         </div>
@@ -241,7 +242,7 @@ export default function TeamLeadTaskWorkspace() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="workspace-toast-banner" role="status" aria-live="polite">
-          <span>✓</span>
+          <span><Icon name="check" size={14} /></span>
           <span>{toastMessage}</span>
         </div>
       )}
@@ -368,7 +369,7 @@ export default function TeamLeadTaskWorkspace() {
               onClick={() => setViewMode("TABLE")}
               title="Table view"
             >
-              ☰ Table
+              <Icon name="list" size={14} /> Table
             </button>
           </div>
         )}
@@ -380,7 +381,7 @@ export default function TeamLeadTaskWorkspace() {
           {/* Board Filter Toolbar */}
           <div className="board-toolbar">
             <div className="toolbar-search-wrapper">
-              <span className="search-icon">🔍</span>
+              <span className="search-icon"><Icon name="search" size={14} /></span>
               <input
                 type="text"
                 className="form-control queue-search-input"
@@ -394,7 +395,7 @@ export default function TeamLeadTaskWorkspace() {
                   onClick={() => setSearchQuery("")}
                   title="Clear search"
                 >
-                  ✕
+                  <Icon name="close" size={14} />
                 </button>
               )}
             </div>
@@ -456,7 +457,7 @@ export default function TeamLeadTaskWorkspace() {
           {/* Error Banner */}
           {isTasksError && (
             <div className="alert-banner alert-banner-danger" role="alert">
-              <span className="alert-icon">⚠️</span>
+              <span className="alert-icon"><Icon name="risk" size={14} /></span>
               <span>{tasksError?.message || "Failed to load project tasks."}</span>
             </div>
           )}

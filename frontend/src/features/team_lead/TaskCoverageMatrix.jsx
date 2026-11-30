@@ -16,7 +16,7 @@ import { coverageLabel } from "./leaveTriageUtils";
 export default function TaskCoverageMatrix({ coverage = [] }) {
   if (!Array.isArray(coverage) || coverage.length === 0) {
     return (
-      <div className="coverage-matrix-card" style={{ padding: "16px", textAlign: "center", color: "#64748b", fontSize: "13px" }}>
+      <div className="coverage-matrix-card" style={{ padding: "16px", textAlign: "center", color: "var(--ws-text-2)", fontSize: "13px" }}>
         No teammate coverage data available.
       </div>
     );
@@ -56,7 +56,7 @@ export default function TaskCoverageMatrix({ coverage = [] }) {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                 <span className="coverage-member-name">{member.full_name}</span>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>
+                <span style={{ fontSize: "11px", color: "var(--ws-text-2)" }}>
                   Emp ID #{member.emp_id}
                 </span>
               </div>
