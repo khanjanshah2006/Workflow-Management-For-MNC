@@ -1,6 +1,17 @@
 import React from "react";
 import { statusBarSegments } from "./pmRiskUtils";
 
+// Chart fills follow the design tokens (STATUS_BAR_CONFIG colours stay for existing consumers).
+const STATUS_FILL = {
+  DONE: "var(--ws-success-fg)",
+  IN_REVIEW: "var(--ws-warn-fg)",
+  IN_PROGRESS: "var(--ws-info-fg)",
+  TODO: "var(--ws-neutral-fg)",
+  BLOCKED: "var(--ws-danger-fg)",
+  REJECTED: "var(--ws-reject-fg)",
+};
+const fillFor = (seg) => STATUS_FILL[seg.status] || "var(--ws-text-3)";
+
 /**
  * ProjectKPICards Component (US-23 / S5)
  *
@@ -68,7 +79,7 @@ export default function ProjectKPICards({ dashboard = null }) {
                 <div
                   key={seg.status}
                   className={`pm-stacked-segment ${seg.className}`}
-                  style={{ width: `${seg.pct}%`, backgroundColor: seg.color }}
+                  style={{ width: `${seg.pct}%`, backgroundColor: fillFor(seg) }}
                   title={`${seg.label}: ${seg.count} (${seg.pct}%)`}
                 />
               ) : null
@@ -79,7 +90,7 @@ export default function ProjectKPICards({ dashboard = null }) {
           <div className="pm-status-legend">
             {segments.map((seg) => (
               <div key={seg.status} className="pm-legend-item">
-                <span className="pm-legend-dot" style={{ backgroundColor: seg.color }} />
+                <span className="pm-legend-dot" style={{ backgroundColor: fillFor(seg) }} />
                 <span className="pm-legend-label">{seg.label}</span>
                 <span className="pm-legend-count">{seg.count}</span>
               </div>

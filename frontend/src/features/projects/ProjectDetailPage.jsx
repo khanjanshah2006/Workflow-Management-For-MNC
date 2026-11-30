@@ -298,9 +298,9 @@ export default function ProjectDetailPage() {
             marginBottom: 16,
             padding: "12px 18px",
             borderRadius: 8,
-            borderLeft: "4px solid #10b981",
-            background: "#ecfdf5",
-            color: "#065f46",
+            borderLeft: "4px solid var(--ws-success-fg)",
+            background: "var(--ws-success-bg)",
+            color: "var(--ws-success-fg)",
           }}
           role="status"
         >

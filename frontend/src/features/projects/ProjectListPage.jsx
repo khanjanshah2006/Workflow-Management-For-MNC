@@ -433,7 +433,7 @@ export default function ProjectListPage() {
                 {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalCount)}
               </strong>{" "}
               of <strong>{totalCount}</strong> projects
-              {isFetching && <span style={{ marginLeft: 8, color: "#8791a5" }}>(refreshing...)</span>}
+              {isFetching && <span style={{ marginLeft: 8, color: "var(--ws-text-3)" }}>(refreshing...)</span>}
             </div>
 
             <div className="pagination-actions">
@@ -445,7 +445,7 @@ export default function ProjectListPage() {
               >
                 ← Previous
               </button>
-              <span style={{ fontSize: 12, color: "#647087" }}>
+              <span style={{ fontSize: 12, color: "var(--ws-text-2)" }}>
                 Page {page + 1} of {totalPages}
               </span>
               <button
