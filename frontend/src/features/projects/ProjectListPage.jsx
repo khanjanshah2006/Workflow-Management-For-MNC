@@ -6,6 +6,7 @@ import { useSession, canCreateProject } from "../../auth/session";
 import CreateProjectModal from "./CreateProjectModal";
 import "./projects.css";
 
+import { WsIcon } from "./ws/WsUi.jsx";
 const PAGE_SIZE = 20;
 
 const STATUS_OPTIONS = [
@@ -133,7 +134,7 @@ export default function ProjectListPage() {
         </p>
 
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><WsIcon name="lock" size={24} /></div>
           <h2>Authentication Required</h2>
           <p>
             An active WorkSphere session is required to view enterprise project records and
@@ -210,7 +211,7 @@ export default function ProjectListPage() {
               onClick={() => setSearchQuery("")}
               aria-label="Clear search input"
             >
-              ✕
+              <WsIcon name="close" size={14} strokeWidth={2} />
             </button>
           )}
         </div>
@@ -252,7 +253,7 @@ export default function ProjectListPage() {
         {/* Error State */}
         {!isLoading && isError && (
           <div className="state-panel" role="alert">
-            <div className="state-icon state-icon-error">⚠</div>
+            <div className="state-icon state-icon-error"><WsIcon name="alert" size={24} /></div>
             <h3>Unable to Load Projects</h3>
             <p>{error?.message || "An unexpected error occurred while loading projects."}</p>
             <button
@@ -286,7 +287,7 @@ export default function ProjectListPage() {
         {/* Empty State: Filter / Search produced no results */}
         {!isLoading && !isError && projectCount > 0 && filteredProjects.length === 0 && (
           <div className="state-panel">
-            <div className="state-icon state-icon-info">🔍</div>
+            <div className="state-icon state-icon-info"><WsIcon name="search" size={24} /></div>
             <h3>No Matching Projects</h3>
             <p>
               No projects match your current filter criteria. Try adjusting your search query or status filter.

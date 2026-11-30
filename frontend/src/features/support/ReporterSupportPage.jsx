@@ -8,6 +8,7 @@ import ReopenTicketModal from "./ReopenTicketModal.jsx";
 import TicketDetailDrawer from "./TicketDetailDrawer.jsx";
 import "./support.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ReporterSupportPage (US-26: Employee Support Portal / S8-FE-3)
  *
@@ -236,7 +237,7 @@ export default function ReporterSupportPage() {
         <div className="support-header-actions">
           {isItStaff && (
             <Link to="/it-support" className="btn-refresh" style={{ textDecoration: "none" }}>
-              🛠 Go to IT Triage Queue
+              <WsIcon name="settings" size={14} /> Go to IT Triage Queue
             </Link>
           )}
           <button
@@ -246,7 +247,7 @@ export default function ReporterSupportPage() {
             disabled={isRefreshing || isLoading}
             title="Refresh ticket list"
           >
-            <span aria-hidden="true">{isRefreshing ? "⏳" : "🔄"}</span>
+            <span aria-hidden="true"><WsIcon name={isRefreshing ? "pending" : "refresh"} size={14} /></span>
             {isRefreshing ? "Refreshing..." : "Refresh"}
           </button>
           <button
@@ -269,7 +270,7 @@ export default function ReporterSupportPage() {
             onClick={() => setToastMessage(null)}
             aria-label="Dismiss message"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
       )}
@@ -284,7 +285,7 @@ export default function ReporterSupportPage() {
             onClick={() => setErrorMessage(null)}
             aria-label="Dismiss error"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
       )}
@@ -292,7 +293,7 @@ export default function ReporterSupportPage() {
       {/* Summary KPI Cards */}
       <div className="support-metrics-strip" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-open" aria-hidden="true">📋</div>
+          <div className="metric-icon-bubble metric-bubble-open" aria-hidden="true"><WsIcon name="report" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.total}</span>
             <span className="metric-label">Total Tickets</span>
@@ -300,7 +301,7 @@ export default function ReporterSupportPage() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-progress" aria-hidden="true">⚙️</div>
+          <div className="metric-icon-bubble metric-bubble-progress" aria-hidden="true"><WsIcon name="settings" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.active}</span>
             <span className="metric-label">Active / In Progress</span>
@@ -308,7 +309,7 @@ export default function ReporterSupportPage() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-resolved" aria-hidden="true">✅</div>
+          <div className="metric-icon-bubble metric-bubble-resolved" aria-hidden="true"><WsIcon name="check" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.resolved}</span>
             <span className="metric-label">Resolved / Closed</span>
@@ -320,7 +321,7 @@ export default function ReporterSupportPage() {
       <div className="ticket-filter-bar" role="search" aria-label="My ticket filters" style={{ marginBottom: "20px" }}>
         <div className="filter-search-group">
           <div className="search-input-wrapper">
-            <span className="search-icon" aria-hidden="true">🔍</span>
+            <span className="search-icon" aria-hidden="true"><WsIcon name="search" size={14} /></span>
             <input
               type="search"
               className="filter-search-input"
@@ -336,7 +337,7 @@ export default function ReporterSupportPage() {
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
               >
-                ✕
+                <WsIcon name="close" size={14} strokeWidth={2} />
               </button>
             )}
           </div>
@@ -391,7 +392,7 @@ export default function ReporterSupportPage() {
         </div>
       ) : filteredTickets.length === 0 ? (
         <div className="table-empty-state">
-          <div className="empty-icon" aria-hidden="true">🎫</div>
+          <div className="empty-icon" aria-hidden="true"><WsIcon name="ticket" size={24} /></div>
           <h3>No Support Tickets Found</h3>
           <p>
             {tickets.length === 0
@@ -453,7 +454,7 @@ export default function ReporterSupportPage() {
                     </td>
 
                     <td className="td-sla">
-                      <span style={{ fontSize: "12px", color: "#64748b" }}>
+                      <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
                         {formatTimestamp(ticket.updated_at || ticket.created_at)}
                       </span>
                     </td>
@@ -464,14 +465,14 @@ export default function ReporterSupportPage() {
                           <button
                             type="button"
                             className="btn-action-takeover"
-                            style={{ background: "#fef3c7", borderColor: "#fde68a", color: "#92400e" }}
+                            style={{ background: "var(--ws-warn-bg)", borderColor: "var(--ws-warn-fg)", color: "var(--ws-warn-fg)" }}
                             onClick={(e) => {
                               e.stopPropagation();
                               setReopenModalTicket(ticket);
                             }}
                             title="Reopen ticket"
                           >
-                            🔄 Reopen
+                            <WsIcon name="refresh" size={14} /> Reopen
                           </button>
                         )}
 

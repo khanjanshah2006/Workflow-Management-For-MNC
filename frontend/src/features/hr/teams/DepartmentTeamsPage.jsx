@@ -13,6 +13,7 @@ import TeamFormModal from "./TeamFormModal.jsx";
 import TeamDetailDrawer from "./TeamDetailDrawer.jsx";
 import "./teams.css";
 
+import { WsIcon } from "../../projects/ws/WsUi.jsx";
 /**
  * DepartmentTeamsPage (Issue var(--ws-success-fg) — S1-FE-2)
  *
@@ -101,7 +102,7 @@ export default function DepartmentTeamsPage() {
           not have permissions to manage department teams.
         </p>
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><WsIcon name="lock" size={24} /></div>
           <h2>Restricted View</h2>
           <p>
             Department team management is restricted to Human Resources (HR)
@@ -227,7 +228,7 @@ export default function DepartmentTeamsPage() {
         <main className="dt-content">
           {isTeamsLoading ? (
             <div className="dt-loading-state">
-              <div className="dt-loading-icon">⏳</div>
+              <div className="dt-loading-icon"><WsIcon name="pending" size={14} /></div>
               <p>Loading teams...</p>
             </div>
           ) : isTeamsError ? (
@@ -246,7 +247,7 @@ export default function DepartmentTeamsPage() {
             </div>
           ) : teams.length === 0 ? (
             <div className="dt-empty-state">
-              <div className="dt-empty-icon">👥</div>
+              <div className="dt-empty-icon"><WsIcon name="people" size={24} /></div>
               <h3>No teams found</h3>
               <p>
                 {showDisbanded
@@ -300,9 +301,9 @@ export default function DepartmentTeamsPage() {
                     </p>
 
                     <div className="dt-team-meta">
-                      <span>👤 {team.lead_name || "Unassigned"}</span>
+                      <span><WsIcon name="user" size={14} /> {team.lead_name || "Unassigned"}</span>
                       <span>
-                        👥 {team.member_count !== undefined ? team.member_count : 0} members
+                        <WsIcon name="people" size={14} /> {team.member_count !== undefined ? team.member_count : 0} members
                       </span>
                     </div>
                   </div>

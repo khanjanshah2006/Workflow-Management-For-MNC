@@ -1,6 +1,7 @@
 import { calculateSLA } from "../../api/supportApi.js";
 import { allowedActions, ACTIONS } from "./ticketStatusUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * TicketQueueTable Component (US-27: IT Support Triage Queue)
  *
@@ -40,15 +41,15 @@ function PriorityBadge({ priority }) {
   };
 
   const icons = {
-    CRITICAL: "🔴",
-    HIGH: "🟠",
-    MEDIUM: "🔵",
-    LOW: "⚪",
+    CRITICAL: "critical",
+    HIGH: "high",
+    MEDIUM: "medium",
+    LOW: "low",
   };
 
   return (
     <span className={`badge-priority ${classes[p] || classes.MEDIUM}`} title={`Priority: ${p}`}>
-      <span className="badge-dot" aria-hidden="true">{icons[p]}</span>
+      <WsIcon name={icons[p] || "medium"} size={12} strokeWidth={2.2} />
       {p}
     </span>
   );
@@ -145,7 +146,7 @@ export default function TicketQueueTable({
   if (!tickets || tickets.length === 0) {
     return (
       <div className="table-empty-state">
-        <div className="empty-icon" aria-hidden="true">📋</div>
+        <div className="empty-icon" aria-hidden="true"><WsIcon name="report" size={24} /></div>
         <h3>No Tickets Found</h3>
         <p>No support tickets match your active filter criteria. Try adjusting your filters or search terms.</p>
       </div>
@@ -308,7 +309,7 @@ export default function TicketQueueTable({
                       <StatusBadge status={ticket.status} />
                       {isEscalatedWaiting && (
                         <span className="badge-awaiting-sysadmin" title="Awaiting SysAdmin resolution or takeover">
-                          ⏳ Awaiting SysAdmin
+                          <WsIcon name="pending" size={14} /> Awaiting SysAdmin
                         </span>
                       )}
                     </div>
@@ -319,7 +320,7 @@ export default function TicketQueueTable({
                     <div className="assignee-cell">
                       {ticket.assigned_to || ticket.assignee_name ? (
                         <span className="assignee-name" title={ticket.assignee_email || ""}>
-                          👤 {ticket.assignee_name || "Specialist"}
+                          <WsIcon name="user" size={14} /> {ticket.assignee_name || "Specialist"}
                           {isAssignedToMe && <span className="assignee-self-badge">(You)</span>}
                         </span>
                       ) : (

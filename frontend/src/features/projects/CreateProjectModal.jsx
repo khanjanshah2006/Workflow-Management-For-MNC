@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createProject } from "../../api/projectsApi";
 import { isAdmin } from "../../auth/session";
 
+import { WsIcon } from "./ws/WsUi.jsx";
 /**
  * Inner dialog component for creating a new project.
  * Mounts when the modal is open, ensuring clean state on every invocation.
@@ -220,7 +221,7 @@ function CreateProjectDialog({ onClose, currentUser }) {
             disabled={mutation.isPending}
             aria-label="Close dialog"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
@@ -228,7 +229,7 @@ function CreateProjectDialog({ onClose, currentUser }) {
           <div className="modal-body">
             {generalError && (
               <div className="modal-alert modal-alert-error" role="alert">
-                <span className="modal-alert-icon" aria-hidden="true">⚠</span>
+                <span className="modal-alert-icon" aria-hidden="true"><WsIcon name="alert" size={14} /></span>
                 <span>{generalError}</span>
               </div>
             )}

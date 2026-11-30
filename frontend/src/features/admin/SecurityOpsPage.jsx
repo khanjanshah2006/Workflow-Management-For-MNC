@@ -7,8 +7,11 @@ import AnomalyAlertsBanner from "./AnomalyAlertsBanner";
 import SystemParamsTable from "./SystemParamsTable";
 import ActiveGrantsTable from "./ActiveGrantsTable";
 import ElevatedAccessModal from "./ElevatedAccessModal";
+import AuditLogPanel from "./AuditLogPanel";
+import BackupsPanel from "./BackupsPanel";
 import "./admin.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * SecurityOpsPage Component (GitHub Issue #81 / S9-FE-1)
  *
@@ -51,18 +54,18 @@ export function SecurityOpsPage() {
                 width: "64px",
                 height: "64px",
                 borderRadius: "50%",
-                background: "#fef2f2",
-                color: "#dc2626",
+                background: "var(--ws-danger-bg)",
+                color: "var(--ws-danger-fg)",
                 display: "grid",
                 placeItems: "center",
                 fontSize: "30px",
               }}
             >
-              🔒
+              <WsIcon name="lock" size={14} />
             </div>
 
             <div style={{ maxWidth: "520px" }}>
-              <span className="modal-eyebrow" style={{ color: "#dc2626" }}>
+              <span className="modal-eyebrow" style={{ color: "var(--ws-danger-fg)" }}>
                 RBAC PROTECTED · PLATFORM ADMINISTRATORS ONLY
               </span>
               <h1
@@ -70,13 +73,13 @@ export function SecurityOpsPage() {
                 style={{
                   fontSize: "22px",
                   fontWeight: 750,
-                  color: "#0f172a",
+                  color: "var(--ws-accent-ink)",
                   margin: "8px 0 10px",
                 }}
               >
                 Access Restricted
               </h1>
-              <p style={{ fontSize: "14px", color: "#64748b", lineHeight: "1.55", margin: 0 }}>
+              <p style={{ fontSize: "14px", color: "var(--ws-text-2)", lineHeight: "1.55", margin: 0 }}>
                 The Security Operations Admin Console is reserved for platform administrators:{" "}
                 <strong>ADMIN</strong> and <strong>SYSTEM_ADMIN</strong>. <strong>PM</strong>, or other roles
                 do not possess the required privilege level. Current account:{" "}
@@ -117,7 +120,7 @@ export function SecurityOpsPage() {
               onClick={() => setIsGrantModalOpen(true)}
               style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
             >
-              <span aria-hidden="true">⚡</span> Grant Elevated Access
+              <span aria-hidden="true"><WsIcon name="bolt" size={14} /></span> Grant Elevated Access
             </button>
           </div>
         </header>
@@ -130,6 +133,12 @@ export function SecurityOpsPage() {
 
         {/* 3. Global System Parameters Configuration (US-46) */}
         <SystemParamsTable />
+
+        {/* 4. Audit log search and export (US-30, US-47) */}
+        <AuditLogPanel />
+
+        {/* 5. Backups: health and run now (US-50) */}
+        <BackupsPanel />
 
         {/* Elevated Access Granting Modal */}
         <ElevatedAccessModal

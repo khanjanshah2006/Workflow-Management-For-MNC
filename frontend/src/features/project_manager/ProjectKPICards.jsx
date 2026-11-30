@@ -1,6 +1,7 @@
 import React from "react";
 import { statusBarSegments } from "./pmRiskUtils";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 // Chart fills follow the design tokens (STATUS_BAR_CONFIG colours stay for existing consumers).
 const STATUS_FILL = {
   DONE: "var(--ws-success-fg)",
@@ -103,7 +104,7 @@ export default function ProjectKPICards({ dashboard = null }) {
       <div className="pm-risk-indicators-grid">
         {/* Overdue Tasks */}
         <div className={`pm-card pm-kpi-card ${overdue_tasks_count > 0 ? "pm-kpi-card-danger" : ""}`}>
-          <div className="pm-kpi-icon-wrap">⏰</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="overdue" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{overdue_tasks_count}</div>
             <div className="pm-kpi-title">Overdue Tasks</div>
@@ -113,7 +114,7 @@ export default function ProjectKPICards({ dashboard = null }) {
 
         {/* Blocked Tasks */}
         <div className={`pm-card pm-kpi-card ${blocked_tasks_count > 0 ? "pm-kpi-card-warning" : ""}`}>
-          <div className="pm-kpi-icon-wrap">🚫</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="blocked" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{blocked_tasks_count}</div>
             <div className="pm-kpi-title">Blocked Tasks</div>
@@ -123,7 +124,7 @@ export default function ProjectKPICards({ dashboard = null }) {
 
         {/* At-Risk Milestones */}
         <div className={`pm-card pm-kpi-card ${at_risk_milestones_count > 0 ? "pm-kpi-card-warning" : ""}`}>
-          <div className="pm-kpi-icon-wrap">🎯</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="target" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{at_risk_milestones_count}</div>
             <div className="pm-kpi-title">At-Risk Milestones</div>
@@ -133,7 +134,7 @@ export default function ProjectKPICards({ dashboard = null }) {
 
         {/* Repeated Rejections */}
         <div className={`pm-card pm-kpi-card ${repeatedly_rejected_count > 0 ? "pm-kpi-card-danger" : ""}`}>
-          <div className="pm-kpi-icon-wrap">🔄</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="refresh" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{repeatedly_rejected_count}</div>
             <div className="pm-kpi-title">Repeated Rejections</div>

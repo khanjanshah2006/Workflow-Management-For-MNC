@@ -12,6 +12,7 @@ import {
 import SkillDecisionModal from "./SkillDecisionModal.jsx";
 import "./skills.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const PAGE_SIZE = 20;
 
 const TABS = [
@@ -147,7 +148,7 @@ export default function SkillRequestQueuePage() {
           Your current assigned role does not have permission to view the skill proposal review queue.
         </p>
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><WsIcon name="lock" size={24} /></div>
           <h2>Restricted Queue</h2>
           <p>Access is restricted to Human Resources, Team Leads, and Administrators.</p>
         </div>
@@ -280,7 +281,7 @@ export default function SkillRequestQueuePage() {
         {/* Loading State */}
         {isLoading && (
           <div style={{ textAlign: "center", padding: "48px 0", color: "var(--ws-text-2)" }}>
-            <div style={{ fontSize: "24px", marginBottom: "8px" }}>⏳</div>
+            <div style={{ fontSize: "24px", marginBottom: "8px" }}><WsIcon name="pending" size={24} /></div>
             <p style={{ margin: 0, fontSize: "14px", fontWeight: "500" }}>Loading review queue...</p>
           </div>
         )}
@@ -288,7 +289,7 @@ export default function SkillRequestQueuePage() {
         {/* Error State */}
         {isError && (
           <div style={{ padding: "32px", textAlign: "center" }}>
-            <div style={{ fontSize: "24px", marginBottom: "8px" }}>⚠️</div>
+            <div style={{ fontSize: "24px", marginBottom: "8px" }}><WsIcon name="alert" size={24} /></div>
             <h3 style={{ margin: "0 0 6px 0", color: "var(--ws-danger-fg)", fontSize: "16px" }}>
               Unable to load review queue
             </h3>
@@ -312,7 +313,7 @@ export default function SkillRequestQueuePage() {
             data-testid="queue-empty-state"
           >
             <div style={{ fontSize: "32px", marginBottom: "12px" }}>
-              {activeTab === SKILL_STATUSES.PENDING ? "🎉" : "📂"}
+              <WsIcon name={activeTab === SKILL_STATUSES.PENDING ? "done" : "folder"} size={14} />
             </div>
             <h3 style={{ margin: "0 0 6px 0", color: "var(--ws-accent-ink)", fontSize: "16px" }}>
               {activeTab === SKILL_STATUSES.PENDING

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 import {
   approveSkillRequest,
   rejectSkillRequest,
@@ -175,7 +176,7 @@ export default function SkillDecisionModal({
             role="alert"
             data-testid="decision-error-banner"
           >
-            <span className="skill-alert-icon" aria-hidden="true">⚠️</span>
+            <span className="skill-alert-icon" aria-hidden="true"><WsIcon name="alert" size={14} /></span>
             <div className="skill-alert-body">
               <strong>Decision Error</strong>
               <p>{serverError}</p>

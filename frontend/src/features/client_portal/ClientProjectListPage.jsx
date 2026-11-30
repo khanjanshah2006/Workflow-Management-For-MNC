@@ -5,6 +5,7 @@ import { getClientProjects } from "../../api/clientPortalApi";
 import { formatDate } from "./clientPortalUtils";
 import "./clientPortal.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ClientProjectListPage Component (US-20)
  *
@@ -88,7 +89,7 @@ export default function ClientProjectListPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
             style={{
               padding: "8px 14px",
-              border: "1px solid #cbd5e1",
+              border: "1px solid var(--ws-border-control)",
               borderRadius: "8px",
               fontSize: "13px",
               width: "240px",
@@ -124,12 +125,12 @@ export default function ClientProjectListPage() {
       {/* Content State: Loading, Error, Empty, or Grid */}
       {isLoading ? (
         <div className="client-loading-spinner" role="status">
-          <div className="placeholder-symbol">⏳</div>
+          <div className="placeholder-symbol"><WsIcon name="pending" size={24} /></div>
           <p>Loading your contracted projects...</p>
         </div>
       ) : isError ? (
-        <div className="client-empty-state" style={{ borderColor: "#fca5a5" }}>
-          <div style={{ fontSize: "2rem", marginBottom: "8px" }}>⚠️</div>
+        <div className="client-empty-state" style={{ borderColor: "var(--ws-danger-fg)" }}>
+          <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="alert" size={24} /></div>
           <h3>Failed to load projects</h3>
           <p>{error?.message || "An unexpected error occurred while loading projects."}</p>
           <button
@@ -143,7 +144,7 @@ export default function ClientProjectListPage() {
         </div>
       ) : filteredProjects.length === 0 ? (
         <div className="client-empty-state">
-          <div style={{ fontSize: "2rem", marginBottom: "8px" }}>📁</div>
+          <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="folder" size={24} /></div>
           <h3>No projects found</h3>
           <p>
             {searchTerm
@@ -214,13 +215,13 @@ export default function ClientProjectListPage() {
                       alignItems: "center",
                       marginTop: "12px",
                       fontSize: "12px",
-                      color: "#64748b",
+                      color: "var(--ws-text-2)",
                     }}
                   >
                     <span>
                       {completed} of {total} completed
                     </span>
-                    <span style={{ color: "#2563eb", fontWeight: "600" }}>
+                    <span style={{ color: "var(--ws-info-fg)", fontWeight: "600" }}>
                       View Details →
                     </span>
                   </div>

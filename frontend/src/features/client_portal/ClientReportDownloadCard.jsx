@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { exportClientReportPdf } from "../../api/clientPortalApi";
 import { useToast } from "../../components/common/Toast";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ClientReportDownloadCard Component (US-41)
  *
@@ -35,7 +36,7 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "20px" }}>
         <div style={{ maxWidth: "600px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-            <span style={{ fontSize: "20px" }}>📄</span>
+            <span style={{ fontSize: "20px" }}><WsIcon name="report" size={24} /></span>
             <h3 className="client-card-title" style={{ margin: 0 }}>
               Executive Progress Report (PDF)
             </h3>
@@ -46,12 +47,12 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
             timelines, completion velocity metrics, and full deliverable signoff audit logs.
           </p>
 
-          <div style={{ marginTop: "14px", display: "flex", gap: "16px", fontSize: "12px", color: "#64748b" }}>
-            <span>🔒 Authenticated Client Access</span>
+          <div style={{ marginTop: "14px", display: "flex", gap: "16px", fontSize: "12px", color: "var(--ws-text-2)" }}>
+            <span><WsIcon name="lock" size={14} /> Authenticated Client Access</span>
             <span>•</span>
-            <span>✓ Audit-compliant</span>
+            <span><WsIcon name="check" size={14} /> Audit-compliant</span>
             <span>•</span>
-            <span>⚡ Real-time snapshot</span>
+            <span><WsIcon name="bolt" size={14} /> Real-time snapshot</span>
           </div>
         </div>
 
@@ -64,7 +65,7 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
             data-testid="export-pdf-report-btn"
             style={{ padding: "10px 18px", fontSize: "14px" }}
           >
-            {isExporting ? "Generating PDF..." : "📥 Export Progress Report (PDF)"}
+            {isExporting ? "Generating PDF..." : "Export Progress Report (PDF)"}
           </button>
         </div>
       </div>

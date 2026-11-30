@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
 import { useAuth, normalizeRole } from "../../hooks/useAuth";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * Validates parameter value against its declared backend value_type (US-46).
  * @param {string} valueType - 'integer' | 'boolean' | 'json' | 'string'
@@ -131,7 +132,7 @@ export default function SystemParamsTable() {
       <div className="admin-card-header">
         <div className="admin-card-title-group">
           <h2>
-            <span aria-hidden="true">⚙️</span> Global System Parameters
+            <span aria-hidden="true"><WsIcon name="settings" size={14} /></span> Global System Parameters
           </h2>
           <p className="admin-card-subtitle">
             Configure system-wide operational thresholds, session constraints, and security limits.
@@ -161,7 +162,7 @@ export default function SystemParamsTable() {
           style={{ margin: "16px 24px 0" }}
           role={feedback.type === "error" ? "alert" : "status"}
         >
-          <span>{feedback.type === "success" ? "✓" : "⚠"}</span>
+          <span><WsIcon name={feedback.type === "success" ? "check" : "alert"} size={14} /></span>
           <span>{feedback.text}</span>
         </div>
       )}
@@ -181,7 +182,7 @@ export default function SystemParamsTable() {
         <div style={{ padding: 24 }}>
           <div className="profile-error-banner" role="alert">
             <div className="profile-error-banner-content">
-              <span className="profile-error-banner-icon" aria-hidden="true">⚠</span>
+              <span className="profile-error-banner-icon" aria-hidden="true"><WsIcon name="alert" size={14} /></span>
               <div>
                 <strong>Failed to load system parameters</strong>
                 <div style={{ fontSize: "12.5px", marginTop: "2px" }}>
@@ -199,11 +200,11 @@ export default function SystemParamsTable() {
       {/* Empty State */}
       {!isLoading && !isError && params.length === 0 && (
         <div style={{ padding: 36, textAlign: "center" }}>
-          <div style={{ fontSize: 28, marginBottom: 8 }}>⚙️</div>
-          <h3 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: "#1e293b" }}>
+          <div style={{ fontSize: 28, marginBottom: 8 }}><WsIcon name="settings" size={24} /></div>
+          <h3 style={{ margin: "0 0 6px", fontSize: 15, fontWeight: 700, color: "var(--ws-text)" }}>
             No System Parameters Found
           </h3>
-          <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--ws-text-2)" }}>
             There are currently no operational parameters seeded in the system.
           </p>
         </div>
@@ -297,7 +298,7 @@ export default function SystemParamsTable() {
                                 ? "ui-monospace, monospace"
                                 : "inherit",
                             fontWeight: 600,
-                            color: typeKey === "boolean" && param.value === "true" ? "#047857" : "#1e293b",
+                            color: typeKey === "boolean" && param.value === "true" ? "var(--ws-success-fg)" : "var(--ws-text)",
                           }}
                         >
                           {param.value}
@@ -308,7 +309,7 @@ export default function SystemParamsTable() {
                     {/* Actions */}
                     <td style={{ textAlign: "right" }}>
                       {!isSystemAdmin ? (
-                        <span style={{ fontSize: "12px", color: "#94a3b8" }}>
+                        <span style={{ fontSize: "12px", color: "var(--ws-text-3)" }}>
                           Read-only
                         </span>
                       ) : isEditingThis ? (
@@ -320,7 +321,7 @@ export default function SystemParamsTable() {
                             disabled={updateMutation.isPending}
                             title="Save parameter changes"
                           >
-                            {updateMutation.isPending ? "Saving..." : "✓ Save"}
+                            {updateMutation.isPending ? "Saving..." : "Save"}
                           </button>
                           <button
                             type="button"
@@ -329,7 +330,7 @@ export default function SystemParamsTable() {
                             disabled={updateMutation.isPending}
                             title="Cancel editing"
                           >
-                            ✕
+                            <WsIcon name="close" size={14} strokeWidth={2} />
                           </button>
                         </div>
                       ) : (
@@ -341,7 +342,7 @@ export default function SystemParamsTable() {
                           style={{ fontSize: "12px", padding: "4px 10px" }}
                           aria-label={`Edit ${param.key}`}
                         >
-                          ✎ Edit
+                          Edit
                         </button>
                       )}
                     </td>

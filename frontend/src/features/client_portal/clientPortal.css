@@ -1,3 +1,5 @@
+@import "../../styles/tokens.css";
+
 /* ==========================================================================
    Client Portal Console Styles (US-20, US-21, US-22, US-41)
    Minimal, client-isolated executive experience with zero internal links.
@@ -8,15 +10,15 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #f8fafc;
-  color: #1e293b;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--ws-canvas);
+  color: var(--ws-text);
+  font-family: var(--ws-font-sans);
 }
 
 /* Minimal Top Bar Navigation */
 .client-navbar {
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--ws-surface);
+  border-bottom: 1px solid var(--ws-border);
   height: 64px;
   display: flex;
   align-items: center;
@@ -25,7 +27,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  box-shadow: none;
 }
 
 .client-navbar-left {
@@ -41,18 +43,18 @@
   text-decoration: none;
   font-weight: 700;
   font-size: 18px;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
 }
 
 .client-brand-logo {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+  border-radius: var(--ws-radius-l);
+  background: linear-gradient(135deg, var(--ws-info-fg) 0%, var(--ws-info-fg) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--ws-on-accent);
   font-weight: 800;
   font-size: 16px;
 }
@@ -62,12 +64,12 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
+  background: var(--ws-canvas);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   font-size: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--ws-text);
 }
 
 .client-nav-links {
@@ -78,22 +80,22 @@
 
 .client-nav-item {
   text-decoration: none;
-  color: #64748b;
+  color: var(--ws-text-2);
   font-size: 14px;
   font-weight: 600;
   padding: 6px 12px;
-  border-radius: 6px;
-  transition: all 0.15s ease-in-out;
+  border-radius: var(--ws-radius-m);
+  transition: all var(--ws-dur-fast) var(--ws-ease-out);
 }
 
 .client-nav-item:hover {
-  color: #0f172a;
-  background: #f1f5f9;
+  color: var(--ws-accent-ink);
+  background: var(--ws-canvas);
 }
 
 .client-nav-item.active {
-  color: #2563eb;
-  background: #eff6ff;
+  color: var(--ws-info-fg);
+  background: var(--ws-info-bg);
 }
 
 .client-navbar-right {
@@ -112,8 +114,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #e2e8f0;
-  color: #334155;
+  background: var(--ws-border);
+  color: var(--ws-text);
   font-weight: 600;
   font-size: 13px;
   display: flex;
@@ -122,19 +124,19 @@
 }
 
 .client-logout-btn {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-  border-radius: 6px;
+  background: var(--ws-danger-bg);
+  color: var(--ws-danger-fg);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-m);
   padding: 6px 12px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--ws-dur-fast) var(--ws-ease-out);
 }
 
 .client-logout-btn:hover {
-  background: #fecaca;
+  background: var(--ws-danger-bg);
 }
 
 /* Main Content Area */
@@ -149,11 +151,11 @@
 
 .client-footer {
   padding: 20px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #ffffff;
+  border-top: 1px solid var(--ws-border);
+  background: var(--ws-surface);
   text-align: center;
   font-size: 13px;
-  color: #94a3b8;
+  color: var(--ws-text-3);
 }
 
 /* Container & Header */
@@ -174,13 +176,13 @@
 .client-page-title {
   font-size: 26px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
   margin: 0 0 6px 0;
 }
 
 .client-page-subtitle {
   font-size: 14px;
-  color: #64748b;
+  color: var(--ws-text-2);
   margin: 0;
 }
 
@@ -192,11 +194,11 @@
 }
 
 .client-stat-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   padding: 20px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: none;
 }
 
 .client-stat-label {
@@ -204,19 +206,19 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--ws-text-2);
   margin-bottom: 8px;
 }
 
 .client-stat-value {
   font-size: 28px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
 }
 
 .client-stat-desc {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ws-text-3);
   margin-top: 4px;
 }
 
@@ -228,23 +230,23 @@
 }
 
 .client-project-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   padding: 24px;
   text-decoration: none;
   color: inherit;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: all 0.2s ease-in-out;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: all var(--ws-dur-base) var(--ws-ease-out);
+  box-shadow: none;
 }
 
 .client-project-card:hover {
   transform: translateY(-2px);
-  border-color: #cbd5e1;
-  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+  border-color: var(--ws-border-control);
+  box-shadow: none;
 }
 
 .client-project-top {
@@ -254,7 +256,7 @@
 .client-project-code {
   font-size: 12px;
   font-weight: 700;
-  color: #2563eb;
+  color: var(--ws-info-fg);
   letter-spacing: 0.05em;
   margin-bottom: 4px;
 }
@@ -262,13 +264,13 @@
 .client-project-name {
   font-size: 18px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
   margin: 0 0 8px 0;
 }
 
 .client-project-desc {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ws-text-2);
   line-height: 1.5;
   margin: 0 0 16px 0;
   display: -webkit-box;
@@ -281,10 +283,10 @@
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: #64748b;
+  color: var(--ws-text-2);
   margin-bottom: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--ws-border);
 }
 
 /* Progress bar */
@@ -298,21 +300,21 @@
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 6px;
-  color: #475569;
+  color: var(--ws-text);
 }
 
 .client-progress-track {
   height: 8px;
-  background: #f1f5f9;
-  border-radius: 4px;
+  background: var(--ws-canvas);
+  border-radius: var(--ws-radius-s);
   overflow: hidden;
 }
 
 .client-progress-fill {
   height: 100%;
-  background: #2563eb;
-  border-radius: 4px;
-  transition: width 0.4s ease;
+  background: var(--ws-info-fg);
+  border-radius: var(--ws-radius-s);
+  transition: width 0.4s var(--ws-ease-out);
 }
 
 /* Milestone Roadmap Timeline */
@@ -332,14 +334,14 @@
   bottom: 10px;
   left: 11px;
   width: 2px;
-  background: #e2e8f0;
+  background: var(--ws-border);
 }
 
 .milestone-item {
   position: relative;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   padding: 16px 20px;
   display: flex;
   justify-content: space-between;
@@ -355,29 +357,29 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 3px solid #ffffff;
-  background: #94a3b8;
-  box-shadow: 0 0 0 1px #cbd5e1;
+  border: 3px solid var(--ws-surface);
+  background: var(--ws-border-control);
+  box-shadow: 0 0 0 1px var(--ws-border-control);
 }
 
 .milestone-dot.completed {
-  background: #16a34a;
-  box-shadow: 0 0 0 1px #86efac;
+  background: var(--ws-success-fg);
+  box-shadow: 0 0 0 1px var(--ws-success-bg);
 }
 
 .milestone-dot.in_progress {
-  background: #2563eb;
-  box-shadow: 0 0 0 1px #93c5fd;
+  background: var(--ws-info-fg);
+  box-shadow: 0 0 0 1px var(--ws-info-bg);
 }
 
 .milestone-dot.pending {
-  background: #f59e0b;
-  box-shadow: 0 0 0 1px #fde68a;
+  background: var(--ws-warn-fg);
+  box-shadow: 0 0 0 1px var(--ws-warn-bg);
 }
 
 .milestone-dot.overdue {
-  background: #dc2626;
-  box-shadow: 0 0 0 1px #fca5a5;
+  background: var(--ws-danger);
+  box-shadow: 0 0 0 1px var(--ws-danger-bg);
 }
 
 .milestone-info {
@@ -389,12 +391,12 @@
 .milestone-title {
   font-size: 15px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
 }
 
 .milestone-desc {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ws-text-2);
 }
 
 .client-portal-layout .milestone-meta {
@@ -405,7 +407,7 @@
 
 .milestone-date {
   font-size: 12px;
-  color: #64748b;
+  color: var(--ws-text-2);
   font-weight: 500;
 }
 
@@ -414,7 +416,7 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 12px;
+  border-radius: var(--ws-radius-l);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -422,43 +424,43 @@
 }
 
 .chip-green {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--ws-success-bg);
+  color: var(--ws-success-fg);
 }
 
 .chip-blue {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--ws-info-bg);
+  color: var(--ws-info-fg);
 }
 
 .chip-amber {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--ws-warn-bg);
+  color: var(--ws-warn-fg);
 }
 
 .chip-red {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--ws-danger-bg);
+  color: var(--ws-danger-fg);
 }
 
 .chip-grey {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--ws-canvas);
+  color: var(--ws-text);
 }
 
 /* Deliverables Table */
 .client-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: none;
 }
 
 .client-card-title {
   font-size: 18px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
   margin: 0 0 16px 0;
 }
 
@@ -478,71 +480,71 @@
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #64748b;
-  border-bottom: 2px solid #e2e8f0;
-  background: #f8fafc;
+  color: var(--ws-text-2);
+  border-bottom: 2px solid var(--ws-border);
+  background: var(--ws-canvas);
 }
 
 .client-table td {
   padding: 14px 16px;
   font-size: 13px;
-  color: #334155;
-  border-bottom: 1px solid #f1f5f9;
+  color: var(--ws-text);
+  border-bottom: 1px solid var(--ws-border);
   vertical-align: middle;
 }
 
 .client-table tr:hover td {
-  background: #fafafa;
+  background: var(--ws-canvas);
 }
 
 .deliverable-version-badge {
   display: inline-block;
   padding: 2px 6px;
-  background: #e0f2fe;
-  color: #0369a1;
-  border-radius: 4px;
+  background: var(--ws-info-bg);
+  color: var(--ws-info-fg);
+  border-radius: var(--ws-radius-s);
   font-size: 11px;
   font-weight: 700;
 }
 
 .client-portal-layout .btn-primary {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--ws-info-fg);
+  color: var(--ws-on-accent);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--ws-radius-m);
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background var(--ws-dur-fast) var(--ws-ease-out);
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .client-portal-layout .btn-primary:hover {
-  background: #1d4ed8;
+  background: var(--ws-accent);
 }
 
 .client-portal-layout .btn-primary:disabled {
-  background: #94a3b8;
+  background: var(--ws-border-control);
   cursor: not-allowed;
 }
 
 .client-portal-layout .btn-secondary {
-  background: #ffffff;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  border: 1px solid var(--ws-border-control);
+  border-radius: var(--ws-radius-m);
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--ws-dur-fast) var(--ws-ease-out);
 }
 
 .client-portal-layout .btn-secondary:hover {
-  background: #f8fafc;
+  background: var(--ws-canvas);
 }
 
 /* Modal Styling */
@@ -552,7 +554,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background: color-mix(in srgb, var(--ws-accent) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -561,11 +563,11 @@
 }
 
 .client-modal {
-  background: #ffffff;
-  border-radius: 12px;
+  background: var(--ws-surface);
+  border-radius: var(--ws-radius-l);
   max-width: 520px;
   width: 100%;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--ws-elev-3);
   overflow: hidden;
   animation: modalPop 0.15s ease-out;
 }
@@ -583,7 +585,7 @@
 
 .client-modal-header {
   padding: 20px 24px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--ws-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -592,7 +594,7 @@
 .client-modal-title {
   font-size: 18px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--ws-accent-ink);
   margin: 0;
 }
 
@@ -601,12 +603,12 @@
   border: none;
   font-size: 20px;
   line-height: 1;
-  color: #94a3b8;
+  color: var(--ws-text-3);
   cursor: pointer;
 }
 
 .client-modal-close:hover {
-  color: #0f172a;
+  color: var(--ws-accent-ink);
 }
 
 .client-modal-body {
@@ -618,8 +620,8 @@
 
 .client-modal-footer {
   padding: 16px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: 1px solid var(--ws-border);
+  background: var(--ws-canvas);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -642,8 +644,8 @@
   border: none;
   font-size: 28px;
   cursor: pointer;
-  color: #cbd5e1;
-  transition: transform 0.1s ease, color 0.1s ease;
+  color: var(--ws-text-3);
+  transition: transform var(--ws-dur-fast) var(--ws-ease-out), color var(--ws-dur-fast) var(--ws-ease-out);
   padding: 0;
   line-height: 1;
 }
@@ -653,7 +655,7 @@
 }
 
 .star-btn.filled {
-  color: #eab308;
+  color: var(--ws-warn-fg);
 }
 
 /* Form Controls */
@@ -666,14 +668,14 @@
 .client-form-label {
   font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: var(--ws-text);
 }
 
 .client-form-textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border: 1px solid var(--ws-border-control);
+  border-radius: var(--ws-radius-m);
   padding: 10px 12px;
   font-family: inherit;
   font-size: 13px;
@@ -682,12 +684,12 @@
 
 .client-form-textarea:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+  border-color: var(--ws-info-fg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ws-info-fg) 15%, transparent);
 }
 
 .client-portal-layout .field-error {
-  color: #dc2626;
+  color: var(--ws-danger-fg);
   font-size: 12px;
   margin-top: 4px;
 }
@@ -696,10 +698,10 @@
 .client-empty-state {
   text-align: center;
   padding: 48px 24px;
-  background: #ffffff;
-  border: 1px dashed #cbd5e1;
-  border-radius: 12px;
-  color: #64748b;
+  background: var(--ws-surface);
+  border: 1px dashed var(--ws-border-control);
+  border-radius: var(--ws-radius-l);
+  color: var(--ws-text-2);
 }
 
 .client-loading-spinner {
@@ -708,6 +710,53 @@
   align-items: center;
   justify-content: center;
   padding: 60px 24px;
-  color: #64748b;
+  color: var(--ws-text-2);
   gap: 12px;
 }
+
+/* ==========================================================================
+   Atlas redesign (App-Client, C-Milestones, C-Deliverables, C-Review,
+   C-Changes, C-Accepted, C-Export, C-Team). Lighter and more spacious than
+   the internal app: centred, larger type, softer corners, 48px buttons.
+   ========================================================================== */
+.client-portal-layout { background: var(--ws-surface); color: var(--ws-text); font-family: var(--ws-font-sans); }
+.client-header { background: var(--ws-surface); border-bottom: 1px solid var(--ws-sunken); box-shadow: none; }
+.client-company-badge { border: 1px dashed var(--ws-border-control); background: transparent; color: var(--ws-text); border-radius: var(--ws-radius-m); font-weight: 600; }
+.client-container { max-width: 1120px; margin: 0 auto; padding: var(--ws-space-12) var(--ws-space-8) var(--ws-space-16); }
+.client-page-title { font: var(--ws-display-l); font-size: 52px; line-height: 1; letter-spacing: -0.01em; color: var(--ws-text); }
+.client-page-subtitle { font: var(--ws-body); font-size: 17px; line-height: 1.55; color: var(--ws-text-2); }
+.client-card, .client-project-card, .client-stat-card { background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: 16px; box-shadow: none; }
+.client-project-card:hover { border-color: var(--ws-border-control); box-shadow: none; transform: none; }
+.client-card-title { font: var(--ws-display-l); font-size: 28px; line-height: 1.1; color: var(--ws-text); }
+.client-table { font: var(--ws-body); color: var(--ws-text); }
+.client-table th { background: transparent; font: var(--ws-overline); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ws-text-2); border-bottom: 1px solid var(--ws-sunken); }
+.client-table td { border-top: 1px solid var(--ws-sunken); padding-top: var(--ws-space-4); padding-bottom: var(--ws-space-4); }
+.client-table tr:hover td { background: var(--ws-canvas); }
+.deliverable-version-badge { font: var(--ws-data); font-size: 12px; background: transparent; color: var(--ws-text-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 var(--ws-space-3); border-radius: var(--ws-radius-full); font: 500 13px/1 var(--ws-font-sans); text-transform: none; letter-spacing: 0; border: 0; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: var(--ws-radius-full); background: currentColor; }
+.chip-green { color: var(--ws-success-fg); background: var(--ws-success-bg); }
+.chip-blue { color: var(--ws-info-fg); background: var(--ws-info-bg); }
+.chip-amber { color: var(--ws-reject-fg); background: var(--ws-reject-bg); }
+.chip-red { color: var(--ws-danger-fg); background: var(--ws-danger-bg); }
+.chip-grey { color: var(--ws-neutral-fg); background: var(--ws-neutral-bg); }
+.milestone-timeline::before { background: var(--ws-border); }
+.milestone-dot { border: 1.5px solid var(--ws-border-control); background: var(--ws-surface); }
+.milestone-dot.completed { background: var(--ws-accent); border-color: var(--ws-accent); }
+.milestone-dot.in_progress { background: var(--ws-surface); border-color: var(--ws-accent); }
+.milestone-dot.overdue { background: var(--ws-late-bg); border-color: var(--ws-late-fg); }
+.milestone-title { font: var(--ws-title-m); font-size: 19px; }
+.milestone-desc { font: var(--ws-body); color: var(--ws-text-2); }
+.milestone-date { font: var(--ws-data); font-size: 14px; }
+.client-portal-layout .btn-primary { height: 48px; padding: 0 var(--ws-space-5); border: 0; border-radius: var(--ws-radius-l); background: var(--ws-accent); color: var(--ws-on-accent); font: 500 15px/1 var(--ws-font-sans); box-shadow: none; }
+.client-portal-layout .btn-primary:hover { background: var(--ws-accent-hover); }
+.client-portal-layout .btn-secondary { height: 48px; padding: 0 var(--ws-space-5); border-radius: var(--ws-radius-l); border: 1px solid var(--ws-border-control); background: var(--ws-surface); color: var(--ws-text); font: 500 15px/1 var(--ws-font-sans); box-shadow: none; }
+.client-portal-layout button:focus-visible, .client-portal-layout a:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
+.client-logout-btn { height: 36px; border-radius: var(--ws-radius-m); border: 1px solid var(--ws-border-control); background: var(--ws-surface); color: var(--ws-text); }
+.client-modal-backdrop { background: var(--ws-scrim); }
+.client-modal { background: var(--ws-surface); border: 0; border-radius: 16px; box-shadow: var(--ws-elev-3); color: var(--ws-text); animation: cp-modal-in var(--ws-dur-slow) var(--ws-ease-out); }
+.client-modal-title { font: var(--ws-display-l); font-size: 34px; line-height: 1.05; }
+.client-modal textarea:focus-visible, .client-modal input:focus-visible { outline: none; border-color: var(--ws-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-focus) 20%, transparent); }
+.star-btn { color: var(--ws-border-control); }
+.star-btn.filled { color: var(--ws-warn-fg); }
+@keyframes cp-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }

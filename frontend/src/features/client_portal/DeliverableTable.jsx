@@ -4,6 +4,7 @@ import { getClientDeliverables } from "../../api/clientPortalApi";
 import { deliverableStatusTone, formatDate } from "./clientPortalUtils";
 import SignoffModal from "./SignoffModal";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * DeliverableTable Component (US-22)
  *
@@ -34,7 +35,7 @@ export default function DeliverableTable({ projectId }) {
   if (isLoading) {
     return (
       <div className="client-loading-spinner" role="status">
-        <div className="placeholder-symbol">⏳</div>
+        <div className="placeholder-symbol"><WsIcon name="pending" size={24} /></div>
         <p>Loading project deliverables...</p>
       </div>
     );
@@ -42,8 +43,8 @@ export default function DeliverableTable({ projectId }) {
 
   if (isError) {
     return (
-      <div className="client-empty-state" style={{ borderColor: "#fca5a5" }}>
-        <div style={{ fontSize: "2rem", marginBottom: "8px" }}>⚠️</div>
+      <div className="client-empty-state" style={{ borderColor: "var(--ws-danger-fg)" }}>
+        <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="alert" size={24} /></div>
         <h3>Failed to load deliverables</h3>
         <p>{error?.message || "Could not retrieve deliverables list."}</p>
         <button
@@ -61,7 +62,7 @@ export default function DeliverableTable({ projectId }) {
   if (!deliverables || deliverables.length === 0) {
     return (
       <div className="client-empty-state">
-        <div style={{ fontSize: "2rem", marginBottom: "8px" }}>📦</div>
+        <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="folder" size={24} /></div>
         <h3>No deliverables published</h3>
         <p>Your delivery team has not published any client deliverables for review yet.</p>
       </div>
@@ -97,12 +98,12 @@ export default function DeliverableTable({ projectId }) {
               <tr key={del.deliverable_id} data-testid={`deliverable-row-${del.deliverable_id}`}>
                 {/* Deliverable Info */}
                 <td>
-                  <div style={{ fontWeight: "600", color: "#0f172a" }}>{del.title}</div>
+                  <div style={{ fontWeight: "600", color: "var(--ws-accent-ink)" }}>{del.title}</div>
                   {del.description && (
                     <div
                       style={{
                         fontSize: "12px",
-                        color: "#64748b",
+                        color: "var(--ws-text-2)",
                         maxWidth: "280px",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -127,7 +128,7 @@ export default function DeliverableTable({ projectId }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
-                        color: "#2563eb",
+                        color: "var(--ws-info-fg)",
                         fontWeight: "600",
                         textDecoration: "none",
                         fontSize: "12px",
@@ -140,13 +141,13 @@ export default function DeliverableTable({ projectId }) {
                       <span aria-hidden="true">↗</span>
                     </a>
                   ) : (
-                    <span style={{ color: "#94a3b8", fontSize: "12px" }}>None</span>
+                    <span style={{ color: "var(--ws-text-3)", fontSize: "12px" }}>None</span>
                   )}
                 </td>
 
                 {/* Submitted Date */}
                 <td>
-                  <span style={{ fontSize: "12px", color: "#64748b" }}>
+                  <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
                     {formatDate(del.submitted_at)}
                   </span>
                 </td>
@@ -160,17 +161,17 @@ export default function DeliverableTable({ projectId }) {
                 <td>
                   {latestFeedback ? (
                     <div style={{ fontSize: "12px" }}>
-                      <div style={{ color: "#eab308", fontWeight: "700" }}>
+                      <div style={{ color: "var(--ws-warn-fg)", fontWeight: "700" }}>
                         {"★".repeat(latestFeedback.rating)}
                         {"☆".repeat(5 - latestFeedback.rating)}
-                        <span style={{ color: "#475569", marginLeft: "4px" }}>
+                        <span style={{ color: "var(--ws-text)", marginLeft: "4px" }}>
                           ({latestFeedback.rating}/5)
                         </span>
                       </div>
                       {latestFeedback.comments && (
                         <div
                           style={{
-                            color: "#64748b",
+                            color: "var(--ws-text-2)",
                             fontStyle: "italic",
                             maxWidth: "220px",
                             overflow: "hidden",
@@ -184,7 +185,7 @@ export default function DeliverableTable({ projectId }) {
                       )}
                     </div>
                   ) : (
-                    <span style={{ color: "#94a3b8", fontSize: "12px" }}>No feedback yet</span>
+                    <span style={{ color: "var(--ws-text-3)", fontSize: "12px" }}>No feedback yet</span>
                   )}
                 </td>
 
@@ -196,13 +197,13 @@ export default function DeliverableTable({ projectId }) {
                         display: "inline-flex",
                         alignItems: "center",
                         gap: "4px",
-                        color: "#16a34a",
+                        color: "var(--ws-success-fg)",
                         fontWeight: "600",
                         fontSize: "12px",
                       }}
                       title="Deliverable is approved and signed off"
                     >
-                      ✓ Signed Off
+                      <WsIcon name="check" size={14} /> Signed Off
                     </span>
                   ) : (
                     <button

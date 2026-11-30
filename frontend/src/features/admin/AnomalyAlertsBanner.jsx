@@ -6,15 +6,16 @@ import { ACCOUNT_LOCKED_ALERT, formatLockedUntil } from "./lockState";
 import useUnlockAccount from "./useUnlockAccount";
 import "./admin.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * Icon and badge label per backend alert_type. Unknown types fall back to the severity styling.
  */
 const ALERT_TYPE_META = {
-  ACCOUNT_LOCKED: { icon: "🔒", label: "ACCOUNT LOCKED" },
-  FAILED_LOGIN_BURST: { icon: "🚨", label: "FAILED LOGIN SPIKE", critical: true },
-  SUSPICIOUS_FAILED_LOGINS: { icon: "🚨", label: "FAILED LOGIN SPIKE", critical: true },
-  PRIVILEGE_ESCALATION: { icon: "⬆️", label: "PRIVILEGE ESCALATION" },
-  BACKUP_FAILURE: { icon: "💾", label: "BACKUP FAILURE" },
+  ACCOUNT_LOCKED: { icon: "lock", label: "ACCOUNT LOCKED" },
+  FAILED_LOGIN_BURST: { icon: "alert", label: "FAILED LOGIN SPIKE", critical: true },
+  SUSPICIOUS_FAILED_LOGINS: { icon: "alert", label: "FAILED LOGIN SPIKE", critical: true },
+  PRIVILEGE_ESCALATION: { icon: "escalate", label: "PRIVILEGE ESCALATION" },
+  BACKUP_FAILURE: { icon: "backup", label: "BACKUP FAILURE" },
 };
 
 /**
@@ -101,7 +102,7 @@ export function AnomalyAlertsBanner() {
       >
         <div className="anomaly-alert-content">
           <span className="anomaly-alert-icon" aria-hidden="true">
-            ⚠
+            <WsIcon name="alert" size={14} />
           </span>
           <div className="anomaly-alert-body">
             <h4 className="anomaly-alert-title">
@@ -138,7 +139,7 @@ export function AnomalyAlertsBanner() {
         aria-label="Security status normal"
       >
         <div className="anomaly-empty-icon" aria-hidden="true">
-          🛡
+          <WsIcon name="shield" size={14} />
         </div>
         <div>
           <div className="anomaly-empty-text">
@@ -190,7 +191,7 @@ export function AnomalyAlertsBanner() {
           >
             <div className="anomaly-alert-content">
               <span className="anomaly-alert-icon" aria-hidden="true">
-                {typeMeta?.icon || (isCritical ? "🚨" : "⚠️")}
+                <WsIcon name={typeMeta?.icon || (isCritical ? "alert" : "info")} size={16} />
               </span>
               <div className="anomaly-alert-body">
                 <div className="anomaly-alert-title-row">
@@ -202,8 +203,8 @@ export function AnomalyAlertsBanner() {
                     <span
                       className="anomaly-severity-badge"
                       style={{
-                        background: isFailedLoginSpike ? "#7f1d1d" : "#334155",
-                        color: isFailedLoginSpike ? "#fee2e2" : "#f1f5f9",
+                        background: isFailedLoginSpike ? "var(--ws-danger-fg)" : "var(--ws-text)",
+                        color: isFailedLoginSpike ? "var(--ws-danger-bg)" : "var(--ws-canvas)",
                       }}
                     >
                       {typeMeta?.label || "FAILED LOGIN SPIKE"}
@@ -242,7 +243,7 @@ export function AnomalyAlertsBanner() {
                       </span>
                       <span
                         className="anomaly-meta-val"
-                        style={{ color: isCritical ? "#b91c1c" : "inherit" }}
+                        style={{ color: isCritical ? "var(--ws-danger-fg)" : "inherit" }}
                       >
                         {alert.attempts_count}
                       </span>
@@ -291,8 +292,8 @@ export function AnomalyAlertsBanner() {
                 style={{
                   fontSize: "11.5px",
                   padding: "4px 9px",
-                  borderColor: isCritical ? "#fca5a5" : "#fcd34d",
-                  background: "#ffffff",
+                  borderColor: isCritical ? "var(--ws-danger-fg)" : "var(--ws-warn-fg)",
+                  background: "var(--ws-surface)",
                 }}
                 title="Acknowledge and dismiss alert"
               >

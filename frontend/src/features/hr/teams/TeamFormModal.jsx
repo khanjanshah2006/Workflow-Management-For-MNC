@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { WsIcon } from "../../projects/ws/WsUi.jsx";
 import {
   createDepartmentTeam,
   updateTeam,
@@ -247,7 +248,7 @@ export default function TeamFormModal({
             disabled={isSubmitting}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 

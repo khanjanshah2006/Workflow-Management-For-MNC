@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { projectsApi } from "../../../api/projectsApi";
 import ProjectStaffingPanel from "../components/ProjectStaffingPanel";
 
+import { WsIcon } from "../ws/WsUi.jsx";
 // Fallback project representation for initial presentation if backend has no projects yet
 const DEMO_PROJECT = {
   project_id: 1,
@@ -137,7 +138,7 @@ export default function ProjectsPage() {
         </div>
       ) : (
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">📂</div>
+          <div className="placeholder-symbol"><WsIcon name="folder" size={24} /></div>
           <h2>No Project Selected</h2>
           <p>Select a project from the menu above to view its team staffing.</p>
         </div>

@@ -2,6 +2,7 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getProjectTeamWorkload } from "../../api/projectsApi";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * WorkloadModal Component (US-39 / S5)
  *
@@ -37,7 +38,7 @@ export default function WorkloadModal({ isOpen = false, projectId = null, onClos
             </p>
           </div>
           <button className="btn-modal-close" onClick={onClose} aria-label="Close dialog">
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 

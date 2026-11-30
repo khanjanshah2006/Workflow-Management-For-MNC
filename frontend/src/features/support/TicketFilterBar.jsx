@@ -1,3 +1,4 @@
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * TicketFilterBar Component (US-27: IT Support Triage Queue)
  *
@@ -67,7 +68,7 @@ export default function TicketFilterBar({
     <div className="ticket-filter-bar" role="search" aria-label="Support ticket filters">
       <div className="filter-search-group">
         <div className="search-input-wrapper">
-          <span className="search-icon" aria-hidden="true">🔍</span>
+          <span className="search-icon" aria-hidden="true"><WsIcon name="search" size={14} /></span>
           <input
             type="search"
             className="filter-search-input"
@@ -83,7 +84,7 @@ export default function TicketFilterBar({
               onClick={() => onSearchChange("")}
               aria-label="Clear search input"
             >
-              ✕
+              <WsIcon name="close" size={14} strokeWidth={2} />
             </button>
           )}
         </div>

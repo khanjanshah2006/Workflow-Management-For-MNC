@@ -5,6 +5,7 @@ import { useAuth, normalizeRole } from "../../hooks/useAuth";
 import { PLATFORM_ADMINS } from "../../auth/session";
 import "./admin.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const ACTIVE_GRANTS_KEY = ["admin", "elevated-access", "active"];
 
 /**
@@ -226,7 +227,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
           role="alert"
         >
           <span aria-hidden="true">
-            {actionFeedback.type === "success" ? "✓" : "⚠"}
+            <WsIcon name={actionFeedback.type === "success" ? "check" : "alert"} size={14} />
           </span>
           <div style={{ flex: 1 }}>{actionFeedback.message}</div>
           <button
@@ -240,7 +241,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
               fontWeight: 700,
             }}
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
       )}
@@ -267,7 +268,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                 onClick={() => setConfirmRevokeTarget(null)}
                 aria-label="Cancel revocation"
               >
-                ✕
+                <WsIcon name="close" size={14} strokeWidth={2} />
               </button>
             </div>
             <div className="modal-form-body">
@@ -284,7 +285,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                 style={{
                   margin: "8px 0 0",
                   fontSize: "12.5px",
-                  color: "#64748b",
+                  color: "var(--ws-text-2)",
                 }}
               >
                 This takes effect immediately: the user loses the elevated role on
@@ -316,7 +317,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
 
       {/* Loading State */}
       {isLoading && (
-        <div style={{ padding: "36px 24px", textAlign: "center", color: "#64748b" }}>
+        <div style={{ padding: "36px 24px", textAlign: "center", color: "var(--ws-text-2)" }}>
           <div className="admin-card-badge" style={{ padding: "6px 14px" }}>
             Loading active elevated grants...
           </div>
@@ -326,7 +327,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
       {/* Error State */}
       {isError && (
         <div className="modal-alert-error" style={{ margin: "20px" }}>
-          <span aria-hidden="true">⚠</span>
+          <span aria-hidden="true"><WsIcon name="alert" size={14} /></span>
           <div style={{ flex: 1 }}>
             <strong>Failed to load active elevated grants:</strong>{" "}
             {error?.message || "Internal server error"}
@@ -359,22 +360,22 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
               width: "48px",
               height: "48px",
               borderRadius: "50%",
-              background: "#f1f5f9",
+              background: "var(--ws-canvas)",
               display: "grid",
               placeItems: "center",
               fontSize: "22px",
             }}
           >
-            🛡
+            <WsIcon name="shield" size={14} />
           </div>
-          <h4 style={{ margin: 0, fontSize: "15px", color: "#334155" }}>
+          <h4 style={{ margin: 0, fontSize: "15px", color: "var(--ws-text)" }}>
             No active elevated access grants
           </h4>
           <p
             style={{
               margin: 0,
               fontSize: "13px",
-              color: "#64748b",
+              color: "var(--ws-text-2)",
               maxWidth: "400px",
             }}
           >
@@ -415,13 +416,13 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                 return (
                   <tr key={grant.id}>
                     <td>
-                      <div style={{ fontWeight: 600, color: "#1e293b" }}>
+                      <div style={{ fontWeight: 600, color: "var(--ws-text)" }}>
                         {grant.user_email || "User"}
                       </div>
                       <div
                         style={{
                           fontSize: "11px",
-                          color: "#94a3b8",
+                          color: "var(--ws-text-3)",
                           fontFamily: "monospace",
                         }}
                       >
@@ -438,7 +439,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                         style={{
                           maxWidth: "260px",
                           fontSize: "12px",
-                          color: "#475569",
+                          color: "var(--ws-text)",
                           lineHeight: "1.4",
                         }}
                         title={grant.reason}
@@ -446,10 +447,10 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                         {grant.reason}
                       </div>
                     </td>
-                    <td style={{ fontSize: "12px", color: "#64748b", whiteSpace: "nowrap" }}>
+                    <td style={{ fontSize: "12px", color: "var(--ws-text-2)", whiteSpace: "nowrap" }}>
                       {formatTimestamp(grant.granted_at)}
                     </td>
-                    <td style={{ fontSize: "12px", color: "#64748b", whiteSpace: "nowrap" }}>
+                    <td style={{ fontSize: "12px", color: "var(--ws-text-2)", whiteSpace: "nowrap" }}>
                       {formatTimestamp(grant.expires_at)}
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
@@ -463,7 +464,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                     </td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                       {!isPlatformAdmin ? (
-                        <span style={{ fontSize: "12px", color: "#94a3b8" }}>
+                        <span style={{ fontSize: "12px", color: "var(--ws-text-3)" }}>
                           Read-only
                         </span>
                       ) : (

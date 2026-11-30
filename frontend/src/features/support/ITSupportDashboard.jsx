@@ -18,6 +18,7 @@ import EscalateTicketModal from "./EscalateTicketModal.jsx";
 import ResolveTicketModal from "./ResolveTicketModal.jsx";
 import "./support.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ITSupportDashboard (US-27 & US-28 / Issue #163)
  *
@@ -577,7 +578,7 @@ export default function ITSupportDashboard() {
     return (
       <section className="page support-dashboard-page">
         <div className="role-denied-container">
-          <div className="role-denied-icon" aria-hidden="true">🔒</div>
+          <div className="role-denied-icon" aria-hidden="true"><WsIcon name="lock" size={24} /></div>
           <h2>Restricted Access: IT Support Only</h2>
           <p>
             You are currently logged in with role <strong>{rawRole || "EMPLOYEE"}</strong>.
@@ -616,7 +617,7 @@ export default function ITSupportDashboard() {
             disabled={isRefreshing || isLoading}
             title="Refresh ticket queue from server"
           >
-            <span aria-hidden="true">{isRefreshing ? "⏳" : "🔄"}</span>
+            <span aria-hidden="true"><WsIcon name={isRefreshing ? "pending" : "refresh"} size={14} /></span>
             {isRefreshing ? "Refreshing..." : "Refresh Queue"}
           </button>
         </div>
@@ -632,7 +633,7 @@ export default function ITSupportDashboard() {
             onClick={() => setToastMessage(null)}
             aria-label="Dismiss message"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
       )}
@@ -647,7 +648,7 @@ export default function ITSupportDashboard() {
             onClick={() => setErrorMessage(null)}
             aria-label="Dismiss error"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
       )}
@@ -655,7 +656,7 @@ export default function ITSupportDashboard() {
       {/* Server-Side KPI Metrics Strip */}
       <div className="support-metrics-strip" aria-label="Triage Queue KPI Summary">
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-open" aria-hidden="true">📥</div>
+          <div className="metric-icon-bubble metric-bubble-open" aria-hidden="true"><WsIcon name="download" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.open}</span>
             <span className="metric-label">Open Tickets</span>
@@ -663,7 +664,7 @@ export default function ITSupportDashboard() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-progress" aria-hidden="true">⚙️</div>
+          <div className="metric-icon-bubble metric-bubble-progress" aria-hidden="true"><WsIcon name="settings" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.in_progress}</span>
             <span className="metric-label">In Progress</span>
@@ -671,7 +672,7 @@ export default function ITSupportDashboard() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-escalated" aria-hidden="true">⚠️</div>
+          <div className="metric-icon-bubble metric-bubble-escalated" aria-hidden="true"><WsIcon name="alert" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.escalated}</span>
             <span className="metric-label">Escalated</span>
@@ -679,7 +680,7 @@ export default function ITSupportDashboard() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-resolved" aria-hidden="true">✅</div>
+          <div className="metric-icon-bubble metric-bubble-resolved" aria-hidden="true"><WsIcon name="check" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.resolved}</span>
             <span className="metric-label">Resolved</span>
@@ -687,7 +688,7 @@ export default function ITSupportDashboard() {
         </div>
 
         <div className="metric-card">
-          <div className="metric-icon-bubble metric-bubble-unassigned" aria-hidden="true">👤</div>
+          <div className="metric-icon-bubble metric-bubble-unassigned" aria-hidden="true"><WsIcon name="user" size={18} /></div>
           <div className="metric-details">
             <span className="metric-number">{metrics.unassigned}</span>
             <span className="metric-label">Unassigned</span>

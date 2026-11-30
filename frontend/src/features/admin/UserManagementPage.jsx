@@ -12,6 +12,7 @@ import { getLockedAccounts, mergeLockState } from "./lockState";
 import useUnlockAccount from "./useUnlockAccount";
 import "./admin.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const ROLE_OPTIONS = [
   { value: "ALL", label: "All Roles" },
   { value: "EMPLOYEE", label: "Employee" },
@@ -160,7 +161,7 @@ export function UserManagementPage() {
       <section className="page" aria-labelledby="rbac-denied-heading">
         <div style={{ maxWidth: "600px", margin: "40px auto", textAlign: "center" }}>
           <div className="placeholder-panel">
-            <div className="placeholder-symbol">🔒</div>
+            <div className="placeholder-symbol"><WsIcon name="lock" size={24} /></div>
             <h1 id="rbac-denied-heading" style={{ fontSize: "20px", fontWeight: "700" }}>
               Administrator Privilege Required
             </h1>
@@ -208,15 +209,15 @@ export function UserManagementPage() {
                   gap: "10px",
                   padding: "12px 16px",
                   borderRadius: "8px",
-                  background: toast.type === "success" ? "#f0fdf4" : "#fef2f2",
-                  border: `1px solid ${toast.type === "success" ? "#bbf7d0" : "#fecaca"}`,
-                  color: toast.type === "success" ? "#166534" : "#991b1b",
+                  background: toast.type === "success" ? "var(--ws-success-bg)" : "var(--ws-danger-bg)",
+                  border: `1px solid ${toast.type === "success" ? "var(--ws-border)" : "var(--ws-border)"}`,
+                  color: toast.type === "success" ? "var(--ws-success-fg)" : "var(--ws-danger-fg)",
                   boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1)",
                   fontSize: "13.5px",
                   animation: "modal-fade-in 150ms ease",
                 }}
               >
-                <span>{toast.type === "success" ? "✓" : "⚠"}</span>
+                <span><WsIcon name={toast.type === "success" ? "check" : "alert"} size={14} /></span>
                 <span style={{ flex: 1 }}>{toast.message}</span>
                 <button
                   type="button"
@@ -232,7 +233,7 @@ export function UserManagementPage() {
                   }}
                   aria-label="Close notification"
                 >
-                  ✕
+                  <WsIcon name="close" size={14} strokeWidth={2} />
                 </button>
               </div>
             ))}
@@ -255,7 +256,7 @@ export function UserManagementPage() {
               className="btn btn-secondary"
               style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
             >
-              <span>⚙</span> Security Console
+              <span><WsIcon name="settings" size={14} /></span> Security Console
             </Link>
 
             <button
@@ -266,8 +267,8 @@ export function UserManagementPage() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
-                background: "#4456d9",
-                color: "#ffffff",
+                background: "var(--ws-accent)",
+                color: "var(--ws-on-accent)",
                 border: "none",
                 padding: "8px 16px",
                 borderRadius: "6px",
@@ -282,10 +283,10 @@ export function UserManagementPage() {
         {/* Filter & Search Bar */}
         <div
           style={{
-            background: "#ffffff",
+            background: "var(--ws-surface)",
             padding: "16px 20px",
             borderRadius: "12px",
-            border: "1px solid #e7ebf2",
+            border: "1px solid var(--ws-border)",
             display: "flex",
             alignItems: "center",
             gap: "16px",
@@ -307,7 +308,7 @@ export function UserManagementPage() {
                 padding: "9px 12px",
                 fontSize: "13.5px",
                 borderRadius: "6px",
-                border: "1px solid #cbd5e1",
+                border: "1px solid var(--ws-border-control)",
                 outline: "none",
               }}
             />
@@ -326,9 +327,9 @@ export function UserManagementPage() {
                 padding: "9px 12px",
                 fontSize: "13.5px",
                 borderRadius: "6px",
-                border: "1px solid #cbd5e1",
-                background: "#ffffff",
-                color: "#1e293b",
+                border: "1px solid var(--ws-border-control)",
+                background: "var(--ws-surface)",
+                color: "var(--ws-text)",
               }}
             >
               {ROLE_OPTIONS.map((opt) => (
@@ -352,9 +353,9 @@ export function UserManagementPage() {
                 padding: "9px 12px",
                 fontSize: "13.5px",
                 borderRadius: "6px",
-                border: "1px solid #cbd5e1",
-                background: "#ffffff",
-                color: "#1e293b",
+                border: "1px solid var(--ws-border-control)",
+                background: "var(--ws-surface)",
+                color: "var(--ws-text)",
               }}
             >
               {STATUS_OPTIONS.map((opt) => (
@@ -374,8 +375,8 @@ export function UserManagementPage() {
               padding: "9px 14px",
               fontSize: "13px",
               borderRadius: "6px",
-              background: "#ffffff",
-              border: "1px solid #cbd5e1",
+              background: "var(--ws-surface)",
+              border: "1px solid var(--ws-border-control)",
             }}
             title="Refresh user list"
           >
@@ -388,10 +389,10 @@ export function UserManagementPage() {
           <div
             style={{
               padding: "12px 16px",
-              background: "#fef2f2",
-              border: "1px solid #fecaca",
+              background: "var(--ws-danger-bg)",
+              border: "1px solid var(--ws-border)",
               borderRadius: "8px",
-              color: "#991b1b",
+              color: "var(--ws-danger-fg)",
               fontSize: "13.5px",
             }}
           >

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "../../api/projectsApi";
 
+import { WsIcon } from "./ws/WsUi.jsx";
 /**
  * Inner dialog component for adding a project milestone.
  * Mounts only when isOpen is true, ensuring fresh state on open.
@@ -137,13 +138,13 @@ function AddMilestoneDialog({ onClose, project }) {
             disabled={mutation.isPending}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
         {generalError && (
           <div className="modal-alert-error" role="alert">
-            <span className="alert-symbol">⚠️</span>
+            <span className="alert-symbol"><WsIcon name="alert" size={14} /></span>
             <span>{generalError}</span>
           </div>
         )}

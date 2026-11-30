@@ -7,6 +7,7 @@ import {
 } from "../../../api/teamApi.js";
 import { useToast } from "../../../components/common/Toast.jsx";
 
+import { WsIcon } from "../../projects/ws/WsUi.jsx";
 /**
  * TeamDetailDrawer (Issue var(--ws-success-fg) — HR Department Teams Console)
  *
@@ -127,7 +128,7 @@ export default function TeamDetailDrawer({
             onClick={onClose}
             aria-label="Close details"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
