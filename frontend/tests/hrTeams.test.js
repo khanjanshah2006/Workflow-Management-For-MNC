@@ -417,7 +417,7 @@ describe("6. Navigation Configuration & Role Filtering (/hr/teams)", () => {
     const teamsNav = navConfig.find((item) => item.path === "/hr/teams");
     assert.notEqual(teamsNav, undefined);
     assert.equal(teamsNav.label, "Department Teams");
-    assert.equal(teamsNav.icon, "🏢");
+    assert.equal(teamsNav.icon, "building");
     assert.deepEqual(teamsNav.roles, [ROLES.HR, ROLES.ADMIN]);
   });
 

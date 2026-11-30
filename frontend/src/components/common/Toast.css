@@ -21,8 +21,8 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px 18px;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  border-radius: var(--ws-radius-l);
+  box-shadow: 0 10px 25px -5px rgba(40, 36, 26, 0.1), 0 8px 10px -6px rgba(40, 36, 26, 0.08);
   font-size: 13.5px;
   line-height: 1.45;
   animation: wms-toast-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -41,26 +41,26 @@
 }
 
 .wms-toast-success {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #14532d;
+  background: var(--ws-success-bg);
+  border: 1px solid var(--ws-success-bg);
+  color: var(--ws-success-fg);
 }
 
 .wms-toast-error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
+  background: var(--ws-danger-bg);
+  border: 1px solid var(--ws-danger-bg);
+  color: var(--ws-danger-fg);
 }
 
 .wms-toast-info {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1e40af;
+  background: var(--ws-info-bg);
+  border: 1px solid var(--ws-info-bg);
+  color: var(--ws-info-fg);
 }
 
 .wms-toast-icon {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   flex-shrink: 0;
   margin-top: 2px;
@@ -72,7 +72,7 @@
 }
 
 .wms-toast-title {
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 2px;
   font-size: 14px;
 }

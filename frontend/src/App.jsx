@@ -16,6 +16,7 @@ import LoginPage from "./features/auth/LoginPage";
 import MfaChallengePage from "./features/auth/MfaChallengePage";
 import MfaSetupPage from "./features/auth/MfaSetupPage";
 import AppLayout from "./components/layout/AppLayout";
+import RoleHome, { HrEmployeesRoute } from "./components/layout/RoleHome";
 import ProjectListPage from "./features/projects/ProjectListPage";
 import ProjectDetailPage from "./features/projects/ProjectDetailPage";
 import TeamRosterPage from "./features/team/TeamRosterPage";
@@ -57,13 +58,9 @@ function RootRedirect() {
 
   if (isLoading) {
     return (
-      <div style={{ display: "grid", placeItems: "center", minHeight: "60vh" }}>
-        <div style={{ textAlign: "center" }}>
-          <div className="placeholder-symbol" style={{ fontSize: "2rem" }}>✳</div>
-          <p style={{ marginTop: "12px", color: "#64748b", fontSize: "14px", fontWeight: "500" }}>
-            Verifying authentication...
-          </p>
-        </div>
+      <div className="ws-state" role="status" aria-live="polite" style={{ minHeight: "60vh" }}>
+        <span className="spinner-medium" aria-hidden="true" />
+        <span>Checking your sign-in…</span>
       </div>
     );
   }
@@ -172,15 +169,22 @@ function App() {
                   </ProtectedRoute>
                 }
               >
-                {/* W3-FE-0 Foundation routes */}
+                {/* Each role's home page (RoleHome picks the page by role) */}
                 <Route
                   path="/dashboard"
                   element={
                     <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
-                      <PagePlaceholder
-                        title="Dashboard"
-                        description="Welcome to your WorkSphere workspace."
-                      />
+                      <RoleHome />
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* HR employee records */}
+                <Route
+                  path={ROUTES.HR_EMPLOYEES}
+                  element={
+                    <ProtectedRoute allowedRoles={[ROLES.HR, ROLES.ADMIN]}>
+                      <HrEmployeesRoute />
                     </ProtectedRoute>
                   }
                 />
