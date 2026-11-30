@@ -15,6 +15,7 @@ import ToastProvider from "./components/common/Toast";
 import LoginPage from "./features/auth/LoginPage";
 import MfaChallengePage from "./features/auth/MfaChallengePage";
 import MfaSetupPage from "./features/auth/MfaSetupPage";
+import LandingPage from "./features/landing/LandingPage";
 import AppLayout from "./components/layout/AppLayout";
 import RoleHome, { HrEmployeesRoute } from "./components/layout/RoleHome";
 import ProjectListPage from "./features/projects/ProjectListPage";
@@ -66,7 +67,7 @@ function RootRedirect() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <LandingPage />;
   }
 
   const requestedFrom = location.state?.from?.pathname || location.state?.from;

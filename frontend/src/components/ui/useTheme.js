@@ -12,13 +12,19 @@ function readTheme() {
   return "light";
 }
 
-/** Applies the saved theme to <html data-theme> before first paint of the app shell. */
+/* The landing page and sign-in screens are designed light only. */
+const PUBLIC_PATHS = /^\/($|login)/;
+
+/** Applies the saved theme to <html data-theme> before first paint, except on public pages. */
 export function applySavedTheme() {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = readTheme();
+  document.documentElement.dataset.theme = PUBLIC_PATHS.test(window.location.pathname) ? "light" : readTheme();
 }
 
-/** Light is the default; dark is opt-in from the top bar toggle and remembered per browser. */
+/**
+ * Light is the default; dark is opt-in from the top bar toggle and remembered per browser.
+ * Used by the signed-in shell only: leaving the shell (sign out) puts the page back to light.
+ */
 export function useTheme() {
   const [theme, setTheme] = useState(readTheme);
 
@@ -30,6 +36,10 @@ export function useTheme() {
       /* ignore */
     }
   }, [theme]);
+
+  useEffect(() => () => {
+    document.documentElement.dataset.theme = "light";
+  }, []);
 
   const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
   return { theme, toggleTheme };
