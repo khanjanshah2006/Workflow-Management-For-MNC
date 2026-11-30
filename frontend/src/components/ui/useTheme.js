@@ -21,6 +21,13 @@ export function applySavedTheme() {
   document.documentElement.dataset.theme = PUBLIC_PATHS.test(window.location.pathname) ? "light" : readTheme();
 }
 
+/** Public pages (landing, sign-in) are designed light only; call this from their top component. */
+export function useLightTheme() {
+  useEffect(() => {
+    document.documentElement.dataset.theme = "light";
+  }, []);
+}
+
 /**
  * Light is the default; dark is opt-in from the top bar toggle and remembered per browser.
  * Used by the signed-in shell only: leaving the shell (sign out) puts the page back to light.

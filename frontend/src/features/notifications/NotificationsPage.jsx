@@ -11,6 +11,7 @@ import {
   parseServerDate,
 } from "./notificationTypes";
 import "./notifications.css";
+import Icon from "../../components/ui/Icon";
 
 // Backend caps page_size at 100. A category filter needs every notification,
 // so it fetches pages of this size (up to CATEGORY_MAX_PAGES) and filters locally.
@@ -182,7 +183,7 @@ export default function NotificationsPage() {
             disabled={unreadCount === 0 || markAllReadMutation.isPending}
             title={unreadCount === 0 ? "No unread notifications" : "Mark all as read"}
           >
-            {markAllReadMutation.isPending ? "Marking..." : "✓ Mark all as read"}
+            {markAllReadMutation.isPending ? "Marking..." : "Mark all as read"}
           </button>
         </div>
       </div>
@@ -232,7 +233,7 @@ export default function NotificationsPage() {
         </div>
       ) : isError ? (
         <div className="notifications-state-box">
-          <div className="notifications-state-icon">⚠️</div>
+          <div className="notifications-state-icon"><Icon name="risk" size={14} /></div>
           <h3 className="notifications-state-title">Failed to load notifications</h3>
           <p className="notifications-state-text">
             {error?.message || "An unexpected error occurred while loading your notifications."}
@@ -247,7 +248,7 @@ export default function NotificationsPage() {
         </div>
       ) : displayedItems.length === 0 ? (
         <div className="notifications-state-box">
-          <div className="notifications-state-icon">🔕</div>
+          <div className="notifications-state-icon"><Icon name="bell" size={14} /></div>
           <h3 className="notifications-state-title">No notifications found</h3>
           <p className="notifications-state-text">
             {unreadOnly
@@ -303,7 +304,7 @@ export default function NotificationsPage() {
                   }
                 >
                   <div className="notifications-card-icon" aria-hidden="true">
-                    {config.icon}
+                    <Icon name={config.icon} size={16} />
                   </div>
 
                   <div className="notifications-card-main">

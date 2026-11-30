@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import Icon from "../../../components/ui/Icon";
 import {
   submitTask,
   validateDeliverableFile,
@@ -196,7 +197,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
             disabled={isSubmitting}
             aria-label="Close submission modal"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </header>
 
@@ -215,7 +216,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
                 role="status"
               >
                 <span aria-hidden="true">
-                  {validationToast.type === "error" ? "⚠️" : "✓"}
+                  <Icon name={validationToast.type === "error" ? "risk" : "check"} size={14} />
                 </span>
                 <span>{validationToast.message}</span>
               </div>
@@ -229,7 +230,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
                 style={{ margin: 0 }}
               >
                 <span className="drawer-alert-icon" aria-hidden="true">
-                  ⚠️
+                  <Icon name="risk" size={14} />
                 </span>
                 <div className="drawer-alert-content">
                   <div className="drawer-alert-title">Submission Error</div>
@@ -241,8 +242,8 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
             {/* Remarks Input */}
             <div className="form-group">
               <label htmlFor="submit-remarks" className="form-label">
-                <span>Submission Remarks <span style={{ color: "#dc2626" }}>*</span></span>
-                <span style={{ fontSize: 11, fontWeight: 500, color: "#64748b" }}>
+                <span>Submission Remarks <span style={{ color: "var(--ws-danger-fg)" }}>*</span></span>
+                <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ws-text-2)" }}>
                   {remarks.length} characters
                 </span>
               </label>
@@ -264,7 +265,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
             <div className="form-group">
               <label className="form-label">
                 <span>Deliverable Attachment (Optional)</span>
-                <span style={{ fontSize: 11, fontWeight: 500, color: "#64748b" }}>
+                <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ws-text-2)" }}>
                   Max 5 MB
                 </span>
               </label>
@@ -301,7 +302,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
                   aria-label="Upload deliverable file. Click or drag and drop a file here."
                 >
                   <div className="file-dropzone-icon" aria-hidden="true">
-                    📁
+                    <Icon name="report" size={14} />
                   </div>
                   <p className="file-dropzone-text">
                     <strong>Click to browse</strong> or drag and drop deliverable
@@ -314,7 +315,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
                 <div className="file-preview-card">
                   <div className="file-preview-info">
                     <span className="file-preview-icon" aria-hidden="true">
-                      📄
+                      <Icon name="report" size={14} />
                     </span>
                     <div>
                       <div className="file-preview-name" title={file.name}>
@@ -333,7 +334,7 @@ export default function SubmitTaskModal({ task, onClose, onSuccess }) {
                     aria-label={`Remove file ${file.name}`}
                     title="Remove attachment"
                   >
-                    ✕
+                    <Icon name="close" size={14} />
                   </button>
                 </div>
               )}

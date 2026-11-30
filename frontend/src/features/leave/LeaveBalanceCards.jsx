@@ -1,4 +1,5 @@
 import React from "react";
+import Icon from "../../components/ui/Icon";
 
 /**
  * LeaveBalanceCards Component (US-16 AC3 / S4)
@@ -51,7 +52,7 @@ export default function LeaveBalanceCards({
           <span>Leave Balances</span>
         </div>
         <div className="leave-alert-error" role="alert">
-          <span>⚠️ Failed to load leave balances: {error?.message || "Server error"}</span>
+          <span><Icon name="risk" size={14} /> Failed to load leave balances: {error?.message || "Server error"}</span>
           {onRetry && (
             <button
               type="button"
@@ -73,8 +74,8 @@ export default function LeaveBalanceCards({
         <div className="leave-section-title">
           <span>Leave Balances</span>
         </div>
-        <div className="leave-empty-state" style={{ background: "#fff", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
-          <div className="empty-state-icon">📋</div>
+        <div className="leave-empty-state" style={{ background: "var(--ws-surface)", borderRadius: "12px", border: "1px solid #e2e8f0" }}>
+          <div className="empty-state-icon"><Icon name="list" size={14} /></div>
           <p className="empty-state-title">No leave balances available</p>
           <p className="empty-state-desc">Your active leave quotas will appear here once allocated by HR.</p>
         </div>

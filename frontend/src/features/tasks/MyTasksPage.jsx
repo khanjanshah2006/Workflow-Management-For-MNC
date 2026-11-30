@@ -14,6 +14,7 @@ import TaskKanbanBoard from "./TaskKanbanBoard";
 import TaskDetailDrawer from "./TaskDetailDrawer";
 import ProgressUpdateModal from "./ProgressUpdateModal";
 import "./tasks.css";
+import Icon from "../../components/ui/Icon";
 
 const PAGE_SIZE = 20;
 
@@ -233,7 +234,7 @@ export default function MyTasksPage() {
           role="status"
         >
           <span aria-hidden="true">
-            {toast.type === "error" ? "⚠️" : "✓"}
+            <Icon name={toast.type === "error" ? "risk" : "check"} size={14} />
           </span>
           <span>{toast.text}</span>
         </div>
@@ -268,11 +269,11 @@ export default function MyTasksPage() {
                 padding: "8px 14px",
                 borderRadius: "6px",
                 border: "1px solid #4f46e5",
-                color: "#4f46e5",
-                background: "#f5f3ff",
+                color: "var(--ws-accent)",
+                background: "var(--ws-reject-bg)",
               }}
             >
-              <span>📋</span> Switch to Team Lead Workspace →
+              <span><Icon name="list" size={14} /></span> Switch to Team Lead Workspace →
             </Link>
           </div>
         )}
@@ -282,7 +283,7 @@ export default function MyTasksPage() {
       <div className="tasks-metrics-grid" aria-label="Task Summary Metrics">
         <div className="tasks-metric-card">
           <div className="tasks-metric-icon metric-icon-total" aria-hidden="true">
-            📋
+            <Icon name="list" size={14} />
           </div>
           <div className="tasks-metric-content">
             <span className="tasks-metric-val">{metrics.TOTAL}</span>
@@ -292,7 +293,7 @@ export default function MyTasksPage() {
 
         <div className="tasks-metric-card">
           <div className="tasks-metric-icon metric-icon-inprogress" aria-hidden="true">
-            ⚡
+            <Icon name="board" size={14} />
           </div>
           <div className="tasks-metric-content">
             <span className="tasks-metric-val">{metrics.IN_PROGRESS}</span>
@@ -302,10 +303,10 @@ export default function MyTasksPage() {
 
         <div className="tasks-metric-card">
           <div className="tasks-metric-icon metric-icon-blocked" aria-hidden="true">
-            🚨
+            <Icon name="risk" size={14} />
           </div>
           <div className="tasks-metric-content">
-            <span className="tasks-metric-val" style={{ color: "#dc2626" }}>
+            <span className="tasks-metric-val" style={{ color: "var(--ws-danger-fg)" }}>
               {metrics.BLOCKED}
             </span>
             <span className="tasks-metric-label">Blocked</span>
@@ -314,7 +315,7 @@ export default function MyTasksPage() {
 
         <div className="tasks-metric-card">
           <div className="tasks-metric-icon metric-icon-review" aria-hidden="true">
-            👀
+            <Icon name="review" size={14} />
           </div>
           <div className="tasks-metric-content">
             <span className="tasks-metric-val">{metrics.IN_REVIEW}</span>
@@ -324,10 +325,10 @@ export default function MyTasksPage() {
 
         <div className="tasks-metric-card">
           <div className="tasks-metric-icon metric-icon-done" aria-hidden="true">
-            ✓
+            <Icon name="check" size={14} />
           </div>
           <div className="tasks-metric-content">
-            <span className="tasks-metric-val" style={{ color: "#16a34a" }}>
+            <span className="tasks-metric-val" style={{ color: "var(--ws-success-fg)" }}>
               {metrics.DONE}
             </span>
             <span className="tasks-metric-label">Done</span>
@@ -335,7 +336,7 @@ export default function MyTasksPage() {
         </div>
 
         {metrics.REJECTED > 0 && (
-          <div className="tasks-metric-card" style={{ borderColor: "#fed7aa" }}>
+          <div className="tasks-metric-card" style={{ borderColor: "var(--ws-late-bg)" }}>
             <div
               className="tasks-metric-icon metric-icon-rejected"
               aria-hidden="true"
@@ -343,7 +344,7 @@ export default function MyTasksPage() {
               ↩
             </div>
             <div className="tasks-metric-content">
-              <span className="tasks-metric-val" style={{ color: "#ea580c" }}>
+              <span className="tasks-metric-val" style={{ color: "var(--ws-late-fg)" }}>
                 {metrics.REJECTED}
               </span>
               <span className="tasks-metric-label">Needs Revision</span>
@@ -358,7 +359,7 @@ export default function MyTasksPage() {
           {/* Search Box (Covers all assigned tasks) */}
           <div className="tasks-search-box">
             <span className="tasks-search-icon" aria-hidden="true">
-              🔍
+              <Icon name="search" size={14} />
             </span>
             <input
               type="text"
@@ -375,7 +376,7 @@ export default function MyTasksPage() {
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
               >
-                ✕
+                <Icon name="close" size={14} />
               </button>
             )}
           </div>
@@ -423,7 +424,7 @@ export default function MyTasksPage() {
               aria-pressed={viewMode === "table"}
               title="Table View"
             >
-              <span aria-hidden="true">☰</span> Table
+              <span aria-hidden="true"><Icon name="list" size={14} /></span> Table
             </button>
           </div>
         </div>
@@ -446,7 +447,7 @@ export default function MyTasksPage() {
       {!isLoading && isError && (
         <div className="tasks-error-state" role="alert">
           <span className="tasks-error-icon" aria-hidden="true">
-            ⚠️
+            <Icon name="risk" size={14} />
           </span>
           <h2 className="tasks-error-title">Unable to Load Tasks</h2>
           <p className="tasks-error-desc">
@@ -467,7 +468,7 @@ export default function MyTasksPage() {
       {!isLoading && !isError && filteredTasks.length === 0 && (
         <div className="tasks-empty-state">
           <span className="tasks-empty-icon" aria-hidden="true">
-            📋
+            <Icon name="list" size={14} />
           </span>
           <h2 className="tasks-empty-title">
             {searchQuery || statusFilter !== "ALL"
@@ -538,12 +539,12 @@ export default function MyTasksPage() {
                             <div className="tasks-table-subtitle">
                               <span>#{task.task_id}</span>
                               {task.status === "BLOCKED" && (
-                                <span style={{ color: "#dc2626", fontWeight: 650 }}>
+                                <span style={{ color: "var(--ws-danger-fg)", fontWeight: 650 }}>
                                   · Blocked
                                 </span>
                               )}
                               {task.rejection_count > 0 && task.status !== "DONE" && (
-                                <span style={{ color: "#ea580c", fontWeight: 650 }}>
+                                <span style={{ color: "var(--ws-late-fg)", fontWeight: 650 }}>
                                   · Returned
                                 </span>
                               )}
@@ -552,11 +553,11 @@ export default function MyTasksPage() {
 
                           {/* Project Context */}
                           <td>
-                            <span style={{ fontWeight: 600, color: "#334155" }}>
+                            <span style={{ fontWeight: 600, color: "var(--ws-text)" }}>
                               Project #{task.project_id}
                             </span>
                             {task.milestone_id && (
-                              <div style={{ fontSize: 11, color: "#64748b" }}>
+                              <div style={{ fontSize: 11, color: "var(--ws-text-2)" }}>
                                 Milestone #{task.milestone_id}
                               </div>
                             )}
@@ -584,7 +585,7 @@ export default function MyTasksPage() {
                           <td>
                             <span
                               style={{
-                                color: overdue ? "#dc2626" : "#475569",
+                                color: overdue ? "var(--ws-danger-fg)" : "var(--ws-text-2)",
                                 fontWeight: overdue ? 700 : 500,
                               }}
                             >
@@ -607,7 +608,7 @@ export default function MyTasksPage() {
                                   }}
                                   aria-label={`Update progress for ${task.title}`}
                                 >
-                                  ⚡ Update
+                                  <Icon name="board" size={14} /> Update
                                 </button>
                               )}
                               <button
@@ -649,12 +650,12 @@ export default function MyTasksPage() {
                 ? "matching tasks"
                 : "tasks"}
               {totalFilteredCount !== totalAssigned && (
-                <span style={{ color: "#8791a5", marginLeft: 4 }}>
+                <span style={{ color: "var(--ws-text-3)", marginLeft: 4 }}>
                   (filtered from {totalAssigned} total)
                 </span>
               )}
               {isFetching && (
-                <span style={{ marginLeft: 8, color: "#8791a5" }}>
+                <span style={{ marginLeft: 8, color: "var(--ws-text-3)" }}>
                   (updating...)
                 </span>
               )}
@@ -670,7 +671,7 @@ export default function MyTasksPage() {
               >
                 ← Previous
               </button>
-              <span style={{ fontSize: 12, color: "#647087" }}>
+              <span style={{ fontSize: 12, color: "var(--ws-text-2)" }}>
                 Page {effectivePage} of {totalPages}
               </span>
               <button

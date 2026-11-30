@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { LogoMark } from "../../components/ui/Icon";
+import { useLightTheme } from "../../components/ui/useTheme";
 
 const OFFICES = [
   { city: "Bengaluru", tz: "Asia/Kolkata" },
@@ -18,6 +19,7 @@ function timeIn(tz) {
 
 /** Split sign-in layout from the design: brand panel with office clocks on the left, the form on the right. */
 export default function AuthFrame({ children }) {
+  useLightTheme();
   const [, tick] = useState(0);
   useEffect(() => {
     const id = setInterval(() => tick((n) => n + 1), 30000);

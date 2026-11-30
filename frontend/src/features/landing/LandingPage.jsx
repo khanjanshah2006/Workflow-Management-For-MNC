@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon, { LogoMark } from "../../components/ui/Icon";
+import { useLightTheme } from "../../components/ui/useTheme";
 import { ROLES, FLOW, LOAD, AUDIT, SECURITY, MILESTONES, PORTAL_TOGGLES, EXEC } from "./landingContent";
 import "./landing.css";
 
@@ -31,6 +32,7 @@ function Badge({ tone, icon, children }) {
 }
 
 export default function LandingPage() {
+  useLightTheme();
   const [, tick] = useState(0);
   const [roleKey, setRoleKey] = useState("tl");
   const role = ROLES.find((r) => r.key === roleKey) || ROLES[0];
