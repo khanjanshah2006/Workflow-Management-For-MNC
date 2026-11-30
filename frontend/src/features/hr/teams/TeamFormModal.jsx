@@ -17,7 +17,7 @@ import {
 const NO_MEMBERS = Object.freeze([]);
 
 /**
- * TeamFormModal (Issue #160 — HR Department Teams Console)
+ * TeamFormModal (Issue var(--ws-success-fg) — HR Department Teams Console)
  *
  * Handles team creation and editing with searchable employee selection,
  * lead designation, member management, and conflict handling.
@@ -337,11 +337,11 @@ export default function TeamFormModal({
               )}
               <div className="dt-employee-list">
                 {isEmployeesLoading ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     Loading employees...
                   </div>
                 ) : employees.length === 0 ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     No active employees found in this department.
                   </div>
                 ) : (
@@ -382,11 +382,11 @@ export default function TeamFormModal({
               <label>Manage Team Members</label>
               <div className="dt-employee-list">
                 {isEmployeesLoading ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     Loading employees...
                   </div>
                 ) : employees.length === 0 ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     No employees available.
                   </div>
                 ) : (

@@ -14,7 +14,7 @@ import TeamDetailDrawer from "./TeamDetailDrawer.jsx";
 import "./teams.css";
 
 /**
- * DepartmentTeamsPage (Issue #160 — S1-FE-2)
+ * DepartmentTeamsPage (Issue var(--ws-success-fg) — S1-FE-2)
  *
  * Route: /hr/teams
  * Permissions: HR, ADMIN (fail-closed for all other roles)
@@ -187,11 +187,11 @@ export default function DepartmentTeamsPage() {
         {/* Department Sidebar */}
         <aside className="dt-dept-sidebar" aria-label="Department Selection">
           {isDeptsLoading ? (
-            <div style={{ padding: "16px", color: "#64748b", fontSize: "14px" }}>
+            <div style={{ padding: "16px", color: "var(--ws-text-2)", fontSize: "14px" }}>
               Loading departments...
             </div>
           ) : isDeptsError ? (
-            <div style={{ padding: "16px", color: "#ef4444", fontSize: "13px" }}>
+            <div style={{ padding: "16px", color: "var(--ws-danger-fg)", fontSize: "13px" }}>
               Failed to load departments.
               <button
                 type="button"
@@ -232,7 +232,7 @@ export default function DepartmentTeamsPage() {
             </div>
           ) : isTeamsError ? (
             <div className="dt-error-state">
-              <p style={{ color: "#ef4444", fontWeight: "600" }}>
+              <p style={{ color: "var(--ws-danger-fg)", fontWeight: "600" }}>
                 {teamsError?.message || "Failed to load teams for this department."}
               </p>
               <button

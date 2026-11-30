@@ -205,7 +205,7 @@ export default function SkillRequestQueuePage() {
       return (
         <div className="skill-change-display">
           <span className="skill-name-text">{skillName}</span>
-          <span className="skill-change-details" style={{ color: "#dc2626" }}>
+          <span className="skill-change-details" style={{ color: "var(--ws-danger-fg)" }}>
             Proposed for removal
           </span>
         </div>
@@ -238,9 +238,9 @@ export default function SkillRequestQueuePage() {
             top: 24,
             right: 24,
             zIndex: 9999,
-            background: toast.type === "error" ? "#fef2f2" : "#f0fdf4",
-            border: `1px solid ${toast.type === "error" ? "#fecaca" : "#bbf7d0"}`,
-            color: toast.type === "error" ? "#991b1b" : "#14532d",
+            background: toast.type === "error" ? "var(--ws-danger-bg)" : "var(--ws-success-bg)",
+            border: `1px solid ${toast.type === "error" ? "var(--ws-border)" : "var(--ws-border)"}`,
+            color: toast.type === "error" ? "var(--ws-danger-fg)" : "var(--ws-success-fg)",
             padding: "12px 18px",
             borderRadius: "8px",
             boxShadow: "0 10px 15px -3px rgba(0,0,0,0.1)",
@@ -279,7 +279,7 @@ export default function SkillRequestQueuePage() {
       <div className="skill-queue-card">
         {/* Loading State */}
         {isLoading && (
-          <div style={{ textAlign: "center", padding: "48px 0", color: "#64748b" }}>
+          <div style={{ textAlign: "center", padding: "48px 0", color: "var(--ws-text-2)" }}>
             <div style={{ fontSize: "24px", marginBottom: "8px" }}>⏳</div>
             <p style={{ margin: 0, fontSize: "14px", fontWeight: "500" }}>Loading review queue...</p>
           </div>
@@ -289,10 +289,10 @@ export default function SkillRequestQueuePage() {
         {isError && (
           <div style={{ padding: "32px", textAlign: "center" }}>
             <div style={{ fontSize: "24px", marginBottom: "8px" }}>⚠️</div>
-            <h3 style={{ margin: "0 0 6px 0", color: "#991b1b", fontSize: "16px" }}>
+            <h3 style={{ margin: "0 0 6px 0", color: "var(--ws-danger-fg)", fontSize: "16px" }}>
               Unable to load review queue
             </h3>
-            <p style={{ margin: "0 0 16px 0", color: "#64748b", fontSize: "13.5px" }}>
+            <p style={{ margin: "0 0 16px 0", color: "var(--ws-text-2)", fontSize: "13.5px" }}>
               {error?.message || "A network or server error occurred."}
             </p>
             <button
@@ -308,13 +308,13 @@ export default function SkillRequestQueuePage() {
         {/* Empty State */}
         {!isLoading && !isError && items.length === 0 && (
           <div
-            style={{ padding: "48px 24px", textAlign: "center", color: "#64748b" }}
+            style={{ padding: "48px 24px", textAlign: "center", color: "var(--ws-text-2)" }}
             data-testid="queue-empty-state"
           >
             <div style={{ fontSize: "32px", marginBottom: "12px" }}>
               {activeTab === SKILL_STATUSES.PENDING ? "🎉" : "📂"}
             </div>
-            <h3 style={{ margin: "0 0 6px 0", color: "#0f172a", fontSize: "16px" }}>
+            <h3 style={{ margin: "0 0 6px 0", color: "var(--ws-accent-ink)", fontSize: "16px" }}>
               {activeTab === SKILL_STATUSES.PENDING
                 ? "No pending skill proposals"
                 : `No ${activeTab.toLowerCase()} proposals`}
@@ -378,7 +378,7 @@ export default function SkillRequestQueuePage() {
                         </td>
 
                         {/* 6. Submitted date */}
-                        <td style={{ whiteSpace: "nowrap", color: "#64748b" }}>
+                        <td style={{ whiteSpace: "nowrap", color: "var(--ws-text-2)" }}>
                           {formatSkillDate(req.created_at)}
                         </td>
 
@@ -407,11 +407,11 @@ export default function SkillRequestQueuePage() {
                         ) : (
                           <td>
                             <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                              <span style={{ fontStyle: "italic", color: "#334155", fontSize: "12.5px" }}>
+                              <span style={{ fontStyle: "italic", color: "var(--ws-text)", fontSize: "12.5px" }}>
                                 {req.remarks || req.review_remarks || "—"}
                               </span>
                               {req.reviewed_at && (
-                                <span style={{ fontSize: "11px", color: "#94a3b8" }}>
+                                <span style={{ fontSize: "11px", color: "var(--ws-text-3)" }}>
                                   Decided: {formatSkillDate(req.reviewed_at)}
                                 </span>
                               )}

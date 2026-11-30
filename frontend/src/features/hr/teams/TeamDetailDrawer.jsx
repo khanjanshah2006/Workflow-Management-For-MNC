@@ -8,7 +8,7 @@ import {
 import { useToast } from "../../../components/common/Toast.jsx";
 
 /**
- * TeamDetailDrawer (Issue #160 — HR Department Teams Console)
+ * TeamDetailDrawer (Issue var(--ws-success-fg) — HR Department Teams Console)
  *
  * Slide-out drawer displaying team metadata, designation info,
  * member roster with removal action (and 409 lead safeguard),
@@ -171,11 +171,11 @@ export default function TeamDetailDrawer({
               )
             </h3>
             {isMembersLoading ? (
-              <div style={{ color: "#64748b", fontSize: "13px" }}>
+              <div style={{ color: "var(--ws-text-2)", fontSize: "13px" }}>
                 Loading member roster...
               </div>
             ) : members.length === 0 ? (
-              <div style={{ color: "#64748b", fontSize: "13px" }}>
+              <div style={{ color: "var(--ws-text-2)", fontSize: "13px" }}>
                 No members found in this team.
               </div>
             ) : (
