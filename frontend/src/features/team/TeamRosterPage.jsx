@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { teamApi } from "../../api/teamApi.js";
+import { useAuth } from "../../context/AuthContext";
 import Icon from "../../components/ui/Icon";
+
+const TEAM_OPTIONS = [
+  { id: "1", label: "Team #1 (Frontend Engineering)" },
+  { id: "2", label: "Team #2 (Backend Engineering)" },
+  { id: "3", label: "Team #3 (Quality Assurance)" },
+];
 
 /**
  * TeamRosterPage (US-37: [S1-FE-4] Team Lead Team Roster View)
@@ -14,9 +21,15 @@ import Icon from "../../components/ui/Icon";
  */
 export default function TeamRosterPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
 
-  // Single source of truth: URL query param (defaults to Team 1)
-  const teamId = searchParams.get("teamId") || "1";
+  // Single source of truth: URL query param. Without one, open the team the
+  // user leads, then the team they belong to, then Team 1.
+  const ownTeamId = user?.led_team_ids?.[0] ?? user?.team_ids?.[0];
+  const teamId = searchParams.get("teamId") || String(ownTeamId ?? 1);
+  const teamOptions = TEAM_OPTIONS.some((t) => t.id === teamId)
+    ? TEAM_OPTIONS
+    : [...TEAM_OPTIONS, { id: teamId, label: `Team #${teamId}` }];
 
   const [members, setMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -124,9 +137,11 @@ export default function TeamRosterPage() {
               onChange={(e) => handleTeamChange(e.target.value)}
               title="Select team to view roster"
             >
-              <option value="1">Team #1 (Frontend Engineering)</option>
-              <option value="2">Team #2 (Backend Engineering)</option>
-              <option value="3">Team #3 (Quality Assurance)</option>
+              {teamOptions.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
             </select>
           </div>
 
