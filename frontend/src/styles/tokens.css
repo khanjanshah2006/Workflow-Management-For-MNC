@@ -1,0 +1,133 @@
+/*
+ * WorkSphere style tokens: colours, type, spacing, radius, elevation and motion.
+ * Shared by every page; import it once from main.jsx.
+ * Light is the default. Dark applies when <html data-theme="dark"> (set by the top bar theme toggle).
+ */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  /* Surfaces */
+  --ws-canvas: #F6F5F1;          /* app background */
+  --ws-surface: #FFFFFF;         /* cards, tables, panels */
+  --ws-sunken: #EFEDE7;          /* sidebar, wells, table header */
+  --ws-raised: #FFFFFF;          /* menus, drawers, popovers */
+  --ws-scrim: rgba(28, 27, 24, 0.4);
+
+  /* Text */
+  --ws-text: #1C1B18;
+  --ws-text-2: #57544C;          /* meta, labels */
+  --ws-text-3: #6B675E;          /* hints, timestamps */
+  --ws-text-disabled: #A29E93;
+
+  /* Borders and focus */
+  --ws-border: #E2DFD6;          /* dividers, card edges */
+  --ws-border-control: #8C877B;  /* input and checkbox edges */
+  --ws-focus: #0E6B63;           /* 2px ring, 2px offset */
+
+  /* Accent */
+  --ws-accent: #0E6B63;          /* primary button, links, selection */
+  --ws-accent-hover: #0A554F;
+  --ws-accent-soft: #E0F0EE;     /* selected row, active nav */
+  --ws-accent-ink: #0B5A53;      /* text on accent-soft */
+  --ws-on-accent: #FFFFFF;
+
+  /* Destructive */
+  --ws-danger: #B42318;
+  --ws-on-danger: #FFFFFF;
+
+  /* Status tones: -fg text/icon, -bg fill. Use only on badges, flags and charts that mean that status. */
+  --ws-neutral-fg: #4F4C45;  --ws-neutral-bg: #ECEAE3;   /* To do, Planned, Cancelled, Low */
+  --ws-info-fg: #0D5587;     --ws-info-bg: #E1EEF7;      /* In progress, Active, Medium, Open, Submitted */
+  --ws-warn-fg: #7A4B00;     --ws-warn-bg: #F8EBD3;      /* In review, On hold, High, Pending, Waiting */
+  --ws-success-fg: #1D6638;  --ws-success-bg: #DFF0E5;   /* Done, Completed, Approved, Accepted, Resolved */
+  --ws-danger-fg: #9B1C1C;   --ws-danger-bg: #F9E3E1;    /* Blocked, Critical, Rejected leave */
+  --ws-reject-fg: #87285A;   --ws-reject-bg: #F5E3EC;    /* Rejected task, Changes requested, Escalated */
+  --ws-late-fg: #9A3412;     --ws-late-bg: #FBE9DD;      /* Overdue */
+
+  /* Type */
+  --ws-font-serif: "Instrument Serif", Georgia, serif;
+  --ws-font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --ws-font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  /* size / line-height pairs */
+  --ws-display-xl: 400 64px/64px var(--ws-font-serif);  /* landing hero, letter-spacing -0.015em */
+  --ws-display-l: 400 44px/48px var(--ws-font-serif);   /* landing sections, -0.01em */
+  --ws-title-page: 400 30px/36px var(--ws-font-serif);  /* page titles in app */
+  --ws-title-l: 600 20px/28px var(--ws-font-sans);      /* section heads */
+  --ws-title-m: 600 15px/22px var(--ws-font-sans);      /* card and drawer heads */
+  --ws-body: 400 14px/22px var(--ws-font-sans);         /* prose, comments */
+  --ws-ui: 400 13px/20px var(--ws-font-sans);           /* tables, controls (500 for emphasis) */
+  --ws-caption: 500 12px/16px var(--ws-font-sans);      /* meta, colour --ws-text-2 */
+  --ws-overline: 600 11px/16px var(--ws-font-sans);     /* caps, letter-spacing 0.06em */
+  --ws-data: 400 13px/20px var(--ws-font-mono);         /* IDs, times, counts; add tabular-nums */
+  --ws-data-kpi: 500 32px/36px var(--ws-font-sans);     /* KPI tiles, tabular-nums, -0.01em */
+
+  /* Spacing, 4-pt grid */
+  --ws-space-1: 4px;   --ws-space-2: 8px;   --ws-space-3: 12px;  --ws-space-4: 16px;
+  --ws-space-5: 20px;  --ws-space-6: 24px;  --ws-space-8: 32px;  --ws-space-10: 40px;
+  --ws-space-12: 48px; --ws-space-16: 64px; --ws-space-20: 80px;
+
+  /* Radius */
+  --ws-radius-s: 4px;     /* badges, chips, kbd */
+  --ws-radius-m: 6px;     /* buttons, inputs, menus */
+  --ws-radius-l: 8px;     /* cards, drawers, modals */
+  --ws-radius-full: 999px;
+
+  /* Elevation (cards and tables use a border only) */
+  --ws-elev-1: 0 4px 12px -4px rgba(40, 36, 26, 0.18);   /* menus, popovers, tooltips */
+  --ws-elev-2: 0 12px 32px -12px rgba(40, 36, 26, 0.28); /* drawers, toasts */
+  --ws-elev-3: 0 24px 56px -16px rgba(40, 36, 26, 0.36); /* modals, command palette */
+
+  /* Motion */
+  --ws-dur-instant: 80ms;  /* hover tints, checkbox tick */
+  --ws-dur-fast: 120ms;    /* press, tooltip, badge change */
+  --ws-dur-base: 180ms;    /* menus, popovers, tabs, row expand */
+  --ws-dur-slow: 220ms;    /* drawers, modals */
+  --ws-ease-out: cubic-bezier(0.2, 0, 0, 1);  /* everything that enters */
+  --ws-ease-in: cubic-bezier(0.4, 0, 1, 1);   /* exits only, 20% shorter */
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ws-canvas: #121413;
+  --ws-surface: #1A1D1C;
+  --ws-sunken: #121413;
+  --ws-raised: #222624;
+  --ws-scrim: rgba(0, 0, 0, 0.6);
+
+  --ws-text: #ECEBE6;
+  --ws-text-2: #A9ADA8;
+  --ws-text-3: #8E938E;
+  --ws-text-disabled: #5E625F;
+
+  --ws-border: #2C312F;
+  --ws-border-control: #6A706C;
+  --ws-focus: #6CC8BD;
+
+  --ws-accent: #4FB8AC;
+  --ws-accent-hover: #6CC8BD;
+  --ws-accent-soft: #16302C;
+  --ws-accent-ink: #8ED8CE;
+  --ws-on-accent: #08201D;
+
+  --ws-danger: #F5A097;
+  --ws-on-danger: #1A0503;
+
+  --ws-neutral-fg: #CFCCC4;  --ws-neutral-bg: #2B2E2C;
+  --ws-info-fg: #8EC5EE;     --ws-info-bg: #15293B;
+  --ws-warn-fg: #F2C579;     --ws-warn-bg: #352910;
+  --ws-success-fg: #8BD5A3;  --ws-success-bg: #13311F;
+  --ws-danger-fg: #F5A097;   --ws-danger-bg: #3B1714;
+  --ws-reject-fg: #EDA3C4;   --ws-reject-bg: #38172A;
+  --ws-late-fg: #F8AE7B;     --ws-late-bg: #3A2112;
+
+  --ws-elev-1: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  --ws-elev-2: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --ws-elev-3: 0 24px 56px -16px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ws-dur-base: 120ms;
+    --ws-dur-slow: 120ms;
+  }
+}

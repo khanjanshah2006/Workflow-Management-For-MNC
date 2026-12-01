@@ -4,6 +4,7 @@ import { authApi } from "../../api/authApi";
 import { buildOtpauthUri, formatOtpSecret, normalizeOtpSecret } from "../../auth/otpauth";
 import OtpCodeInput, { OTP_LENGTH } from "./OtpCodeInput";
 import "./LoginPage.css";
+import Icon from "../../components/ui/Icon";
 
 /**
  * TOTP enrolment (US-31): POST /api/v1/auth/mfa/setup, show the secret as a QR code
@@ -113,7 +114,7 @@ export function MfaEnrollmentPanel({ bearerToken, email, onVerified, onError }) 
   if (setupError) {
     return (
       <div className="login-error-banner" role="alert">
-        <span>⚠</span>
+        <Icon name="risk" size={14} />
         <span style={{ flex: 1 }}>{setupError}</span>
         <button
           type="button"
@@ -164,7 +165,7 @@ export function MfaEnrollmentPanel({ bearerToken, email, onVerified, onError }) 
             {formatOtpSecret(setupData.secret)}
           </code>
           <button type="button" className="mfa-copy-btn" onClick={handleCopy}>
-            {isCopied ? "✓ Copied" : "Copy"}
+            {isCopied ? "Copied" : "Copy"}
           </button>
         </div>
       </div>

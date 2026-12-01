@@ -19,6 +19,7 @@ export const ROUTES = Object.freeze({
   TEAM_LEAD_LEAVE: "/team-lead/leave",
   HR_LEAVE_POLICIES: "/hr/leave-policies",
   HR_TEAMS: "/hr/teams",
+  HR_EMPLOYEES: "/hr/employees",
   SKILL_REQUESTS: "/skill-requests",
   IT_SUPPORT: "/it-support",
   SUPPORT: "/support",

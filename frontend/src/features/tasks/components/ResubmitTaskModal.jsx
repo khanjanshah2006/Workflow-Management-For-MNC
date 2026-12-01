@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { resubmitTask, isValidUrl } from "../../../api/tasksApi";
+import Icon from "../../../components/ui/Icon";
 
 /**
  * ResubmitTaskModal Component (US-13)
@@ -111,7 +112,7 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
             disabled={isSubmitting}
             aria-label="Close resubmission modal"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </header>
 
@@ -126,10 +127,10 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
                 role="note"
                 aria-label="Prior Reviewer Feedback"
               >
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: "#9a3412" }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ws-late-fg)" }}>
                   Prior Reviewer Notes:
                 </div>
-                <div style={{ fontSize: 12, color: "#7c2d12", margin: "4px 0 0" }}>
+                <div style={{ fontSize: 12, color: "var(--ws-late-fg)", margin: "4px 0 0" }}>
                   {task.rejection_feedback}
                 </div>
               </div>
@@ -143,7 +144,7 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
                 style={{ margin: 0 }}
               >
                 <span className="drawer-alert-icon" aria-hidden="true">
-                  ⚠️
+                  <Icon name="risk" size={14} />
                 </span>
                 <div className="drawer-alert-content">
                   <div className="drawer-alert-title">Resubmission Error</div>
@@ -155,8 +156,8 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
             {/* Revised Remarks Textarea */}
             <div className="form-group">
               <label htmlFor="resubmit-remarks" className="form-label">
-                <span>Revision Remarks <span style={{ color: "#dc2626" }}>*</span></span>
-                <span style={{ fontSize: 11, fontWeight: 500, color: "#64748b" }}>
+                <span>Revision Remarks <span style={{ color: "var(--ws-danger-fg)" }}>*</span></span>
+                <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ws-text-2)" }}>
                   {revisedRemarks.length} characters
                 </span>
               </label>
@@ -216,7 +217,7 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
               type="submit"
               className="btn-modal-submit"
               disabled={isSubmitting || !revisedRemarks.trim()}
-              style={{ background: "#ea580c" }}
+              style={{ background: "var(--ws-late-fg)" }}
             >
               {isSubmitting ? "Resubmitting Task..." : "Resubmit for Review"}
             </button>

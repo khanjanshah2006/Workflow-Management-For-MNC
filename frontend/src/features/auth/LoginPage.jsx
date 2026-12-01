@@ -9,6 +9,8 @@ import {
   LOCKED_SUBMIT_COOLDOWN_SECONDS,
   SIGN_IN_TIMED_OUT_MESSAGE,
 } from "../../auth/loginFlow";
+import AuthFrame from "./AuthFrame";
+import Icon from "../../components/ui/Icon";
 import "./LoginPage.css";
 
 export const LoginPage = () => {
@@ -139,44 +141,43 @@ export const LoginPage = () => {
     ? "Your session expired. Please sign in again."
     : null;
 
-  let submitLabel = "Sign In";
-  if (isSubmitting) submitLabel = "Authenticating...";
+  let submitLabel = "Sign in";
+  if (isSubmitting) submitLabel = "Signing in…";
   else if (throttleSecondsLeft > 0) submitLabel = `Try again in ${throttleSecondsLeft}s`;
   else if (lockSecondsLeft > 0) submitLabel = `Sign In (${lockSecondsLeft}s)`;
 
   return (
-    <div className="login-page-container">
+    <AuthFrame>
       <div className="login-card">
         <div className="login-header">
-          <div className="login-brand-wrapper">W</div>
-          <h1>Sign In to WorkSphere</h1>
-          <p>Workflow Management System for MNCs</p>
+          <h1>Sign in</h1>
+          <p>Use your work email. Your admin created your account.</p>
         </div>
 
         {noticeMessage && !serverError && !lockMessage && throttleSecondsLeft === 0 && (
           <div className="login-error-banner" role="alert">
-            <span>⚠</span>
+            <Icon name="risk" size={16} />
             <span>{noticeMessage}</span>
           </div>
         )}
 
         {lockMessage && (
           <div className="login-error-banner login-lock-banner" role="alert" data-testid="login-lock-banner">
-            <span aria-hidden="true">🔒</span>
+            <Icon name="lock" size={16} />
             <span>{lockMessage}</span>
           </div>
         )}
 
         {throttleSecondsLeft > 0 && (
           <div className="login-error-banner" role="alert" aria-live="polite" data-testid="login-throttle-banner">
-            <span aria-hidden="true">⏱</span>
+            <Icon name="audit" size={16} />
             <span>{formatThrottleMessage(throttleSecondsLeft)}</span>
           </div>
         )}
 
         {serverError && (
           <div className="login-error-banner" role="alert">
-            <span>⚠</span>
+            <Icon name="risk" size={16} />
             <span>{serverError}</span>
           </div>
         )}
@@ -184,7 +185,7 @@ export const LoginPage = () => {
         <form className="login-form" onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label className="form-label" htmlFor="email">
-              Corporate Email
+              Work email
             </label>
             <input
               id="email"
@@ -256,7 +257,7 @@ export const LoginPage = () => {
           </div>
         )}
       </div>
-    </div>
+    </AuthFrame>
   );
 };
 

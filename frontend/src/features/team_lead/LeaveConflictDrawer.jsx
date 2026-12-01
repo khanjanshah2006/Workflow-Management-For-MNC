@@ -2,6 +2,7 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getLeaveConflicts } from "../../api/leaveApi";
 import TaskCoverageMatrix from "./TaskCoverageMatrix";
+import Icon from "../../components/ui/Icon";
 
 /**
  * LeaveConflictDrawer Component (US-17 / Issue #106)
@@ -96,10 +97,10 @@ export default function LeaveConflictDrawer({
                 {initials}
               </div>
               <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: "16px", fontWeight: "700", color: "#0f172a" }}>
+                <span style={{ fontSize: "16px", fontWeight: "700", color: "var(--ws-text)" }}>
                   {applicantName}
                 </span>
-                <span style={{ fontSize: "12px", color: "#64748b" }}>
+                <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
                   Emp ID #{conflictReport?.employee_id || leaveRequest?.employee_id || leaveRequest?.emp_id}
                 </span>
               </div>
@@ -112,9 +113,9 @@ export default function LeaveConflictDrawer({
                     fontSize: "12px",
                     fontWeight: "700",
                     textTransform: "uppercase",
-                    background: isPending ? "#fffbeb" : "#ecfdf5",
-                    color: isPending ? "#92400e" : "#065f46",
-                    border: `1px solid ${isPending ? "#fde68a" : "#a7f3d0"}`,
+                    background: isPending ? "var(--ws-warn-bg)" : "var(--ws-success-bg)",
+                    color: isPending ? "var(--ws-warn-fg)" : "var(--ws-success-fg)",
+                    border: `1px solid ${isPending ? "var(--ws-warn-bg)" : "var(--ws-success-bg)"}`,
                   }}
                 >
                   {status}
@@ -141,9 +142,9 @@ export default function LeaveConflictDrawer({
               </div>
             </div>
 
-            <div style={{ paddingTop: "10px", borderTop: "1px solid #f1f5f9" }}>
+            <div style={{ paddingTop: "10px", borderTop: "1px solid var(--ws-border)" }}>
               <span className="meta-label">Reason</span>
-              <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#334155", lineHeight: "1.4" }}>
+              <p style={{ margin: "4px 0 0", fontSize: "13px", color: "var(--ws-text)", lineHeight: "1.4" }}>
                 {reason}
               </p>
             </div>
@@ -151,15 +152,15 @@ export default function LeaveConflictDrawer({
 
           {/* Loading Indicator */}
           {isLoading && (
-            <div style={{ textAlign: "center", padding: "32px", color: "#64748b" }} aria-busy="true">
-              <span>⏳ Evaluating task and milestone conflicts...</span>
+            <div style={{ textAlign: "center", padding: "32px", color: "var(--ws-text-2)" }} aria-busy="true">
+              <span>Evaluating task and milestone conflicts...</span>
             </div>
           )}
 
           {/* Error Banner */}
           {isError && (
             <div className="leave-alert-error" role="alert">
-              <span>⚠️ Failed to load conflict report: {error?.message || "Server error"}</span>
+              <span><Icon name="risk" size={14} /> Failed to load conflict report: {error?.message || "Server error"}</span>
               <button
                 type="button"
                 className="leave-btn leave-btn-sm leave-btn-secondary"
@@ -177,23 +178,23 @@ export default function LeaveConflictDrawer({
               <div className="conflicts-section" data-testid="conflicting-tasks-section">
                 <div className="section-heading-row">
                   <h3 className="section-heading">
-                    <span style={{ color: "#ef4444" }}>●</span> Conflicting Tasks ({conflictingTasks.length})
+                    <span style={{ color: "var(--ws-danger-fg)" }}>●</span> Conflicting Tasks ({conflictingTasks.length})
                   </h3>
                 </div>
 
                 {conflictingTasks.length === 0 ? (
                   <div
                     style={{
-                      background: "#f0fdf4",
-                      border: "1px solid #bbf7d0",
-                      borderRadius: "8px",
+                      background: "var(--ws-success-bg)",
+                      border: "1px solid var(--ws-border)",
+                      borderRadius: "var(--ws-radius-l)",
                       padding: "12px 16px",
                       fontSize: "13px",
-                      color: "#166534",
+                      color: "var(--ws-success-fg)",
                       fontWeight: "500",
                     }}
                   >
-                    ✓ No conflicting tasks due during this leave window.
+                    <Icon name="check" size={14} /> No conflicting tasks due during this leave window.
                   </div>
                 ) : (
                   conflictingTasks.map((task) => (
@@ -210,11 +211,11 @@ export default function LeaveConflictDrawer({
                           style={{
                             fontSize: "11px",
                             fontWeight: "700",
-                            background: "#fee2e2",
-                            color: "#991b1b",
+                            background: "var(--ws-danger-bg)",
+                            color: "var(--ws-danger-fg)",
                             padding: "2px 6px",
-                            borderRadius: "4px",
-                            border: "1px solid #fecaca",
+                            borderRadius: "var(--ws-radius-s)",
+                            border: "1px solid var(--ws-border)",
                           }}
                         >
                           {task.priority || "HIGH"}
@@ -223,10 +224,10 @@ export default function LeaveConflictDrawer({
 
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                         <span className="conflict-task-due">
-                          📅 Due Date: <strong>{task.due_date}</strong>
+                          <Icon name="leave" size={14} /> Due Date: <strong>{task.due_date}</strong>
                         </span>
                         {task.milestone_title && (
-                          <span style={{ fontSize: "12px", color: "#991b1b" }}>
+                          <span style={{ fontSize: "12px", color: "var(--ws-danger-fg)" }}>
                             Milestone: {task.milestone_title}
                           </span>
                         )}
@@ -240,19 +241,19 @@ export default function LeaveConflictDrawer({
               <div className="conflicts-section" data-testid="milestone-conflicts-section">
                 <div className="section-heading-row">
                   <h3 className="section-heading">
-                    <span style={{ color: "#f59e0b" }}>▲</span> Milestone Conflicts ({milestoneConflicts.length})
+                    <span style={{ color: "var(--ws-warn-fg)" }}>▲</span> Milestone Conflicts ({milestoneConflicts.length})
                   </h3>
                 </div>
 
                 {milestoneConflicts.length === 0 ? (
                   <div
                     style={{
-                      background: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "8px",
+                      background: "var(--ws-canvas)",
+                      border: "1px solid var(--ws-border)",
+                      borderRadius: "var(--ws-radius-l)",
                       padding: "12px 16px",
                       fontSize: "13px",
-                      color: "#64748b",
+                      color: "var(--ws-text-2)",
                     }}
                   >
                     No milestone deadlines occur during this leave period.
@@ -287,7 +288,7 @@ export default function LeaveConflictDrawer({
               <div className="conflicts-section" data-testid="coverage-matrix-section">
                 <div className="section-heading-row">
                   <h3 className="section-heading">
-                    👥 Teammate Coverage ({teamCoverage.length})
+                    <Icon name="people" size={14} /> Teammate Coverage ({teamCoverage.length})
                   </h3>
                 </div>
                 <TaskCoverageMatrix coverage={teamCoverage} />

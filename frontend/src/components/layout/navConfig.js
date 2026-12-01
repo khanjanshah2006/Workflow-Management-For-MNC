@@ -17,7 +17,7 @@ export { ROLES, INTERNAL_ROLES, PLATFORM_ADMINS, IT_STAFF, getHomeRouteForRole }
  * {
  *   path: string,
  *   label: string,
- *   icon: string,
+ *   icon: string, // key of ICON_PATHS in components/ui/Icon.jsx
  *   roles: string[] | null // null = shared across all authenticated roles
  * }
  */
@@ -25,97 +25,103 @@ export const navConfig = [
   {
     path: "/dashboard",
     label: "Dashboard",
-    icon: "▦",
+    icon: "home",
     roles: INTERNAL_ROLES,
   },
   {
     path: "/projects",
     label: "Projects",
-    icon: "◇",
+    icon: "project",
     roles: [ROLES.PM, ROLES.ADMIN],
   },
   {
     path: "/pm/risk-dashboard",
     label: "Risk Dashboard",
-    icon: "⚠️",
+    icon: "risk",
     roles: [ROLES.PM, ROLES.ADMIN],
   },
   {
     path: "/team",
     label: "Team Roster",
-    icon: "👥",
+    icon: "people",
     roles: INTERNAL_ROLES,
   },
   {
     path: "/tasks",
     label: "Tasks",
-    icon: "✓",
+    icon: "board",
     roles: INTERNAL_ROLES,
   },
   {
     path: "/team-lead/tasks",
     label: "Team Tasks",
-    icon: "📋",
+    icon: "list",
     roles: [ROLES.TEAM_LEAD, ROLES.PM, ROLES.ADMIN],
   },
   {
     path: "/leave",
     label: "Leave",
-    icon: "🗓️",
+    icon: "leave",
     roles: [ROLES.EMPLOYEE, ROLES.TEAM_LEAD],
   },
   {
     path: "/team-lead/leave",
     label: "Leave Triage",
-    icon: "⚖️",
+    icon: "review",
     roles: [ROLES.TEAM_LEAD, ROLES.HR, ROLES.ADMIN],
   },
   {
     path: "/hr/leave-policies",
     label: "Leave Policies",
-    icon: "📜",
+    icon: "policy",
     roles: [ROLES.HR, ROLES.ADMIN],
   },
   {
     path: "/hr/teams",
     label: "Department Teams",
-    icon: "🏢",
+    icon: "building",
+    roles: [ROLES.HR, ROLES.ADMIN],
+  },
+  {
+    path: "/hr/employees",
+    label: "Employees",
+    icon: "people",
     roles: [ROLES.HR, ROLES.ADMIN],
   },
   {
     path: "/skill-requests",
     label: "Skill Requests",
-    icon: "🎯",
+    icon: "star",
     roles: [ROLES.HR, ROLES.TEAM_LEAD, ROLES.ADMIN, ROLES.SYSTEM_ADMIN],
   },
   {
     path: "/it-support",
     label: "IT Support",
-    icon: "🛠",
+    icon: "ticket",
     roles: IT_STAFF,
   },
   {
     path: "/profile",
     label: "My Profile",
-    icon: "○",
+    icon: "person",
     roles: INTERNAL_ROLES,
   },
   {
     path: "/admin/users",
     label: "User Admin",
-    icon: "👤",
+    icon: "key",
     roles: PLATFORM_ADMINS,
   },
   {
     path: "/admin/security",
     label: "Security Ops",
-    icon: "🛡️",
+    icon: "shield",
     roles: PLATFORM_ADMINS,
   },
   {
     path: "/executive/console",
     label: "Executive Console",
-    icon: "📊",
+    icon: "chart",
     roles: [ROLES.MNC_EXECUTIVE, ROLES.ADMIN, ROLES.SYSTEM_ADMIN],
   },
 ];

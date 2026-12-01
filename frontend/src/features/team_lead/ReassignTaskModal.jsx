@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { reassignTask, validateReassignReason } from "../../api/tasksApi";
 import { teamApi } from "../../api/teamApi";
+import Icon from "../../components/ui/Icon";
 
 /**
  * ReassignTaskModal Component (US-14 / US-09)
@@ -106,7 +107,7 @@ export default function ReassignTaskModal({
             <p className="modal-task-subtitle">{task.title}</p>
           </div>
           <button className="btn-modal-close" onClick={handleClose} aria-label="Close dialog" disabled={reassignMutation.isPending}>
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
 
@@ -114,7 +115,7 @@ export default function ReassignTaskModal({
           <div className="modal-body">
             {validationError && (
               <div className="alert-banner alert-banner-danger" role="alert">
-                <span className="alert-icon">⚠️</span>
+                <span className="alert-icon"><Icon name="risk" size={14} /></span>
                 <span>{validationError}</span>
               </div>
             )}

@@ -4,6 +4,7 @@ import { createTask, validateTaskDates } from "../../api/tasksApi";
 import { getProjects, getMilestones } from "../../api/projectsApi";
 import { teamApi } from "../../api/teamApi";
 import { useAuth } from "../../context/AuthContext";
+import Icon from "../../components/ui/Icon";
 
 /**
  * CreateTaskModal Component (US-09)
@@ -177,7 +178,7 @@ export default function CreateTaskModal({
             <p className="modal-task-subtitle">Define task details, assign team members, and set milestone deadlines.</p>
           </div>
           <button className="btn-modal-close" onClick={handleClose} aria-label="Close dialog" disabled={createMutation.isPending}>
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
 
@@ -185,7 +186,7 @@ export default function CreateTaskModal({
           <div className="modal-body">
             {validationError && (
               <div className="alert-banner alert-banner-danger" role="alert">
-                <span className="alert-icon">⚠️</span>
+                <span className="alert-icon"><Icon name="risk" size={14} /></span>
                 <span>{validationError}</span>
               </div>
             )}

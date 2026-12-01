@@ -7,6 +7,7 @@ import {
   MAX_COMMENT_LENGTH,
 } from "../../../api/tasksApi";
 import { useAuth } from "../../../context/AuthContext";
+import Icon from "../../../components/ui/Icon";
 
 /**
  * Format timestamp into human-friendly relative or calendar time.
@@ -174,7 +175,7 @@ export default function TaskCommentThread({ taskId, currentUser: propUser }) {
       {/* Header */}
       <div className="comment-thread-header">
         <h4 className="comment-thread-title">
-          <span aria-hidden="true">💬</span> Discussion ({comments.length})
+          <span aria-hidden="true"><Icon name="comment" size={14} /></span> Discussion ({comments.length})
         </h4>
         <span className="comment-thread-badge">Chronological Thread</span>
       </div>
@@ -182,7 +183,7 @@ export default function TaskCommentThread({ taskId, currentUser: propUser }) {
       {/* Error alert banner */}
       {errorMessage && (
         <div className="alert-banner alert-banner-danger" role="alert">
-          <span className="alert-icon">⚠️</span>
+          <span className="alert-icon"><Icon name="risk" size={14} /></span>
           <span className="alert-text">{errorMessage}</span>
           <button
             type="button"
@@ -190,7 +191,7 @@ export default function TaskCommentThread({ taskId, currentUser: propUser }) {
             onClick={() => setErrorMessage(null)}
             aria-label="Dismiss error"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
       )}
@@ -220,7 +221,7 @@ export default function TaskCommentThread({ taskId, currentUser: propUser }) {
       {/* Empty State */}
       {!isLoading && !isError && comments.length === 0 && (
         <div className="comment-empty-state">
-          <span className="empty-bubble-icon" aria-hidden="true">💭</span>
+          <span className="empty-bubble-icon" aria-hidden="true"><Icon name="comment" size={14} /></span>
           <p className="empty-title">No comments yet</p>
           <p className="empty-subtext">
             Start the conversation by sharing notes, blockers, or deliverables feedback with your team.

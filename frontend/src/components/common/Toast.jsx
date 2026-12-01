@@ -107,8 +107,8 @@ export function ToastProvider({ children }) {
             role={t.type === "error" ? "alert" : "status"}
           >
             <span className="wms-toast-icon" aria-hidden="true">
-              {t.type === "success" && "✓"}
-              {t.type === "error" && "⚠"}
+              {t.type === "success" && ""}
+              {t.type === "error" && ""}
               {t.type === "info" && "ℹ"}
             </span>
             <div className="wms-toast-content">
