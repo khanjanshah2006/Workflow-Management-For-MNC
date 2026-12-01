@@ -1,7 +1,7 @@
 /*
- * WorkSphere design tokens — from the design system boards (DS-Color, DS-Type).
- * Both halves use this exact file at src/styles/tokens.css. Do not edit one copy only.
- * Light is the default. Dark applies when <html data-theme="dark"> (Person A builds the toggle).
+ * WorkSphere style tokens: colours, type, spacing, radius, elevation and motion.
+ * Shared by every page; import it once from main.jsx.
+ * Light is the default. Dark applies when <html data-theme="dark"> (set by the top bar theme toggle).
  */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 

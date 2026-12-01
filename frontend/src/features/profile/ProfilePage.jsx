@@ -9,6 +9,7 @@ import {
   PROFICIENCY_LABELS,
 } from "../skills/skillRequestUtils";
 import "./profile.css";
+import Icon from "../../components/ui/Icon";
 
 /**
  * Validates telephone number according to international and domestic standards (E.164).
@@ -376,7 +377,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><Icon name="lock" size={14} /></div>
           <h2>Access Restricted</h2>
           <p>
             Client portal accounts do not have an internal employee profile.
@@ -404,7 +405,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><Icon name="lock" size={14} /></div>
           <h2>Authentication Required</h2>
           <p>
             You must be signed in to view and manage your employee profile.
@@ -440,7 +441,7 @@ export default function ProfilePage() {
             role={toast.type === "error" ? "alert" : "status"}
           >
             <span className="profile-toast-icon" aria-hidden="true">
-              {toast.type === "success" ? "✓" : "⚠"}
+              <Icon name={toast.type === "success" ? "check" : "risk"} size={14} />
             </span>
             <div className="profile-toast-content">
               <div className="profile-toast-title">{toast.title}</div>
@@ -503,7 +504,7 @@ export default function ProfilePage() {
       {!isLoading && isError && (
         <div className="profile-error-banner" role="alert">
           <div className="profile-error-banner-content">
-            <span className="profile-error-banner-icon" aria-hidden="true">⚠</span>
+            <span className="profile-error-banner-icon" aria-hidden="true"><Icon name="risk" size={14} /></span>
             <div>
               <strong>Unable to load employee profile</strong>
               <div style={{ fontSize: "12.5px", marginTop: "2px" }}>
@@ -524,7 +525,7 @@ export default function ProfilePage() {
       {/* Empty State */}
       {!isLoading && !isError && !profile && (
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">👤</div>
+          <div className="placeholder-symbol"><Icon name="person" size={14} /></div>
           <h2>No Profile Record Found</h2>
           <p>We could not find an employee profile associated with your account.</p>
           <button
@@ -580,7 +581,7 @@ export default function ProfilePage() {
                   onClick={handleStartEdit}
                   aria-label="Edit personal contact information"
                 >
-                  <span aria-hidden="true">✎</span> Edit Profile
+                  <span aria-hidden="true"><Icon name="settings" size={14} /></span> Edit Profile
                 </button>
               ) : (
                 <button
@@ -605,14 +606,14 @@ export default function ProfilePage() {
                 <div className="profile-card-header">
                   <div className="profile-card-title-group">
                     <h3>
-                      <span aria-hidden="true">🏢</span> Organizational Information
+                      <span aria-hidden="true"><Icon name="building" size={14} /></span> Organizational Information
                     </h3>
                     <p className="profile-card-subtitle">
                       Managed by Human Resources & Administration
                     </p>
                   </div>
                   <span className="profile-readonly-badge" title="These fields cannot be self-edited">
-                    <span aria-hidden="true">🔒</span> Read-only
+                    <span aria-hidden="true"><Icon name="lock" size={14} /></span> Read-only
                   </span>
                 </div>
 
@@ -701,7 +702,7 @@ export default function ProfilePage() {
                 <div className="profile-card-header">
                   <div className="profile-card-title-group">
                     <h3>
-                      <span aria-hidden="true">📱</span> Personal & Contact Details
+                      <span aria-hidden="true"><Icon name="person" size={14} /></span> Personal & Contact Details
                     </h3>
                     <p className="profile-card-subtitle">
                       {isEditing
@@ -725,7 +726,7 @@ export default function ProfilePage() {
                   {/* 1. Phone Field */}
                   <div className="profile-field">
                     <label className="profile-field-label" htmlFor="profile-phone">
-                      Phone Number {isEditing && <span style={{ color: "#d92d20" }}>*</span>}
+                      Phone Number {isEditing && <span style={{ color: "var(--ws-danger-fg)" }}>*</span>}
                     </label>
                     {isEditing ? (
                       <>
@@ -762,12 +763,12 @@ export default function ProfilePage() {
                           {profile.phone ? (
                             <a
                               href={`tel:${profile.phone}`}
-                              style={{ color: "#4456d9", textDecoration: "none" }}
+                              style={{ color: "var(--ws-accent)", textDecoration: "none" }}
                             >
                               {profile.phone}
                             </a>
                           ) : (
-                            <span style={{ color: "#94a3b8", fontStyle: "italic" }}>
+                            <span style={{ color: "var(--ws-text-3)", fontStyle: "italic" }}>
                               Not provided
                             </span>
                           )}
@@ -823,7 +824,7 @@ export default function ProfilePage() {
                           {profile.emergency_contact ? (
                             profile.emergency_contact
                           ) : (
-                            <span style={{ color: "#94a3b8", fontStyle: "italic" }}>
+                            <span style={{ color: "var(--ws-text-3)", fontStyle: "italic" }}>
                               Not provided
                             </span>
                           )}
@@ -876,7 +877,7 @@ export default function ProfilePage() {
                         {profile.bio ? (
                           <span>{profile.bio}</span>
                         ) : (
-                          <span style={{ color: "#94a3b8", fontStyle: "italic" }}>
+                          <span style={{ color: "var(--ws-text-3)", fontStyle: "italic" }}>
                             No biography provided yet. Click "Edit Profile" to add one.
                           </span>
                         )}
@@ -924,7 +925,7 @@ export default function ProfilePage() {
             <div className="profile-skills-header">
               <div className="profile-skills-title-group">
                 <h3>
-                  <span aria-hidden="true">🎯</span> Skills & Proficiencies
+                  <span aria-hidden="true"><Icon name="star" size={14} /></span> Skills & Proficiencies
                 </h3>
                 <p className="profile-skills-subtitle">
                   Official organizational skill competencies verified by Team Leads and Human Resources.
@@ -949,7 +950,7 @@ export default function ProfilePage() {
 
             {/* Loading state for skills */}
             {isLoadingSkills && (
-              <div style={{ textAlign: "center", padding: "24px 0", color: "#64748b", fontSize: "13.5px" }}>
+              <div style={{ textAlign: "center", padding: "24px 0", color: "var(--ws-text-2)", fontSize: "13.5px" }}>
                 Loading skills...
               </div>
             )}
@@ -957,7 +958,7 @@ export default function ProfilePage() {
             {/* Error state for skills */}
             {isErrorSkills && (
               <div className="skill-alert-banner skill-alert-error" style={{ margin: "12px 0" }}>
-                <span className="skill-alert-icon">⚠️</span>
+                <span className="skill-alert-icon"><Icon name="risk" size={14} /></span>
                 <div className="skill-alert-body">
                   <strong>Unable to load employee skills</strong>
                   <p>{skillsError?.message || "Server error occurred while loading skills."}</p>
@@ -971,10 +972,10 @@ export default function ProfilePage() {
                 style={{
                   padding: "24px",
                   textAlign: "center",
-                  background: "#f8fafc",
+                  background: "var(--ws-canvas)",
                   borderRadius: "8px",
                   border: "1px dashed #cbd5e1",
-                  color: "#64748b",
+                  color: "var(--ws-text-2)",
                   fontSize: "13.5px",
                 }}
                 data-testid="no-skills-empty"
@@ -1012,7 +1013,7 @@ export default function ProfilePage() {
                                 title="A proposal for this skill is pending review"
                                 data-testid={`pending-chip-${s.skill_id}`}
                               >
-                                ⏳ Pending
+                                Pending
                               </span>
                             )}
                           </td>

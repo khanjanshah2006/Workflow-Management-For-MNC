@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { getProgressFillClass, groupTasksForKanban } from "../../api/tasksApi";
+import Icon from "../../components/ui/Icon";
 
 /**
  * Columns displayed on the WorkSphere Kanban board in lifecycle sequence.
@@ -163,7 +164,7 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
       {/* Blocker alert if task is blocked */}
       {task.status === "BLOCKED" && (
         <div className="kanban-blocker-chip">
-          <span aria-hidden="true">⚠️</span>
+          <span aria-hidden="true"><Icon name="risk" size={14} /></span>
           <span>
             <strong>Blocked:</strong>{" "}
             {task.blocker_reason
@@ -200,7 +201,7 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
           className={`kanban-card-due ${overdue ? "overdue" : ""}`}
           title={overdue ? "Task is past its due date!" : "Target due date"}
         >
-          <span aria-hidden="true">📅</span>
+          <span aria-hidden="true"><Icon name="leave" size={14} /></span>
           {overdue ? `Overdue (${formatDate(task.due_date)})` : formatDate(task.due_date)}
         </span>
       </div>
@@ -217,7 +218,7 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
             }}
             aria-label={`Update progress for task ${task.title}`}
           >
-            <span aria-hidden="true">⚡</span> Update Progress
+            <span aria-hidden="true"><Icon name="board" size={14} /></span> Update Progress
           </button>
         </div>
       )}

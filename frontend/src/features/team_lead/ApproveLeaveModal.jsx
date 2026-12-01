@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { reallocateLeaveTasks, approveLeave } from "../../api/leaveApi";
 import { buildReallocationPayload, coverageLabel } from "./leaveTriageUtils";
+import Icon from "../../components/ui/Icon";
 
 /**
  * Calculates tomorrow relative to a due date string (YYYY-MM-DD).
@@ -207,7 +208,7 @@ export default function ApproveLeaveModal({
             <h2 id="approve-modal-title" className="leave-modal-title">
               Approve Leave & Task Reallocation
             </h2>
-            <span style={{ fontSize: "13px", color: "#64748b" }}>
+            <span style={{ fontSize: "13px", color: "var(--ws-text-2)" }}>
               Request #{leaveRequest.leave_id} · {applicantName} ({leaveRequest.start_date} to {leaveRequest.end_date})
             </span>
           </div>
@@ -227,7 +228,7 @@ export default function ApproveLeaveModal({
             {/* Global Error Banner */}
             {globalError && (
               <div className="leave-alert-error" role="alert" data-testid="approve-global-error">
-                <span>⚠️ {globalError}</span>
+                <span><Icon name="risk" size={14} /> {globalError}</span>
               </div>
             )}
 
@@ -236,20 +237,20 @@ export default function ApproveLeaveModal({
               <div
                 className="leave-alert-error"
                 role="alert"
-                style={{ background: "#fff1f2", borderColor: "#f43f5e", color: "#9f1239" }}
+                style={{ background: "var(--ws-danger-bg)", borderColor: "var(--ws-danger)", color: "var(--ws-danger-fg)" }}
                 data-testid="partial-approval-error"
               >
-                <span>⚠️ {partialApprovalError}</span>
+                <span><Icon name="risk" size={14} /> {partialApprovalError}</span>
               </div>
             )}
 
             {/* Conflicting Tasks Decisions */}
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h3 style={{ margin: 0, fontSize: "14px", fontWeight: "700", color: "#1e293b" }}>
+                <h3 style={{ margin: 0, fontSize: "14px", fontWeight: "700", color: "var(--ws-text)" }}>
                   Conflicting Tasks Decision ({conflictingTasks.length})
                 </h3>
-                <span style={{ fontSize: "12px", color: "#64748b" }}>
+                <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
                   Choose coverage action for each task
                 </span>
               </div>
@@ -257,15 +258,15 @@ export default function ApproveLeaveModal({
               {conflictingTasks.length === 0 ? (
                 <div
                   style={{
-                    background: "#f0fdf4",
-                    border: "1px solid #bbf7d0",
-                    borderRadius: "8px",
+                    background: "var(--ws-success-bg)",
+                    border: "1px solid var(--ws-border)",
+                    borderRadius: "var(--ws-radius-l)",
                     padding: "12px 16px",
                     fontSize: "13px",
-                    color: "#166534",
+                    color: "var(--ws-success-fg)",
                   }}
                 >
-                  ✓ There are no conflicting tasks due during this leave period. You can approve directly.
+                  <Icon name="check" size={14} /> There are no conflicting tasks due during this leave period. You can approve directly.
                 </div>
               ) : (
                 conflictingTasks.map((task) => {
@@ -282,11 +283,11 @@ export default function ApproveLeaveModal({
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
                         <div>
-                          <strong style={{ fontSize: "14px", color: "#0f172a" }}>
+                          <strong style={{ fontSize: "14px", color: "var(--ws-text)" }}>
                             Task #{task.task_id}: {task.title}
                           </strong>
-                          <div style={{ fontSize: "12px", color: "#64748b", marginTop: "2px" }}>
-                            Current Due Date: <span style={{ fontWeight: "700", color: "#b91c1c" }}>{task.due_date}</span> · Priority: {task.priority}
+                          <div style={{ fontSize: "12px", color: "var(--ws-text-2)", marginTop: "2px" }}>
+                            Current Due Date: <span style={{ fontWeight: "700", color: "var(--ws-danger-fg)" }}>{task.due_date}</span> · Priority: {task.priority}
                           </div>
                         </div>
                       </div>
@@ -343,7 +344,7 @@ export default function ApproveLeaveModal({
                         <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
                           <label
                             htmlFor={`assignee-select-${task.task_id}`}
-                            style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}
+                            style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}
                           >
                             Assign to Teammate *
                           </label>
@@ -389,7 +390,7 @@ export default function ApproveLeaveModal({
                         <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
                           <label
                             htmlFor={`extend-date-${task.task_id}`}
-                            style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}
+                            style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}
                           >
                             New Due Date * (min: current due date + 1 day)
                           </label>
@@ -424,7 +425,7 @@ export default function ApproveLeaveModal({
                           role="alert"
                           data-testid={`task-error-${task.task_id}`}
                         >
-                          ⚠️ {taskError}
+                          <Icon name="risk" size={14} /> {taskError}
                         </div>
                       )}
                     </div>

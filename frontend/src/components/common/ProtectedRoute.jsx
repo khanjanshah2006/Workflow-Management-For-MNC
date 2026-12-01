@@ -2,6 +2,7 @@ import React from "react";
 import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { normalizeRole } from "../../auth/session";
+import Icon from "../ui/Icon";
 
 /**
  * Route protection wrapper.
@@ -16,7 +17,7 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     return (
       <div style={{ display: "grid", placeItems: "center", minHeight: "60vh" }}>
         <div style={{ textAlign: "center" }}>
-          <div className="placeholder-symbol" style={{ fontSize: "2rem" }}>✳</div>
+          <div className="placeholder-symbol" style={{ fontSize: "2rem" }}><Icon name="star" size={14} /></div>
           <p style={{ marginTop: "12px", color: "#64748b", fontSize: "14px", fontWeight: "500" }}>
             Verifying authentication...
           </p>
@@ -47,7 +48,7 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
             Your current assigned role ({role || "User"}) does not have permissions to access this view.
           </p>
           <div className="placeholder-panel">
-            <div className="placeholder-symbol">🔒</div>
+            <div className="placeholder-symbol"><Icon name="lock" size={14} /></div>
             <h2>Restricted View</h2>
             <p>Please contact your System Administrator to request elevated authorization.</p>
           </div>

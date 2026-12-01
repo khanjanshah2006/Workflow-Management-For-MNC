@@ -11,6 +11,8 @@ import {
 import { ROUTES } from "../../routes";
 import OtpCodeInput, { OTP_LENGTH } from "./OtpCodeInput";
 import useMfaNavigation from "./useMfaNavigation";
+import AuthFrame from "./AuthFrame";
+import Icon from "../../components/ui/Icon";
 import "./LoginPage.css";
 
 export const INCORRECT_CODE_MESSAGE = "Incorrect code";
@@ -79,11 +81,10 @@ export function MfaChallengePage() {
   };
 
   return (
-    <div className="login-page-container">
+    <AuthFrame>
       <div className="login-card">
         <div className="login-header">
-          <div className="login-brand-wrapper">W</div>
-          <h1>Two-Factor Verification</h1>
+          <h1>Two-step verification</h1>
           <p>
             Enter the 6-digit code from your authenticator app
             {pending.email ? (
@@ -97,7 +98,7 @@ export function MfaChallengePage() {
 
         {throttleSecondsLeft > 0 && (
           <div className="login-error-banner" role="alert" aria-live="polite">
-            <span aria-hidden="true">⏱</span>
+            <Icon name="audit" size={16} />
             <span>{formatThrottleMessage(throttleSecondsLeft)}</span>
           </div>
         )}
@@ -144,11 +145,11 @@ export function MfaChallengePage() {
 
         <div className="mfa-footer">
           <button type="button" className="login-link-btn" onClick={() => backToLogin()}>
-            ← Use a different account
+            Use a different account
           </button>
         </div>
       </div>
-    </div>
+    </AuthFrame>
   );
 }
 

@@ -7,6 +7,7 @@ import LeaveBalanceCards from "./LeaveBalanceCards";
 import ApplyLeaveModal from "./ApplyLeaveModal";
 import MyLeaveRequestsTable from "./MyLeaveRequestsTable";
 import "./leave.css";
+import Icon from "../../components/ui/Icon";
 
 /**
  * LeaveDashboardPage Component (US-16 / S4 Leave Management)
@@ -105,7 +106,7 @@ export default function LeaveDashboardPage() {
       {toast && (
         <div className="leave-toast-container" role="status" aria-live="polite">
           <div className={`leave-toast leave-toast-${toast.type}`}>
-            <span>✓ {toast.message}</span>
+            <span><Icon name="check" size={14} /> {toast.message}</span>
             <button
               type="button"
               className="leave-toast-close"
@@ -147,10 +148,10 @@ export default function LeaveDashboardPage() {
         <div
           className="leave-alert-error"
           role="alert"
-          style={{ background: "#fffbeb", borderColor: "#fde68a", color: "#92400e" }}
+          style={{ background: "var(--ws-warn-bg)", borderColor: "var(--ws-warn-bg)", color: "var(--ws-warn-fg)" }}
         >
           <span>
-            ⚠️ No employee profile linked to this account. Only registered employees can submit leave requests.
+            <Icon name="risk" size={14} /> No employee profile linked to this account. Only registered employees can submit leave requests.
             Please contact your HR administrator.
           </span>
         </div>

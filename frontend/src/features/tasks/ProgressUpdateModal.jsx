@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateTaskProgress } from "../../api/tasksApi";
+import Icon from "../../components/ui/Icon";
 
 /**
  * ProgressUpdateModal Component (US-10: Update Task Progress & Blocker Reason)
@@ -170,7 +171,7 @@ export default function ProgressUpdateModal({
             onClick={onClose}
             aria-label="Close modal"
           >
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </header>
 
@@ -180,7 +181,7 @@ export default function ProgressUpdateModal({
             {/* Server Error Alert Banner */}
             {serverError && (
               <div className="modal-error-banner" role="alert">
-                <span aria-hidden="true">⚠️</span>
+                <span aria-hidden="true"><Icon name="risk" size={14} /></span>
                 <div>
                   <strong>Update Failed:</strong> {serverError}
                 </div>
@@ -190,7 +191,7 @@ export default function ProgressUpdateModal({
             {/* Validation Error Alert */}
             {validationError && (
               <div className="modal-error-banner" role="alert">
-                <span aria-hidden="true">❌</span>
+                <span aria-hidden="true"><Icon name="close" size={14} /></span>
                 <div>{validationError}</div>
               </div>
             )}
@@ -223,7 +224,7 @@ export default function ProgressUpdateModal({
                   <div className="status-card-header">
                     <span
                       className="badge-dot"
-                      style={{ background: "#3b82f6" }}
+                      style={{ background: "var(--ws-info-fg)" }}
                     />
                     <span>In Progress</span>
                   </div>
@@ -250,7 +251,7 @@ export default function ProgressUpdateModal({
                   <div className="status-card-header">
                     <span
                       className="badge-dot"
-                      style={{ background: "#ef4444" }}
+                      style={{ background: "var(--ws-danger)" }}
                     />
                     <span>Blocked</span>
                   </div>
@@ -268,7 +269,7 @@ export default function ProgressUpdateModal({
             <div className="form-group">
               <label htmlFor="progress-slider" className="form-label">
                 <span>Progress Percentage</span>
-                <span style={{ color: "#4456d9", fontWeight: 750 }}>
+                <span style={{ color: "var(--ws-accent)", fontWeight: 750 }}>
                   {progressPct}%
                 </span>
               </label>
@@ -308,7 +309,7 @@ export default function ProgressUpdateModal({
               <div className="form-group">
                 <label htmlFor="blocker-reason-input" className="form-label">
                   <span>
-                    Blocker Explanation <span style={{ color: "#dc2626" }}>*</span>
+                    Blocker Explanation <span style={{ color: "var(--ws-danger-fg)" }}>*</span>
                   </span>
                   <span className="char-counter">
                     {trimmedLength} / 5 min chars
@@ -332,7 +333,7 @@ export default function ProgressUpdateModal({
 
                 {trimmedLength > 0 && trimmedLength < 5 && (
                   <span className="validation-error-text">
-                    ⚠️ At least 5 non-whitespace characters required ({5 - trimmedLength} more needed).
+                    <Icon name="risk" size={14} /> At least 5 non-whitespace characters required ({5 - trimmedLength} more needed).
                   </span>
                 )}
 
@@ -363,7 +364,7 @@ export default function ProgressUpdateModal({
             >
               {mutation.isPending ? (
                 <>
-                  <span aria-hidden="true">⏳</span> Saving...
+                  Saving...
                 </>
               ) : (
                 "Save Progress"

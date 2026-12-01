@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { rejectLeave } from "../../api/leaveApi";
 import { validateRejectionRemarks } from "./leaveTriageUtils";
+import Icon from "../../components/ui/Icon";
 
 /**
  * RejectLeaveModal Component (US-16 / Issue #106)
@@ -81,7 +82,7 @@ export default function RejectLeaveModal({
             <h2 id="reject-modal-title" className="leave-modal-title">
               Reject Leave Request
             </h2>
-            <span style={{ fontSize: "13px", color: "#64748b" }}>
+            <span style={{ fontSize: "13px", color: "var(--ws-text-2)" }}>
               Request #{leaveRequest.leave_id} · {applicantName}
             </span>
           </div>
@@ -100,11 +101,11 @@ export default function RejectLeaveModal({
           <div className="leave-modal-body">
             {error && (
               <div className="leave-alert-error" role="alert" data-testid="reject-error-banner">
-                <span>⚠️ {error}</span>
+                <span><Icon name="risk" size={14} /> {error}</span>
               </div>
             )}
 
-            <p style={{ margin: 0, fontSize: "14px", color: "#334155", lineHeight: "1.5" }}>
+            <p style={{ margin: 0, fontSize: "14px", color: "var(--ws-text)", lineHeight: "1.5" }}>
               Please provide clear review remarks explaining the business reason for rejecting this leave request. The applicant will be notified of this decision.
             </p>
 

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { submitLeaveRequest, getLeavePolicies } from "../../api/leaveApi";
 import { countBusinessDays, validateLeaveForm } from "./leaveUtils";
+import Icon from "../../components/ui/Icon";
 
 /**
  * ApplyLeaveModal Component (US-16 / S4)
@@ -175,14 +176,14 @@ export default function ApplyLeaveModal({
       {/* Server or Global Error Banner */}
       {serverError && (
         <div className="leave-alert-error" role="alert" data-testid="leave-server-error" style={{ marginBottom: "16px" }}>
-          <span>⚠️ {serverError}</span>
+          <span><Icon name="risk" size={14} /> {serverError}</span>
         </div>
       )}
 
       {/* Balance Exceeded Error Banner */}
       {isBalanceExceeded && (
         <div className="leave-alert-error" role="alert" data-testid="leave-balance-error" style={{ marginBottom: "16px" }}>
-          <span>⚠️ Insufficient leave balance (Available: {availableDays} days)</span>
+          <span><Icon name="risk" size={14} /> Insufficient leave balance (Available: {availableDays} days)</span>
         </div>
       )}
 
@@ -192,7 +193,7 @@ export default function ApplyLeaveModal({
           <label htmlFor="leave-type-select" className="leave-label">
             Leave Type *
             {selectedBalance && (
-              <span style={{ fontSize: "12px", color: selectedBalance.available_days <= 0 ? "#dc2626" : "#4f46e5", fontWeight: "600" }}>
+              <span style={{ fontSize: "12px", color: selectedBalance.available_days <= 0 ? "var(--ws-danger-fg)" : "var(--ws-accent)", fontWeight: "600" }}>
                 Available: {selectedBalance.available_days} days
                 {!selectedBalance.is_paid && " (Unpaid)"}
               </span>
@@ -276,8 +277,8 @@ export default function ApplyLeaveModal({
         {/* Live Working Days Calculation Badge */}
         <div className="working-days-indicator" data-testid="working-days-indicator">
           <span className="working-days-label">
-            <span>📅 Working days requested:</span>
-            <strong data-testid="working-days-count" style={{ fontSize: "16px", color: isBalanceExceeded ? "#dc2626" : "#4f46e5" }}>
+            <span><Icon name="leave" size={14} /> Working days requested:</span>
+            <strong data-testid="working-days-count" style={{ fontSize: "16px", color: isBalanceExceeded ? "var(--ws-danger-fg)" : "var(--ws-accent)" }}>
               {workingDays}
             </strong>
           </span>
@@ -288,7 +289,7 @@ export default function ApplyLeaveModal({
 
         {clientErrors.dates && (
           <div className="leave-alert-error" role="alert" style={{ gridColumn: "1 / -1" }}>
-            <span>⚠️ {clientErrors.dates}</span>
+            <span><Icon name="risk" size={14} /> {clientErrors.dates}</span>
           </div>
         )}
 
