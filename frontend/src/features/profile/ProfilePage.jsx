@@ -10,6 +10,11 @@ import {
 } from "../skills/skillRequestUtils";
 import "./profile.css";
 import Icon from "../../components/ui/Icon";
+import {
+  isMissingEmployeeProfileError,
+  shouldRetryProfileQuery,
+  buildAccountFallbackSummary,
+} from "./profileState";
 
 /**
  * Validates telephone number according to international and domestic standards (E.164).
@@ -151,7 +156,7 @@ export default function ProfilePage() {
   } = useQuery({
     queryKey: ["profile", "me"],
     queryFn: profileApi.getMyProfile,
-    retry: 1,
+    retry: shouldRetryProfileQuery,
   });
 
   // Synchronize form data when profile loads or updates (only when not actively editing)
@@ -423,6 +428,10 @@ export default function ProfilePage() {
     );
   }
 
+  const isMissingProfile =
+    !isLoading && ((isError && isMissingEmployeeProfileError(error)) || (!isError && !profile));
+  const accountSummary = buildAccountFallbackSummary(user);
+
   const departmentName =
     (typeof profile?.department === "string" ? profile.department : null) ||
     profile?.department?.name ||
@@ -500,8 +509,8 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Error State with Retry (Non-401 errors) */}
-      {!isLoading && isError && (
+      {/* Error State with Retry (Non-401 / Non-404 errors) */}
+      {!isLoading && isError && !isMissingEmployeeProfileError(error) && (
         <div className="profile-error-banner" role="alert">
           <div className="profile-error-banner-content">
             <span className="profile-error-banner-icon" aria-hidden="true"><Icon name="risk" size={14} /></span>
@@ -522,21 +531,129 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Empty State */}
-      {!isLoading && !isError && !profile && (
-        <div className="placeholder-panel">
-          <div className="placeholder-symbol"><Icon name="person" size={14} /></div>
-          <h2>No Profile Record Found</h2>
-          <p>We could not find an employee profile associated with your account.</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => refetch()}
-            style={{ marginTop: 16 }}
-          >
-            Refresh
-          </button>
-        </div>
+      {/* Account-Only Fallback State (Accounts created without a linked HR Employee row) */}
+      {isMissingProfile && (
+        <>
+          <div className="profile-hero-card">
+            <div className="profile-hero-identity">
+              <div className="profile-avatar-large" aria-hidden="true">
+                {accountSummary.initials}
+              </div>
+              <div className="profile-hero-details">
+                <h2>{accountSummary.displayName}</h2>
+                <div className="profile-hero-sub">
+                  <span>{accountSummary.roleLabel}</span>
+                  <span className="profile-hero-sub-sep" aria-hidden="true">•</span>
+                  <span>{accountSummary.email}</span>
+                </div>
+                <div className="profile-badges-row">
+                  <span
+                    className={`profile-status-badge ${
+                      accountSummary.isActive ? "profile-status-active" : "profile-status-inactive"
+                    }`}
+                  >
+                    <span className="profile-status-dot" aria-hidden="true" />
+                    {accountSummary.isActive ? "ACTIVE" : "INACTIVE"}
+                  </span>
+                  <span className="profile-code-chip" title="No HR employee record linked">
+                    Account Only
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-hero-actions">
+              <Link to="/account/security" className="btn-secondary" style={{ textDecoration: "none" }}>
+                <span aria-hidden="true"><Icon name="shield" size={14} /></span> Security Settings
+              </Link>
+              {accountSummary.isAdmin && (
+                <Link to="/admin/users" className="btn-primary" style={{ textDecoration: "none" }}>
+                  <span aria-hidden="true"><Icon name="key" size={14} /></span> User Admin
+                </Link>
+              )}
+              {accountSummary.isHr && (
+                <Link to="/hr/employees" className="btn-primary" style={{ textDecoration: "none" }}>
+                  <span aria-hidden="true"><Icon name="people" size={14} /></span> Employees
+                </Link>
+              )}
+              {!accountSummary.isAdmin && !accountSummary.isHr && (
+                <Link to="/dashboard" className="btn-primary" style={{ textDecoration: "none" }}>
+                  <span aria-hidden="true"><Icon name="home" size={14} /></span> Dashboard
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="profile-sections-grid">
+            <div className="profile-card">
+              <div className="profile-card-header">
+                <div className="profile-card-title-group">
+                  <h3>
+                    <span aria-hidden="true"><Icon name="shield" size={14} /></span> Account Information
+                  </h3>
+                  <p className="profile-card-subtitle">
+                    Managed by System Administration
+                  </p>
+                </div>
+                <span className="profile-readonly-badge">
+                  <span aria-hidden="true"><Icon name="lock" size={14} /></span> Read-only
+                </span>
+              </div>
+
+              <div className="profile-card-body">
+                <div className="profile-field">
+                  <label className="profile-field-label">Corporate Email</label>
+                  <div className="profile-field-readonly-box">
+                    <span>{accountSummary.email}</span>
+                    <span className="profile-field-readonly-tag">Login ID</span>
+                  </div>
+                </div>
+
+                <div className="profile-field">
+                  <label className="profile-field-label">System Role</label>
+                  <div className="profile-field-readonly-box">
+                    <span>{accountSummary.roleLabel}</span>
+                    <span className="profile-field-readonly-tag">{accountSummary.roleCode}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-card">
+              <div className="profile-card-header">
+                <div className="profile-card-title-group">
+                  <h3>
+                    <span aria-hidden="true"><Icon name="person" size={14} /></span> Employee Record Status
+                  </h3>
+                  <p className="profile-card-subtitle">
+                    HR Directory &amp; Organizational Assignment
+                  </p>
+                </div>
+              </div>
+
+              <div className="profile-card-body">
+                <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.6, color: "var(--ws-text-2)" }}>
+                  This login account is active, but it does not have a linked HR employee profile yet
+                  (for example, accounts provisioned directly through User Administration).
+                </p>
+                <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.6, color: "var(--ws-text-2)" }}>
+                  Contact Human Resources if you need an employee code, department assignment, or self-service
+                  skill &amp; contact fields enabled for this account.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => refetch()}
+                    disabled={isFetching}
+                  >
+                    {isFetching ? "Checking..." : "↻ Check Again"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
 
       {/* Main Profile View & Edit Form */}
