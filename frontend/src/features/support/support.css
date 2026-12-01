@@ -1,4 +1,3 @@
-@import "../../styles/tokens.css";
 
 /* ==========================================================================
    WorkSphere IT Support Triage Console Styles (S8: US-27 & US-28)
@@ -259,13 +258,13 @@
   min-width: 260px;
 }
 
-.search-input-wrapper {
+.support-dashboard-page .search-input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.search-icon {
+.support-dashboard-page .search-icon {
   position: absolute;
   left: 12px;
   font-size: 14px;
@@ -291,7 +290,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-accent) 12%, transparent);
 }
 
-.clear-search-btn {
+.support-dashboard-page .clear-search-btn {
   position: absolute;
   right: 10px;
   background: none;
@@ -302,7 +301,7 @@
   padding: 4px;
 }
 
-.clear-search-btn:hover {
+.support-dashboard-page .clear-search-btn:hover {
   color: var(--ws-text);
 }
 
@@ -545,7 +544,7 @@
 }
 
 /* Badges: Priority */
-.badge-priority {
+.support-dashboard-page .badge-priority {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -581,7 +580,7 @@
 }
 
 /* Badges: Status */
-.badge-status {
+.support-dashboard-page .badge-status {
   display: inline-block;
   padding: 4px 10px;
   border-radius: var(--ws-radius-m);
@@ -789,10 +788,10 @@
    Slide-out TicketDetailDrawer Styles
    ========================================================================== */
 
-.drawer-backdrop {
+.support-dashboard-page .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ws-accent) 40%, transparent);
+  background: var(--ws-scrim);
   backdrop-filter: blur(2px);
   z-index: 1000;
   display: flex;
@@ -823,7 +822,7 @@
   to { transform: translateX(0); }
 }
 
-.drawer-header {
+.support-dashboard-page .drawer-header {
   padding: 20px 24px;
   border-bottom: 1px solid var(--ws-border);
   background: var(--ws-canvas);
@@ -833,7 +832,7 @@
   gap: 16px;
 }
 
-.drawer-title-block {
+.support-dashboard-page .drawer-title-block {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -846,14 +845,14 @@
   color: var(--ws-text);
 }
 
-.drawer-badges-row {
+.support-dashboard-page .drawer-badges-row {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.btn-drawer-close {
+.support-dashboard-page .btn-drawer-close {
   background: var(--ws-surface);
   border: 1px solid var(--ws-border-control);
   color: var(--ws-text-2);
@@ -868,13 +867,13 @@
   flex-shrink: 0;
 }
 
-.btn-drawer-close:hover {
+.support-dashboard-page .btn-drawer-close:hover {
   background: var(--ws-canvas);
   color: var(--ws-accent-ink);
 }
 
 /* Drawer Action Bar */
-.drawer-action-bar {
+.support-dashboard-page .drawer-action-bar {
   padding: 12px 24px;
   background: var(--ws-surface);
   border-bottom: 1px solid var(--ws-border);
@@ -943,13 +942,13 @@
 }
 
 /* Drawer Detail Sections */
-.drawer-section {
+.support-dashboard-page .drawer-section {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.drawer-section-title {
+.support-dashboard-page .drawer-section-title {
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.8px;
@@ -998,7 +997,7 @@
 }
 
 /* Activity Timeline */
-.timeline-container {
+.support-dashboard-page .timeline-container {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -1161,10 +1160,10 @@
    Modal Dialog Styles (Assign & Escalate Modals)
    ========================================================================== */
 
-.modal-backdrop {
+.support-dashboard-page .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ws-accent) 40%, transparent);
+  background: var(--ws-scrim);
   backdrop-filter: blur(2px);
   z-index: 1100;
   display: grid;
@@ -1173,7 +1172,7 @@
   animation: fadeIn 160ms ease;
 }
 
-.modal-card {
+.support-dashboard-page .modal-card {
   width: 100%;
   max-width: 480px;
   background: var(--ws-surface);
@@ -1188,7 +1187,7 @@
   to { transform: scale(1); opacity: 1; }
 }
 
-.modal-header {
+.support-dashboard-page .modal-header {
   padding: 18px 24px;
   border-bottom: 1px solid var(--ws-border);
   background: var(--ws-canvas);
@@ -1197,14 +1196,14 @@
   justify-content: space-between;
 }
 
-.modal-header h3 {
+.support-dashboard-page .modal-header h3 {
   margin: 0;
   font-size: 16px;
   font-weight: 750;
   color: var(--ws-text);
 }
 
-.btn-modal-close {
+.support-dashboard-page .btn-modal-close {
   background: none;
   border: none;
   font-size: 18px;
@@ -1214,12 +1213,12 @@
   border-radius: var(--ws-radius-m);
 }
 
-.btn-modal-close:hover {
+.support-dashboard-page .btn-modal-close:hover {
   color: var(--ws-text);
   background: var(--ws-border);
 }
 
-.modal-body {
+.support-dashboard-page .modal-body {
   padding: 20px 24px;
   display: flex;
   flex-direction: column;
@@ -1288,7 +1287,7 @@
   line-height: 1.5;
 }
 
-.modal-footer {
+.support-dashboard-page .modal-footer {
   padding: 16px 24px;
   border-top: 1px solid var(--ws-border);
   background: var(--ws-canvas);
@@ -1298,7 +1297,7 @@
   gap: 10px;
 }
 
-.btn-modal-cancel {
+.support-dashboard-page .btn-modal-cancel {
   background: var(--ws-surface);
   color: var(--ws-text);
   border: 1px solid var(--ws-border-control);
@@ -1310,7 +1309,7 @@
   transition: background 120ms var(--ws-ease-out);
 }
 
-.btn-modal-cancel:hover {
+.support-dashboard-page .btn-modal-cancel:hover {
   background: var(--ws-canvas);
   color: var(--ws-accent-ink);
 }
@@ -1536,7 +1535,7 @@
 .ticket-queue-table tbody td { border-top: 1px solid var(--ws-border); }
 .ticket-number-badge, .drawer-ticket-number, .results-badge { font: var(--ws-data); font-size: 12px; font-variant-numeric: tabular-nums; background: transparent; color: var(--ws-text-2); border: 0; padding: 0; }
 .subject-title { font: var(--ws-ui); font-weight: 600; }
-.badge-priority, .badge-status, .sla-pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 var(--ws-space-2) 0 6px; border-radius: var(--ws-radius-s); font: 500 12px/1 var(--ws-font-sans); text-transform: none; letter-spacing: 0; border: 0; }
+.support-dashboard-page .badge-priority, .support-dashboard-page .badge-status, .sla-pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 var(--ws-space-2) 0 6px; border-radius: var(--ws-radius-s); font: 500 12px/1 var(--ws-font-sans); text-transform: none; letter-spacing: 0; border: 0; }
 .badge-priority-low { color: var(--ws-neutral-fg); background: var(--ws-neutral-bg); }
 .badge-priority-medium { color: var(--ws-info-fg); background: var(--ws-info-bg); }
 .badge-priority-high { color: var(--ws-warn-fg); background: var(--ws-warn-bg); }
@@ -1552,19 +1551,19 @@
 .sla-resolved { color: var(--ws-neutral-fg); background: var(--ws-neutral-bg); }
 .sla-on-track .sla-dot, .sla-at-risk .sla-dot, .sla-breached .sla-dot, .sla-resolved .sla-dot { background: currentColor; }
 .btn-action-assign, .btn-action-inspect, .btn-action-escalate { height: 28px; border-radius: var(--ws-radius-m); border: 1px solid var(--ws-border-control); background: var(--ws-surface); color: var(--ws-text); font: 500 12px/1 var(--ws-font-sans); box-shadow: none; }
-.drawer-backdrop { background: var(--ws-scrim); }
+.support-dashboard-page .drawer-backdrop { background: var(--ws-scrim); }
 .ticket-drawer { background: var(--ws-raised); border-left: 1px solid var(--ws-border); box-shadow: var(--ws-elev-2); color: var(--ws-text); font-family: var(--ws-font-sans); animation: it-drawer-in var(--ws-dur-slow) var(--ws-ease-out); }
-.drawer-section-title { font: var(--ws-overline); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ws-text-2); }
+.support-dashboard-page .drawer-section-title { font: var(--ws-overline); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ws-text-2); }
 .btn-drawer-action { height: 32px; border-radius: var(--ws-radius-m); font: 500 13px/1 var(--ws-font-sans); box-shadow: none; }
 .btn-drawer-action-primary, .btn-post-note, .btn-modal-confirm { background: var(--ws-accent); color: var(--ws-on-accent); border: 0; }
-.btn-drawer-action-secondary, .btn-modal-cancel { background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border-control); }
+.btn-drawer-action-secondary, .support-dashboard-page .btn-modal-cancel { background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border-control); }
 .btn-drawer-action-success { background: var(--ws-surface); color: var(--ws-success-fg); border: 1px solid var(--ws-border-control); }
 .btn-drawer-action-warning, .btn-modal-escalate-confirm { background: var(--ws-surface); color: var(--ws-reject-fg); border: 1px solid var(--ws-border-control); }
 .note-composer-card { background: var(--ws-warn-bg); border: 1px solid var(--ws-warn-fg); border-radius: var(--ws-radius-m); }
 .drawer-description-box { background: var(--ws-sunken); border-radius: var(--ws-radius-m); }
-.support-dashboard-page .modal-backdrop, .reporter-support-page .modal-backdrop { background: var(--ws-scrim); }
-.support-dashboard-page .modal-card, .reporter-support-page .modal-card { background: var(--ws-raised); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-l); box-shadow: var(--ws-elev-3); color: var(--ws-text); animation: it-modal-in var(--ws-dur-slow) var(--ws-ease-out); }
-.modal-header h3 { font: var(--ws-title-m); font-size: 17px; }
+.support-dashboard-page .modal-backdrop, .support-dashboard-page .reporter-support-page .modal-backdrop { background: var(--ws-scrim); }
+.support-dashboard-page .modal-card, .support-dashboard-page .reporter-support-page .modal-card { background: var(--ws-raised); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-l); box-shadow: var(--ws-elev-3); color: var(--ws-text); animation: it-modal-in var(--ws-dur-slow) var(--ws-ease-out); }
+.support-dashboard-page .modal-header h3 { font: var(--ws-title-m); font-size: 17px; }
 .support-dashboard-page button:focus-visible, .reporter-support-page button:focus-visible, .ticket-drawer button:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 @keyframes it-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes it-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }

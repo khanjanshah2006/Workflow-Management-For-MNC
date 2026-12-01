@@ -231,6 +231,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
           </span>
           <div style={{ flex: 1 }}>{actionFeedback.message}</div>
           <button
+            aria-label="Dismiss message"
             type="button"
             onClick={() => setActionFeedback(null)}
             style={{

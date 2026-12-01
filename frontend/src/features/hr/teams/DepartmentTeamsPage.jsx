@@ -15,7 +15,7 @@ import "./teams.css";
 
 import { WsIcon } from "../../projects/ws/WsUi.jsx";
 /**
- * DepartmentTeamsPage (Issue var(--ws-success-fg) — S1-FE-2)
+ * DepartmentTeamsPage (Issue #160 — S1-FE-2)
  *
  * Route: /hr/teams
  * Permissions: HR, ADMIN (fail-closed for all other roles)

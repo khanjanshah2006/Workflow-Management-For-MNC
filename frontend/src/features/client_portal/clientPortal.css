@@ -1,4 +1,3 @@
-@import "../../styles/tokens.css";
 
 /* ==========================================================================
    Client Portal Console Styles (US-20, US-21, US-22, US-41)
@@ -554,7 +553,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: color-mix(in srgb, var(--ws-accent) 40%, transparent);
+  background: var(--ws-scrim);
   display: flex;
   align-items: center;
   justify-content: center;

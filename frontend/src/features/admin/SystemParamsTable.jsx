@@ -329,6 +329,7 @@ export default function SystemParamsTable() {
                             onClick={handleCancelEdit}
                             disabled={updateMutation.isPending}
                             title="Cancel editing"
+                            aria-label="Cancel editing"
                           >
                             <WsIcon name="close" size={14} strokeWidth={2} />
                           </button>

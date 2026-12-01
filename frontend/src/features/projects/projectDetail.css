@@ -1,4 +1,3 @@
-@import "../../styles/tokens.css";
 
 /* ==========================================================================
    WorkSphere Issue #40: Project Detail Page, Milestone Roadmap & Status
@@ -569,7 +568,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ws-accent) 40%, transparent);
+  background: var(--ws-scrim);
   backdrop-filter: blur(2px);
   display: grid;
   place-items: center;

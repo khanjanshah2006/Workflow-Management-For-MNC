@@ -155,7 +155,7 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                     className={`timeline-node ${isCompleted ? "node-completed" : "node-pending"}`}
                     aria-hidden="true"
                   >
-                    {isCompleted ? "" : idx + 1}
+                    {isCompleted ? <WsIcon name="check" size={12} strokeWidth={2.5} /> : idx + 1}
                   </div>
 
                   {/* Milestone Card */}

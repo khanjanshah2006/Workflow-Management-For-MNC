@@ -9,7 +9,7 @@ import { useToast } from "../../../components/common/Toast.jsx";
 
 import { WsIcon } from "../../projects/ws/WsUi.jsx";
 /**
- * TeamDetailDrawer (Issue var(--ws-success-fg) — HR Department Teams Console)
+ * TeamDetailDrawer (Issue #160 — HR Department Teams Console)
  *
  * Slide-out drawer displaying team metadata, designation info,
  * member roster with removal action (and 409 lead safeguard),

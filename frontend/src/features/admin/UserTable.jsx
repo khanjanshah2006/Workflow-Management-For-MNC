@@ -141,20 +141,20 @@ export const UserTable = ({
                           ? "var(--ws-danger-bg)"
                           : normRole.includes("PM")
                           ? "var(--ws-accent-soft)"
-                          : "var(--ws-text-3)",
+                          : "var(--ws-neutral-bg)",
                       color:
                         normRole.includes("ADMIN")
                           ? "var(--ws-danger-fg)"
                           : normRole.includes("PM")
                           ? "var(--ws-accent-ink)"
-                          : "var(--ws-text)",
+                          : "var(--ws-neutral-fg)",
                       border: "1px solid",
                       borderColor:
                         normRole.includes("ADMIN")
                           ? "var(--ws-danger-bg)"
                           : normRole.includes("PM")
                           ? "var(--ws-accent-soft)"
-                          : "var(--ws-text-3)",
+                          : "var(--ws-border)",
                     }}
                   >
                     {displayRole}

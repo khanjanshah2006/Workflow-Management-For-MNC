@@ -20,24 +20,28 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
   const firstRef = useRef(null);
   const [form, setForm] = useState(EMPTY);
   const [touched, setTouched] = useState(false);
+  const [created, setCreated] = useState(null);
+  const [copied, setCopied] = useState(false);
   const errors = validate(form);
 
   const mutation = useMutation({
     mutationFn: (payload) => createEmployee(payload),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["employees"] });
-      onClose();
+      // Keep the modal open so HR can copy the one-time password; it isn't shown again.
+      if (data?.initial_password) setCreated(data);
+      else onClose();
     },
   });
 
   useEffect(() => {
     firstRef.current?.focus();
     const onKey = (e) => {
-      if (e.key === "Escape" && !mutation.isPending) onClose();
+      if (e.key === "Escape" && !mutation.isPending && !created) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose, mutation.isPending]);
+  }, [onClose, mutation.isPending, created]);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -55,6 +59,47 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
     if (form.phone.trim()) payload.phone = form.phone.trim();
     mutation.mutate(payload);
   };
+
+  const copyPassword = async () => {
+    try {
+      await navigator.clipboard.writeText(created.initial_password);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  if (created) {
+    return (
+      <div className="hr-modal-layer">
+        <div className="hr-drawer-scrim" aria-hidden="true" />
+        <div className="hr-modal" role="dialog" aria-modal="true" aria-labelledby="hr-added-title">
+          <div className="hr-modal-header">
+            <h2 id="hr-added-title" className="hr-drawer-title">Employee added</h2>
+          </div>
+          <div className="hr-modal-body">
+            <p className="hr-hint">
+              {created.full_name || "The employee"} can sign in with {created.email || "their work email"} and this
+              temporary password. Share it securely. It won't be shown again.
+            </p>
+            <div className="hr-password-row">
+              <code className="hr-password">{created.initial_password}</code>
+              <button type="button" className="wsk-btn wsk-btn--secondary" onClick={copyPassword}>
+                <WsIcon name={copied ? "check" : "report"} size={14} />
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          </div>
+          <div className="hr-drawer-footer">
+            <span className="hr-footer-note">Changes are logged with your name</span>
+            <span className="hr-footer-actions">
+              <button type="button" className="wsk-btn wsk-btn--primary" onClick={onClose} autoFocus>Done</button>
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const fieldError = (key) => (touched && errors[key] ? <span className="hr-error">{errors[key]}</span> : null);
 

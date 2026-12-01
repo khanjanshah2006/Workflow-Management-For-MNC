@@ -37,16 +37,19 @@ export default function BackupsPanel() {
 
   const s = status.data;
   const healthy = String(s?.status || "").toUpperCase();
-  const tone = healthy === "HEALTHY" || healthy === "OK" ? "RESOLVED" : healthy === "DEGRADED" ? "WAITING" : healthy ? "BLOCKED" : "";
+  const scheduled = s?.mode === "github-actions";
+  const tone = healthy === "HEALTHY" || healthy === "OK" ? "RESOLVED" : healthy === "DEGRADED" || healthy === "WARNING" ? "WAITING" : healthy ? "BLOCKED" : "";
 
   return (
     <section className="adm-panel adm-backups" aria-labelledby="adm-backups-title">
       <div className="adm-panel-head">
         <div className="adm-panel-head-text">
           <h2 id="adm-backups-title" className="adm-panel-title">Backups</h2>
-          <p className="adm-panel-sub">{s?.mode ? `Mode: ${s.mode}. ` : ""}Every backup is recorded in the audit log.</p>
+          <p className="adm-panel-sub">
+            {scheduled ? "Backups run nightly via GitHub Actions. " : s?.mode ? `Mode: ${s.mode}. ` : ""}Every backup is recorded in the audit log.
+          </p>
         </div>
-        <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => run.mutate()} disabled={run.isPending}>
+        <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => run.mutate()} disabled={run.isPending || scheduled}>
           <WsIcon name="backup" size={14} />
           {run.isPending ? "Backing up…" : "Run backup now"}
         </button>

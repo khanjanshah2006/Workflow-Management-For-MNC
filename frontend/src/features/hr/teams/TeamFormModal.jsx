@@ -18,7 +18,7 @@ import {
 const NO_MEMBERS = Object.freeze([]);
 
 /**
- * TeamFormModal (Issue var(--ws-success-fg) — HR Department Teams Console)
+ * TeamFormModal (Issue #160 — HR Department Teams Console)
  *
  * Handles team creation and editing with searchable employee selection,
  * lead designation, member management, and conflict handling.

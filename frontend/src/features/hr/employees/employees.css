@@ -1,4 +1,3 @@
-@import "../../../styles/tokens.css";
 
 /* Employee records (H-Employees, H-Edit). Scoped under .hr-employees-page, prefix hr-. */
 
@@ -244,3 +243,6 @@
   .hr-employees-page .hr-table td:nth-child(4) { display: none; }
   .hr-employees-page .hr-form-grid { grid-template-columns: 1fr; }
 }
+
+.hr-modal-layer .hr-password-row { display: flex; align-items: center; gap: var(--ws-space-2); margin-top: var(--ws-space-3); }
+.hr-modal-layer .hr-password { flex: 1; min-width: 0; padding: var(--ws-space-2) var(--ws-space-3); border: 1px solid var(--ws-border-control); border-radius: var(--ws-radius-m); background: var(--ws-sunken); font: var(--ws-data); font-size: 14px; color: var(--ws-text); overflow-wrap: anywhere; }

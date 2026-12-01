@@ -45,7 +45,7 @@ export default function AuditLogPanel() {
 
   const apply = (e) => {
     e.preventDefault();
-    setFilters(draft);
+    setFilters({ ...draft, end_date: draft.end_date ? `${draft.end_date}T23:59:59` : "" });
     setPage(1);
   };
 

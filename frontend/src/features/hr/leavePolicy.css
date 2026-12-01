@@ -1,4 +1,3 @@
-@import "../../styles/tokens.css";
 
 /* ==========================================================================
    Leave Policy Administration Styles (US-18 / S4-FE-3)
@@ -351,7 +350,7 @@
 .leave-policy-admin-page .lp-modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: color-mix(in srgb, var(--ws-accent) 40%, transparent);
+  background-color: var(--ws-scrim);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;

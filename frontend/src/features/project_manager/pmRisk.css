@@ -1,4 +1,3 @@
-@import "../../styles/tokens.css";
 
 /* ==========================================================================
    PM Risk & Delivery Dashboard Styles (US-15, US-23, US-38, US-39)
@@ -740,10 +739,10 @@
 }
 
 /* Modal Backdrop & Shared Dialog System */
-.modal-backdrop {
+.pm-dashboard-page .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ws-accent) 40%, transparent);
+  background: var(--ws-scrim);
   backdrop-filter: blur(4px);
   z-index: 1200;
   display: flex;
@@ -763,7 +762,7 @@
   }
 }
 
-.modal-dialog {
+.pm-dashboard-page .modal-dialog {
   background: var(--ws-surface);
   border-radius: var(--ws-radius-l);
   box-shadow: var(--ws-elev-3);
@@ -789,7 +788,7 @@
   }
 }
 
-.modal-header {
+.pm-dashboard-page .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -798,20 +797,20 @@
   background: var(--ws-surface);
 }
 
-.modal-title-group h2 {
+.pm-dashboard-page .modal-title-group h2 {
   font-size: 18px;
   font-weight: 700;
   color: var(--ws-accent-ink);
   margin: 0;
 }
 
-.modal-task-subtitle {
+.pm-dashboard-page .modal-task-subtitle {
   font-size: 13px;
   color: var(--ws-text-2);
   margin: 4px 0 0;
 }
 
-.btn-modal-close {
+.pm-dashboard-page .btn-modal-close {
   background: none;
   border: none;
   font-size: 18px;
@@ -822,19 +821,19 @@
   line-height: 1;
 }
 
-.btn-modal-close:hover {
+.pm-dashboard-page .btn-modal-close:hover {
   background: var(--ws-canvas);
   color: var(--ws-accent-ink);
 }
 
-.modal-body {
+.pm-dashboard-page .modal-body {
   padding: 20px 24px;
   background: var(--ws-surface);
   max-height: calc(85vh - 130px);
   overflow-y: auto;
 }
 
-.modal-footer {
+.pm-dashboard-page .modal-footer {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -844,7 +843,7 @@
 }
 
 /* Reassign Modal Specific Controls */
-.assignment-overview-card {
+.pm-dashboard-page .assignment-overview-card {
   background: var(--ws-canvas);
   border: 1px solid var(--ws-border);
   border-radius: var(--ws-radius-l);
@@ -855,31 +854,31 @@
   margin-bottom: 18px;
 }
 
-.overview-row {
+.pm-dashboard-page .overview-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
 }
 
-.overview-label {
+.pm-dashboard-page .overview-label {
   color: var(--ws-text-2);
   font-weight: 500;
 }
 
-.overview-val {
+.pm-dashboard-page .overview-val {
   color: var(--ws-accent-ink);
   font-weight: 600;
 }
 
-.form-group {
+.pm-dashboard-page .form-group {
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin-bottom: 16px;
 }
 
-.form-label {
+.pm-dashboard-page .form-label {
   font-size: 13px;
   font-weight: 600;
   color: var(--ws-text);
@@ -889,8 +888,8 @@
   color: var(--ws-danger-fg);
 }
 
-.form-select,
-.form-textarea {
+.pm-dashboard-page .form-select,
+.pm-dashboard-page .form-textarea {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--ws-border-control);
@@ -903,8 +902,8 @@
   transition: border-color var(--ws-dur-fast) var(--ws-ease-out), box-shadow var(--ws-dur-fast) var(--ws-ease-out);
 }
 
-.form-select:focus,
-.form-textarea:focus {
+.pm-dashboard-page .form-select:focus,
+.pm-dashboard-page .form-textarea:focus {
   outline: none;
   border-color: var(--ws-info-fg);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ws-info-fg) 15%, transparent);
@@ -922,7 +921,7 @@
   color: var(--ws-text-2);
 }
 
-.char-counter {
+.pm-dashboard-page .char-counter {
   font-size: 11.5px;
   font-weight: 600;
 }
@@ -935,7 +934,7 @@
   color: var(--ws-success-fg);
 }
 
-.btn-modal-cancel {
+.pm-dashboard-page .btn-modal-cancel {
   background: var(--ws-surface);
   color: var(--ws-text);
   border: 1px solid var(--ws-border-control);
@@ -947,12 +946,12 @@
   transition: all var(--ws-dur-fast) var(--ws-ease-out);
 }
 
-.btn-modal-cancel:hover {
+.pm-dashboard-page .btn-modal-cancel:hover {
   background: var(--ws-canvas);
   color: var(--ws-text);
 }
 
-.btn-modal-submit {
+.pm-dashboard-page .btn-modal-submit {
   background: var(--ws-info-fg);
   color: var(--ws-on-accent);
   border: none;
@@ -964,11 +963,11 @@
   transition: all var(--ws-dur-fast) var(--ws-ease-out);
 }
 
-.btn-modal-submit:hover:not(:disabled) {
+.pm-dashboard-page .btn-modal-submit:hover:not(:disabled) {
   background: var(--ws-accent);
 }
 
-.btn-modal-submit:disabled {
+.pm-dashboard-page .btn-modal-submit:disabled {
   background: var(--ws-border-control);
   cursor: not-allowed;
   opacity: 0.7;
@@ -1233,14 +1232,14 @@
 .pm-risk-pill-medium { color: var(--ws-warn-fg); background: var(--ws-warn-bg); }
 .pm-risk-pill-high { color: var(--ws-danger-fg); background: var(--ws-danger-bg); }
 .pm-btn { height: 32px; border-radius: var(--ws-radius-m); font: 500 13px/1 var(--ws-font-sans); box-shadow: none; }
-.pm-btn-primary, .btn-modal-submit { background: var(--ws-accent); color: var(--ws-on-accent); border: 0; }
-.pm-btn-primary:hover, .btn-modal-submit:hover:not(:disabled) { background: var(--ws-accent-hover); }
-.pm-btn-secondary, .pm-btn-reassign, .btn-modal-cancel { background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border-control); }
+.pm-btn-primary, .pm-dashboard-page .btn-modal-submit { background: var(--ws-accent); color: var(--ws-on-accent); border: 0; }
+.pm-btn-primary:hover, .pm-dashboard-page .btn-modal-submit:hover:not(:disabled) { background: var(--ws-accent-hover); }
+.pm-btn-secondary, .pm-btn-reassign, .pm-dashboard-page .btn-modal-cancel { background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border-control); }
 .pm-dashboard-page button:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 .pm-dashboard-page select { background: var(--ws-surface); color: var(--ws-text); border: 1px solid var(--ws-border-control); border-radius: var(--ws-radius-m); }
 .pm-dashboard-page .modal-backdrop { background: var(--ws-scrim); }
 .pm-dashboard-page .modal-dialog, .pm-workload-modal-dialog { background: var(--ws-raised); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-l); box-shadow: var(--ws-elev-3); color: var(--ws-text); animation: pm-risk-modal-in var(--ws-dur-slow) var(--ws-ease-out); }
-.modal-title-group h2 { font: var(--ws-title-m); font-size: 17px; }
+.pm-dashboard-page .modal-title-group h2 { font: var(--ws-title-m); font-size: 17px; }
 .pm-workload-card { background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-l); box-shadow: none; }
 .pm-util-badge { font: var(--ws-data); font-size: 12px; font-variant-numeric: tabular-nums; border-radius: var(--ws-radius-s); }
 @keyframes pm-risk-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
