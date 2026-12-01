@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getMyLeaveRequests, cancelLeaveRequest } from "../../api/leaveApi";
 import { getLeaveStatusBadgeClass } from "./leaveUtils";
+import Icon from "../../components/ui/Icon";
 
 /**
  * MyLeaveRequestsTable Component (US-16 / S4)
@@ -172,7 +173,7 @@ export default function MyLeaveRequestsTable({
       {/* Loading state */}
       {isLoading && (
         <div className="leave-empty-state" aria-busy="true">
-          <div className="empty-state-icon">⏳</div>
+          <div className="empty-state-icon"><Icon name="leave" size={24} /></div>
           <p className="empty-state-title">Loading leave requests...</p>
         </div>
       )}
@@ -180,7 +181,7 @@ export default function MyLeaveRequestsTable({
       {/* Error state */}
       {isError && (
         <div className="leave-empty-state">
-          <div className="empty-state-icon">⚠️</div>
+          <div className="empty-state-icon"><Icon name="risk" size={14} /></div>
           <p className="empty-state-title">Unable to load leave requests</p>
           <p className="empty-state-desc">{error?.message || "Server error occurred"}</p>
           <button
@@ -196,7 +197,7 @@ export default function MyLeaveRequestsTable({
       {/* Empty items state */}
       {!isLoading && !isError && items.length === 0 && (
         <div className="leave-empty-state" data-testid="leave-empty-state">
-          <div className="empty-state-icon">📄</div>
+          <div className="empty-state-icon"><Icon name="report" size={14} /></div>
           <p className="empty-state-title">No leave requests found</p>
           <p className="empty-state-desc">
             {selectedStatus !== "ALL" || selectedYear !== "ALL"
@@ -286,7 +287,7 @@ export default function MyLeaveRequestsTable({
                             Cancel
                           </button>
                         ) : (
-                          <span style={{ color: "#94a3b8", fontSize: "13px" }}>—</span>
+                          <span style={{ color: "var(--ws-text-3)", fontSize: "13px" }}>—</span>
                         )}
                       </td>
                     </tr>
@@ -312,7 +313,7 @@ export default function MyLeaveRequestsTable({
               >
                 ← Previous
               </button>
-              <span style={{ fontSize: "13px", fontWeight: "600", color: "#334155" }}>
+              <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--ws-text)" }}>
                 Page {page} of {totalPages}
               </span>
               <button
@@ -362,18 +363,18 @@ export default function MyLeaveRequestsTable({
             <div className="leave-modal-body">
               {cancelError && (
                 <div className="leave-alert-error" role="alert" style={{ marginBottom: "12px" }}>
-                  <span>⚠️ {cancelError}</span>
+                  <span><Icon name="risk" size={14} /> {cancelError}</span>
                 </div>
               )}
 
-              <p style={{ margin: "0 0 12px 0", fontSize: "14px", color: "#334155", lineHeight: "1.5" }}>
+              <p style={{ margin: "0 0 12px 0", fontSize: "14px", color: "var(--ws-text)", lineHeight: "1.5" }}>
                 Are you sure you want to cancel your leave request for{" "}
                 <strong>{requestToCancel.leave_type_name || "Leave"}</strong>?
               </p>
 
               <div
                 style={{
-                  background: "#f8fafc",
+                  background: "var(--ws-canvas)",
                   border: "1px solid #e2e8f0",
                   borderRadius: "8px",
                   padding: "12px 16px",
@@ -384,20 +385,20 @@ export default function MyLeaveRequestsTable({
                 }}
               >
                 <div>
-                  <span style={{ color: "#64748b" }}>Date Range:</span>{" "}
+                  <span style={{ color: "var(--ws-text-2)" }}>Date Range:</span>{" "}
                   <strong>
                     {requestToCancel.start_date} to {requestToCancel.end_date}
                   </strong>
                 </div>
                 <div>
-                  <span style={{ color: "#64748b" }}>Duration:</span>{" "}
+                  <span style={{ color: "var(--ws-text-2)" }}>Duration:</span>{" "}
                   <strong>
                     {requestToCancel.total_days} {requestToCancel.total_days === 1 ? "day" : "days"}
                   </strong>
                 </div>
               </div>
 
-              <p style={{ margin: "12px 0 0 0", fontSize: "12px", color: "#dc2626" }}>
+              <p style={{ margin: "12px 0 0 0", fontSize: "12px", color: "var(--ws-danger-fg)" }}>
                 * This action will cancel the pending request and restore the days to your available balance.
               </p>
             </div>

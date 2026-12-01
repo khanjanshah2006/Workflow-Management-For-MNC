@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getDepartmentDrilldown } from "../../api/executiveApi.js";
 import { formatVelocity } from "./executiveUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * DepartmentDetailPanel
  * Lazily loads and renders granular projects, teams, and resource allocation for a department.
@@ -41,7 +42,7 @@ function DepartmentDetailPanel({ deptId, deptName }) {
     return (
       <div className="exec-drilldown-content exec-drilldown-error">
         <p className="exec-error-text">
-          ⚠️ Failed to load drilldown for {deptName}: {error.message || "Unknown error"}
+          <WsIcon name="alert" size={14} /> Failed to load drilldown for {deptName}: {error.message || "Unknown error"}
         </p>
       </div>
     );

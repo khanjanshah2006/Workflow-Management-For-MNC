@@ -1,5 +1,6 @@
 import React from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * BlockedTasksList Component (US-38 / S5)
  *
@@ -25,7 +26,7 @@ export default function BlockedTasksList({ tasks = [], isLoading = false }) {
         <div className="pm-loading-state">Loading blocked tasks...</div>
       ) : tasks.length === 0 ? (
         <div className="pm-empty-state">
-          <div className="pm-empty-icon">✓</div>
+          <div className="pm-empty-icon"><WsIcon name="check" size={24} /></div>
           <p className="pm-empty-title">No Blocked Tasks</p>
           <p className="pm-empty-desc">
             No work is currently impeded. Team members are progressing on scheduled work.
@@ -45,7 +46,7 @@ export default function BlockedTasksList({ tasks = [], isLoading = false }) {
 
               {/* Blocker Reason Box */}
               <div className="pm-blocker-reason-box">
-                <div className="pm-blocker-icon">⚠️</div>
+                <div className="pm-blocker-icon"><WsIcon name="alert" size={18} /></div>
                 <div className="pm-blocker-content">
                   <span className="pm-blocker-label">Blocker Reason:</span>
                   <p className="pm-blocker-text">

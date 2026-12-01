@@ -4,9 +4,9 @@
 
 .account-security-card {
   margin-top: 20px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -22,15 +22,15 @@
 
 .account-security-card-header h2 {
   font-size: 16px;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: 600;
+  color: var(--ws-text);
   margin: 0 0 4px;
 }
 
 .account-security-card-header p,
 .account-security-muted {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ws-text-2);
   margin: 0;
   line-height: 1.5;
 }
@@ -38,7 +38,7 @@
 .account-mfa-badge {
   flex-shrink: 0;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
   border: 1px solid;
@@ -46,22 +46,22 @@
 }
 
 .account-mfa-badge-on {
-  background: #f0fdf4;
-  color: #15803d;
-  border-color: #bbf7d0;
+  background: var(--ws-success-bg);
+  color: var(--ws-success-fg);
+  border-color: var(--ws-success-bg);
 }
 
 .account-mfa-badge-off {
-  background: #f8fafc;
-  color: #475569;
-  border-color: #e2e8f0;
+  background: var(--ws-canvas);
+  color: var(--ws-text-2);
+  border-color: var(--ws-border);
 }
 
 .account-mfa-required {
-  background: #eef2ff;
-  border: 1px solid #c7d2fe;
-  color: #3730a3;
-  border-radius: 8px;
+  background: var(--ws-accent-soft);
+  border: 1px solid var(--ws-accent-soft);
+  color: var(--ws-accent-ink);
+  border-radius: var(--ws-radius-l);
   padding: 10px 12px;
   font-size: 13px;
 }
@@ -71,10 +71,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #991b1b;
-  border-radius: 8px;
+  background: var(--ws-danger-bg);
+  border: 1px solid var(--ws-danger-bg);
+  color: var(--ws-danger-fg);
+  border-radius: var(--ws-radius-l);
   padding: 10px 12px;
   font-size: 13px;
 }
@@ -93,14 +93,14 @@
 .account-security-link {
   font-size: 12px;
   font-weight: 600;
-  color: #3730a3;
+  color: var(--ws-accent-ink);
   text-decoration: none;
   padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid #c7d2fe;
-  background: #eef2ff;
+  border-radius: var(--ws-radius-m);
+  border: 1px solid var(--ws-accent-soft);
+  background: var(--ws-accent-soft);
 }
 
 .account-security-link:hover {
-  background: #e0e7ff;
+  background: var(--ws-accent-soft);
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ReopenTicketModal Component (US-26 & US-28)
  *
@@ -41,7 +42,7 @@ export default function ReopenTicketModal({
             aria-label="Close modal"
             disabled={isReopening}
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
@@ -59,7 +60,7 @@ export default function ReopenTicketModal({
               <label htmlFor="reopen-comment" className="form-label">
                 Reason for Reopening (Optional)
               </label>
-              <p className="form-hint" style={{ fontSize: "12px", color: "#64748b", margin: "2px 0 8px" }}>
+              <p className="form-hint" style={{ fontSize: "12px", color: "var(--ws-text-2)", margin: "2px 0 8px" }}>
                 Let the IT support team know why this issue still needs attention or what recurred.
               </p>
               <textarea
@@ -88,7 +89,7 @@ export default function ReopenTicketModal({
             <button
               type="submit"
               className="btn-primary"
-              style={{ background: "#f59e0b", borderColor: "#d97706", color: "#ffffff" }}
+              style={{ background: "var(--ws-warn-fg)", borderColor: "var(--ws-warn-fg)", color: "var(--ws-on-accent)" }}
               disabled={isReopening}
             >
               {isReopening ? "Reopening..." : "Reopen Ticket"}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "../../../api/projectsApi";
 
+import { WsIcon } from "../ws/WsUi.jsx";
 function getWorkloadBadgeClass(count) {
   if (count === 0) return "badge-workload badge-workload-free";
   if (count <= 1) return "badge-workload badge-workload-low";
@@ -173,7 +174,7 @@ export default function ProjectStaffingPanel({ projectId }) {
       {actionMessage && (
         <div className={`staffing-alert staffing-alert-${actionMessage.type}`} role="alert">
           <span className="alert-icon">
-            {actionMessage.type === "success" ? "✓" : "⚠"}
+            <WsIcon name={actionMessage.type === "success" ? "check" : "alert"} size={14} />
           </span>
           <span className="alert-text">{actionMessage.text}</span>
           <button
@@ -194,7 +195,7 @@ export default function ProjectStaffingPanel({ projectId }) {
         <div className="staffing-content">
           <div className="staffing-filter-bar">
             <div className="search-input-wrapper">
-              <span className="search-icon" aria-hidden="true">🔍</span>
+              <span className="search-icon" aria-hidden="true"><WsIcon name="search" size={14} /></span>
               <input
                 type="text"
                 className="search-input"
@@ -225,7 +226,7 @@ export default function ProjectStaffingPanel({ projectId }) {
             </div>
           ) : eligibleIsError ? (
             <div className="staffing-error-state">
-              <span className="error-symbol">⚠️</span>
+              <span className="error-symbol"><WsIcon name="alert" size={14} /></span>
               <h4>Unable to load eligible candidates</h4>
               <p>{eligibleError?.message || "An unexpected error occurred while fetching employees."}</p>
               <button
@@ -238,7 +239,7 @@ export default function ProjectStaffingPanel({ projectId }) {
             </div>
           ) : filteredEligible.length === 0 ? (
             <div className="staffing-empty-state">
-              <div className="empty-symbol">👥</div>
+              <div className="empty-symbol"><WsIcon name="people" size={24} /></div>
               <h4>No eligible employees found</h4>
               <p>
                 {searchTerm
@@ -348,7 +349,7 @@ export default function ProjectStaffingPanel({ projectId }) {
             </div>
           ) : rosterIsError ? (
             <div className="staffing-error-state">
-              <span className="error-symbol">⚠️</span>
+              <span className="error-symbol"><WsIcon name="alert" size={14} /></span>
               <h4>Unable to load project roster</h4>
               <p>{rosterError?.message || "Failed to load assigned employees."}</p>
               <button
@@ -361,7 +362,7 @@ export default function ProjectStaffingPanel({ projectId }) {
             </div>
           ) : roster.length === 0 ? (
             <div className="staffing-empty-state">
-              <div className="empty-symbol">📋</div>
+              <div className="empty-symbol"><WsIcon name="report" size={24} /></div>
               <h4>No team members assigned yet</h4>
               <p>Switch to the "Eligible Employees" tab to assign staff to this project.</p>
               <button

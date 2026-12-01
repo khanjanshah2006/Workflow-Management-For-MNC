@@ -1,4 +1,5 @@
 import React from "react";
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 import {
   isMilestoneOverdue,
   milestoneStatusTone,
@@ -15,7 +16,7 @@ export default function MilestoneRoadmap({ milestones = [], isLoading = false })
   if (isLoading) {
     return (
       <div className="client-loading-spinner" role="status">
-        <div className="placeholder-symbol">⏳</div>
+        <div className="placeholder-symbol"><WsIcon name="pending" size={24} /></div>
         <p>Loading delivery milestones...</p>
       </div>
     );
@@ -24,7 +25,7 @@ export default function MilestoneRoadmap({ milestones = [], isLoading = false })
   if (!milestones || milestones.length === 0) {
     return (
       <div className="client-empty-state">
-        <div style={{ fontSize: "2rem", marginBottom: "8px" }}>📅</div>
+        <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="calendar" size={24} /></div>
         <h3>No milestones scheduled</h3>
         <p>There are no delivery milestones published for this project yet.</p>
       </div>
@@ -79,11 +80,11 @@ export default function MilestoneRoadmap({ milestones = [], isLoading = false })
 
             <div className="milestone-meta">
               <div className="milestone-date">
-                📅 Target: {formatDate(milestone.target_date)}
+                <WsIcon name="calendar" size={14} /> Target: {formatDate(milestone.target_date)}
               </div>
               {milestone.completed_at && (
-                <div className="milestone-date" style={{ color: "#16a34a", fontWeight: "600" }}>
-                  ✓ Completed: {formatDate(milestone.completed_at)}
+                <div className="milestone-date" style={{ color: "var(--ws-success-fg)", fontWeight: "600" }}>
+                  <WsIcon name="check" size={14} /> Completed: {formatDate(milestone.completed_at)}
                 </div>
               )}
             </div>

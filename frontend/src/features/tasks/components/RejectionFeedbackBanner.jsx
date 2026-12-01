@@ -1,3 +1,4 @@
+import Icon from "../../../components/ui/Icon";
 /**
  * RejectionFeedbackBanner Component (US-13)
  *
@@ -56,7 +57,7 @@ export default function RejectionFeedbackBanner({ task, onOpenResubmit }) {
             onClick={onOpenResubmit}
             aria-label="Open task revision and resubmission modal"
           >
-            <span aria-hidden="true">🔄</span> Revise &amp; Resubmit Task
+            <span aria-hidden="true"><Icon name="reassign" size={14} /></span> Revise &amp; Resubmit Task
           </button>
         </div>
       )}

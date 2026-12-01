@@ -4,6 +4,7 @@ import { listReports, downloadReport } from "../../api/executiveApi.js";
 import { useToast } from "../../components/common/Toast.jsx";
 import { formatBytes } from "./executiveUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * PastReportsHistoryTable
  * Displays paginated history of executive reports with authenticated file download actions.
@@ -77,7 +78,7 @@ export default function PastReportsHistoryTable({ refreshTrigger }) {
       {error && (
         <div className="exec-drilldown-error">
           <p className="exec-error-text">
-            ⚠️ Failed to load report archive: {error.message || "Unknown error"}
+            <WsIcon name="alert" size={14} /> Failed to load report archive: {error.message || "Unknown error"}
           </p>
         </div>
       )}
@@ -131,7 +132,7 @@ export default function PastReportsHistoryTable({ refreshTrigger }) {
                           disabled={isDownloadingThis}
                           aria-label={`Download ${report.report_title}`}
                         >
-                          {isDownloadingThis ? "Downloading..." : "⬇ Download"}
+                          {isDownloadingThis ? "Downloading..." : "Download"}
                         </button>
                       </td>
                     </tr>

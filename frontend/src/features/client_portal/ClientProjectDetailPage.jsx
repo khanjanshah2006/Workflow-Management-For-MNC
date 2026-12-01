@@ -13,6 +13,7 @@ import DeliverableTable from "./DeliverableTable";
 import ClientReportDownloadCard from "./ClientReportDownloadCard";
 import "./clientPortal.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ClientProjectDetailPage Component (US-20, US-21, US-22, US-41)
  *
@@ -54,7 +55,7 @@ export default function ClientProjectDetailPage() {
   if (isLoadingProjects) {
     return (
       <div className="client-loading-spinner" role="status">
-        <div className="placeholder-symbol">⏳</div>
+        <div className="placeholder-symbol"><WsIcon name="pending" size={24} /></div>
         <p>Loading project details...</p>
       </div>
     );
@@ -62,8 +63,8 @@ export default function ClientProjectDetailPage() {
 
   if (isProjectsError) {
     return (
-      <div className="client-empty-state" style={{ borderColor: "#fca5a5" }}>
-        <div style={{ fontSize: "2rem", marginBottom: "8px" }}>⚠️</div>
+      <div className="client-empty-state" style={{ borderColor: "var(--ws-danger-fg)" }}>
+        <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="alert" size={24} /></div>
         <h3>Failed to load project</h3>
         <p>{projectsError?.message || "Could not retrieve project data."}</p>
         <Link to="/client/projects" className="btn-secondary" style={{ marginTop: "12px", display: "inline-block" }}>
@@ -77,7 +78,7 @@ export default function ClientProjectDetailPage() {
   if (!project) {
     return (
       <div className="client-empty-state" data-testid="client-project-not-found">
-        <div style={{ fontSize: "2rem", marginBottom: "8px" }}>🔒</div>
+        <div style={{ fontSize: "2rem", marginBottom: "8px" }}><WsIcon name="lock" size={24} /></div>
         <h3>Project Not Found or Access Denied</h3>
         <p>The requested project does not exist or does not belong to your client account.</p>
         <Link
@@ -118,7 +119,7 @@ export default function ClientProjectDetailPage() {
           to="/client/projects"
           style={{
             fontSize: "13px",
-            color: "#64748b",
+            color: "var(--ws-text-2)",
             textDecoration: "none",
             display: "inline-flex",
             alignItems: "center",
@@ -164,7 +165,7 @@ export default function ClientProjectDetailPage() {
               disabled={isExporting}
               data-testid="header-export-pdf-btn"
             >
-              {isExporting ? "Generating PDF..." : "📄 Export Report (PDF)"}
+              {isExporting ? "Generating PDF..." : "Export Report (PDF)"}
             </button>
           </div>
         </div>
@@ -173,21 +174,21 @@ export default function ClientProjectDetailPage() {
         <div className="client-stats-grid" style={{ marginTop: "16px" }}>
           <div className="client-stat-card" style={{ padding: "14px 18px" }}>
             <div className="client-stat-label">Start Date</div>
-            <div style={{ fontSize: "16px", fontWeight: "600", color: "#0f172a" }}>
+            <div style={{ fontSize: "16px", fontWeight: "600", color: "var(--ws-accent-ink)" }}>
               {formatDate(project.start_date)}
             </div>
           </div>
 
           <div className="client-stat-card" style={{ padding: "14px 18px" }}>
             <div className="client-stat-label">Target Completion</div>
-            <div style={{ fontSize: "16px", fontWeight: "600", color: "#0f172a" }}>
+            <div style={{ fontSize: "16px", fontWeight: "600", color: "var(--ws-accent-ink)" }}>
               {formatDate(project.target_end_date)}
             </div>
           </div>
 
           <div className="client-stat-card" style={{ padding: "14px 18px" }}>
             <div className="client-stat-label">Milestones Completed</div>
-            <div style={{ fontSize: "16px", fontWeight: "600", color: "#0f172a" }}>
+            <div style={{ fontSize: "16px", fontWeight: "600", color: "var(--ws-accent-ink)" }}>
               {completedMilestones} / {totalMilestones}
             </div>
           </div>
@@ -214,7 +215,7 @@ export default function ClientProjectDetailPage() {
         style={{
           display: "flex",
           gap: "8px",
-          borderBottom: "1px solid #e2e8f0",
+          borderBottom: "1px solid var(--ws-border)",
           paddingBottom: "8px",
         }}
         role="tablist"

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getTaskSubmissions, openDeliverable } from "../../../api/tasksApi";
 import { useAuth, normalizeRole } from "../../../hooks/useAuth";
+import Icon from "../../../components/ui/Icon";
 
 /**
  * Formats ISO date/time into user-friendly display format.
@@ -165,7 +166,7 @@ export default function SubmissionHistory({ taskId, task }) {
           role="status"
         >
           <span aria-hidden="true">
-            {downloadToast.type === "error" ? "⚠️" : "✓"}
+            <Icon name={downloadToast.type === "error" ? "risk" : "check"} size={14} />
           </span>
           <span>{downloadToast.message}</span>
         </div>
@@ -182,11 +183,11 @@ export default function SubmissionHistory({ taskId, task }) {
       {/* Error state */}
       {isError && (
         <div className="submission-empty">
-          <span style={{ color: "#dc2626" }}>⚠️ Unable to load submission history.</span>
+          <span style={{ color: "var(--ws-danger-fg)" }}><Icon name="risk" size={14} /> Unable to load submission history.</span>
           <button
             type="button"
             className="btn-link-unstyled"
-            style={{ color: "#2563eb", textDecoration: "underline", marginLeft: 8 }}
+            style={{ color: "var(--ws-info-fg)", textDecoration: "underline", marginLeft: 8 }}
             onClick={() => refetch()}
           >
             Retry
@@ -263,7 +264,7 @@ export default function SubmissionHistory({ taskId, task }) {
                     </span>
                   </div>
                   <span className="submission-attempt-date">
-                    🕒 {formatSubmissionDate(sub.submitted_at)}
+                    <Icon name="audit" size={14} /> {formatSubmissionDate(sub.submitted_at)}
                   </span>
                 </div>
 
@@ -274,7 +275,7 @@ export default function SubmissionHistory({ taskId, task }) {
                     {sub.remarks ? (
                       `“${sub.remarks}”`
                     ) : (
-                      <span style={{ color: "#94a3b8", fontStyle: "italic" }}>
+                      <span style={{ color: "var(--ws-text-3)", fontStyle: "italic" }}>
                         No remarks provided
                       </span>
                     )}
@@ -303,7 +304,7 @@ export default function SubmissionHistory({ taskId, task }) {
                       title={`Download deliverable from Attempt #${attemptNumber}`}
                     >
                       <span aria-hidden="true">
-                        {isCurrentlyDownloading ? "⏳" : "⬇"}
+                        {isCurrentlyDownloading ? "…" : <Icon name="export" size={14} />}
                       </span>
                       <span>
                         {isCurrentlyDownloading
@@ -319,7 +320,7 @@ export default function SubmissionHistory({ taskId, task }) {
                   </div>
                 ) : (
                   <div className="submission-no-file">
-                    <span style={{ fontSize: 11.5, color: "#94a3b8", fontStyle: "italic" }}>
+                    <span style={{ fontSize: 11.5, color: "var(--ws-text-3)", fontStyle: "italic" }}>
                       No attachment uploaded with this attempt
                     </span>
                   </div>

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const AVAILABLE_ROLES = [
   { value: "EMPLOYEE", label: "Employee" },
   { value: "PM", label: "Project Manager (PM)" },
@@ -81,7 +82,7 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
             onClick={handleClose}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
@@ -89,7 +90,7 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
           <div className="modal-form-body" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             {/* Email Field */}
             <div className="form-group" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label htmlFor="create-user-email" style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}>
+              <label htmlFor="create-user-email" style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}>
                 Corporate Email Address *
               </label>
               <input
@@ -106,18 +107,18 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
                   padding: "9px 12px",
                   fontSize: "13.5px",
                   borderRadius: "6px",
-                  border: errors.email ? "1px solid #ef4444" : "1px solid #cbd5e1",
-                  background: errors.email ? "#fef2f2" : "#ffffff",
+                  border: errors.email ? "1px solid var(--ws-danger-fg)" : "1px solid var(--ws-border-control)",
+                  background: errors.email ? "var(--ws-danger-bg)" : "var(--ws-surface)",
                 }}
               />
               {errors.email && (
-                <span style={{ fontSize: "12px", color: "#dc2626" }}>{errors.email}</span>
+                <span style={{ fontSize: "12px", color: "var(--ws-danger-fg)" }}>{errors.email}</span>
               )}
             </div>
 
             {/* Role Field */}
             <div className="form-group" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label htmlFor="create-user-role" style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}>
+              <label htmlFor="create-user-role" style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}>
                 Designated System Role *
               </label>
               <select
@@ -128,9 +129,9 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
                   padding: "9px 12px",
                   fontSize: "13.5px",
                   borderRadius: "6px",
-                  border: "1px solid #cbd5e1",
-                  background: "#ffffff",
-                  color: "#1e293b",
+                  border: "1px solid var(--ws-border-control)",
+                  background: "var(--ws-surface)",
+                  color: "var(--ws-text)",
                 }}
               >
                 {AVAILABLE_ROLES.map((r) => (
@@ -144,14 +145,14 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
             {/* Initial Password Field */}
             <div className="form-group" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <label htmlFor="create-user-password" style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}>
+                <label htmlFor="create-user-password" style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}>
                   Initial Password *
                 </label>
                 <button
                   type="button"
                   style={{
                     fontSize: "11px",
-                    color: "#4456d9",
+                    color: "var(--ws-accent)",
                     background: "none",
                     border: "none",
                     cursor: "pointer",
@@ -180,12 +181,12 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
                   padding: "9px 12px",
                   fontSize: "13.5px",
                   borderRadius: "6px",
-                  border: errors.password ? "1px solid #ef4444" : "1px solid #cbd5e1",
-                  background: errors.password ? "#fef2f2" : "#ffffff",
+                  border: errors.password ? "1px solid var(--ws-danger-fg)" : "1px solid var(--ws-border-control)",
+                  background: errors.password ? "var(--ws-danger-bg)" : "var(--ws-surface)",
                 }}
               />
               {errors.password && (
-                <span style={{ fontSize: "12px", color: "#dc2626" }}>{errors.password}</span>
+                <span style={{ fontSize: "12px", color: "var(--ws-danger-fg)" }}>{errors.password}</span>
               )}
             </div>
           </div>
@@ -207,8 +208,8 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
               style={{
                 padding: "8px 18px",
                 borderRadius: "6px",
-                background: "#4456d9",
-                color: "#ffffff",
+                background: "var(--ws-accent)",
+                color: "var(--ws-on-accent)",
                 border: "none",
                 fontWeight: "600",
               }}

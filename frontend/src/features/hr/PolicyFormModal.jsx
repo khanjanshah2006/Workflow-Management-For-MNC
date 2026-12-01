@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { validatePolicyForm } from "./leavePolicyUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * PolicyFormModal Component (US-18 / S4-FE-3)
  *
@@ -146,7 +147,7 @@ export default function PolicyFormModal({
             disabled={isLoading}
             aria-label="Close dialog"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
@@ -154,7 +155,7 @@ export default function PolicyFormModal({
           <div className="lp-modal-body">
             {fieldErrors.general && (
               <div className="lp-form-alert-error" role="alert">
-                ⚠️ {fieldErrors.general}
+                <WsIcon name="alert" size={14} /> {fieldErrors.general}
               </div>
             )}
 

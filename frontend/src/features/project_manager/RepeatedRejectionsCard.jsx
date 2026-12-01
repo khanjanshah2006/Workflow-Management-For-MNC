@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * RepeatedRejectionsCard Component (US-38 / S5)
  *
@@ -82,7 +83,7 @@ export default function RepeatedRejectionsCard({
         <div className="pm-loading-state">Loading rejection history...</div>
       ) : filteredTasks.length === 0 ? (
         <div className="pm-empty-state">
-          <div className="pm-empty-icon">✓</div>
+          <div className="pm-empty-icon"><WsIcon name="check" size={24} /></div>
           <p className="pm-empty-title">No Repeated Rejections</p>
           <p className="pm-empty-desc">
             {selectedAssignee === "ALL"

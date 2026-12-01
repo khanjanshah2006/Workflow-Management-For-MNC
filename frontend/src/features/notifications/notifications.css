@@ -5,8 +5,8 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 24px 20px 48px;
-  color: #1e293b;
-  font-family: inherit;
+  color: var(--ws-text);
+  font-family: var(--ws-font-sans);
 }
 
 .notifications-page-header {
@@ -25,8 +25,8 @@
 
 .notifications-page-title {
   font-size: 26px;
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 600;
+  color: var(--ws-text);
   margin: 0 0 6px 0;
   letter-spacing: -0.02em;
   display: flex;
@@ -37,16 +37,16 @@
 .notifications-unread-badge-pill {
   font-size: 13px;
   font-weight: 600;
-  color: #2563eb;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  color: var(--ws-info-fg);
+  background: var(--ws-info-bg);
+  border: 1px solid var(--ws-info-bg);
   padding: 2px 10px;
   border-radius: 9999px;
 }
 
 .notifications-page-subtitle {
   font-size: 14px;
-  color: #64748b;
+  color: var(--ws-text-2);
   margin: 0;
   line-height: 1.5;
 }
@@ -64,18 +64,18 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: #1e293b;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  color: var(--ws-text);
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border-control);
+  border-radius: var(--ws-radius-l);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .notifications-mark-all-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  border-color: #94a3b8;
-  color: #0f172a;
+  background: var(--ws-canvas);
+  border-color: var(--ws-border-control);
+  color: var(--ws-text);
 }
 
 .notifications-mark-all-btn:disabled {
@@ -91,9 +91,9 @@
   gap: 16px;
   margin-bottom: 20px;
   padding: 12px 16px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   flex-wrap: wrap;
 }
 
@@ -108,22 +108,22 @@
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
-  color: #475569;
+  color: var(--ws-text-2);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--ws-radius-m);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .notifications-tab-btn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--ws-sunken);
+  color: var(--ws-text);
 }
 
 .notifications-tab-btn.active {
-  background: #0f172a;
-  color: #ffffff;
+  background: var(--ws-text);
+  color: var(--ws-on-accent);
   font-weight: 600;
 }
 
@@ -133,7 +133,7 @@
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
-  color: #334155;
+  color: var(--ws-text);
   cursor: pointer;
   user-select: none;
 }
@@ -141,7 +141,7 @@
 .notifications-filter-toggle input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: #2563eb;
+  accent-color: var(--ws-info-fg);
   cursor: pointer;
 }
 
@@ -158,17 +158,17 @@
   align-items: flex-start;
   gap: 16px;
   padding: 16px 20px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-l);
   transition: all 150ms ease;
   position: relative;
 }
 
 .notifications-card.unread {
-  background: #f8faff;
-  border-color: #bfdbfe;
-  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.05);
+  background: var(--ws-canvas);
+  border-color: var(--ws-info-bg);
+  box-shadow: 0 1px 3px rgba(14, 107, 99, 0.05);
 }
 
 .notifications-card.unread::before {
@@ -178,14 +178,14 @@
   top: 12px;
   bottom: 12px;
   width: 4px;
-  background: #2563eb;
+  background: var(--ws-info-fg);
   border-top-right-radius: 3px;
   border-bottom-right-radius: 3px;
 }
 
 .notifications-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  border-color: var(--ws-border-control);
+  box-shadow: 0 2px 6px rgba(40, 36, 26, 0.04);
 }
 
 .notifications-card.clickable {
@@ -193,8 +193,8 @@
 }
 
 .notifications-card.clickable:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
+  border-color: var(--ws-info-bg);
+  background: var(--ws-canvas);
 }
 
 .notifications-card-icon {
@@ -203,13 +203,13 @@
   display: grid;
   place-items: center;
   font-size: 20px;
-  background: #f1f5f9;
-  border-radius: 10px;
+  background: var(--ws-sunken);
+  border-radius: var(--ws-radius-l);
   flex-shrink: 0;
 }
 
 .notifications-card.unread .notifications-card-icon {
-  background: #e0e7ff;
+  background: var(--ws-accent-soft);
 }
 
 .notifications-card-main {
@@ -228,28 +228,28 @@
 .notifications-card-badge {
   font-size: 11px;
   font-weight: 600;
-  color: #475569;
-  background: #f1f5f9;
+  color: var(--ws-text-2);
+  background: var(--ws-sunken);
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: var(--ws-radius-s);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .notifications-card.unread .notifications-card-badge {
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: var(--ws-info-fg);
+  background: var(--ws-info-bg);
 }
 
 .notifications-card-time {
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--ws-text-3);
 }
 
 .notifications-card-title {
   font-size: 15px;
-  font-weight: 650;
-  color: #0f172a;
+  font-weight: 600;
+  color: var(--ws-text);
   margin: 0 0 4px 0;
   display: flex;
   align-items: center;
@@ -258,7 +258,7 @@
 
 .notifications-card-message {
   font-size: 13.5px;
-  color: #475569;
+  color: var(--ws-text-2);
   margin: 0;
   line-height: 1.5;
   word-break: break-word;
@@ -276,28 +276,28 @@
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--ws-text-2);
   background: transparent;
-  border: 1px solid #e2e8f0;
-  border-radius: 6px;
+  border: 1px solid var(--ws-border);
+  border-radius: var(--ws-radius-m);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .notifications-btn-subtle:hover {
-  background: #f1f5f9;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--ws-sunken);
+  color: var(--ws-text);
+  border-color: var(--ws-border-control);
 }
 
 .notifications-btn-open {
   padding: 6px 14px;
   font-size: 12px;
   font-weight: 600;
-  color: #2563eb;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 6px;
+  color: var(--ws-info-fg);
+  background: var(--ws-info-bg);
+  border: 1px solid var(--ws-info-bg);
+  border-radius: var(--ws-radius-m);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -306,17 +306,17 @@
 }
 
 .notifications-btn-open:hover {
-  background: #dbeafe;
-  border-color: #93c5fd;
-  color: #1d4ed8;
+  background: var(--ws-info-bg);
+  border-color: var(--ws-info-bg);
+  color: var(--ws-info-fg);
 }
 
 /* Empty, Error, Loading States */
 .notifications-state-box {
   padding: 48px 24px;
-  background: #ffffff;
-  border: 1px dashed #cbd5e1;
-  border-radius: 12px;
+  background: var(--ws-surface);
+  border: 1px dashed var(--ws-border-control);
+  border-radius: var(--ws-radius-l);
   text-align: center;
   margin: 20px 0;
 }
@@ -328,14 +328,14 @@
 
 .notifications-state-title {
   font-size: 16px;
-  font-weight: 650;
-  color: #1e293b;
+  font-weight: 600;
+  color: var(--ws-text);
   margin: 0 0 6px 0;
 }
 
 .notifications-state-text {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ws-text-2);
   margin: 0 0 16px 0;
 }
 
@@ -343,16 +343,16 @@
   padding: 8px 18px;
   font-size: 13px;
   font-weight: 600;
-  color: #ffffff;
-  background: #2563eb;
+  color: var(--ws-on-accent);
+  background: var(--ws-info-fg);
   border: none;
-  border-radius: 6px;
+  border-radius: var(--ws-radius-m);
   cursor: pointer;
   transition: background 150ms ease;
 }
 
 .notifications-retry-btn:hover {
-  background: #1d4ed8;
+  background: var(--ws-info-fg);
 }
 
 /* Pagination Bar */
@@ -361,14 +361,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 4px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--ws-border);
   flex-wrap: wrap;
   gap: 12px;
 }
 
 .notifications-pagination-info {
   font-size: 13px;
-  color: #64748b;
+  color: var(--ws-text-2);
 }
 
 .notifications-pagination-buttons {
@@ -381,18 +381,18 @@
   padding: 6px 14px;
   font-size: 13px;
   font-weight: 500;
-  color: #334155;
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  color: var(--ws-text);
+  background: var(--ws-surface);
+  border: 1px solid var(--ws-border-control);
+  border-radius: var(--ws-radius-m);
   cursor: pointer;
   transition: all 150ms ease;
 }
 
 .notifications-page-btn:hover:not(:disabled) {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #94a3b8;
+  background: var(--ws-canvas);
+  color: var(--ws-text);
+  border-color: var(--ws-border-control);
 }
 
 .notifications-page-btn:disabled {

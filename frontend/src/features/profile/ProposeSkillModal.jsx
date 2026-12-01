@@ -7,6 +7,7 @@ import {
   validateProposal,
 } from "../skills/skillRequestUtils.js";
 import { proposeSkillChange } from "../../api/profileApi.js";
+import Icon from "../../components/ui/Icon";
 
 export { DEFAULT_CATALOG_SKILLS };
 
@@ -286,7 +287,7 @@ export default function ProposeSkillModal({
 
         {serverError && (
           <div className="skill-alert-banner skill-alert-error" role="alert">
-            <span className="skill-alert-icon" aria-hidden="true">⚠️</span>
+            <span className="skill-alert-icon" aria-hidden="true"><Icon name="risk" size={14} /></span>
             <div className="skill-alert-body">
               <strong>Submission Error</strong>
               <p>{serverError}</p>
@@ -332,11 +333,11 @@ export default function ProposeSkillModal({
                 {skillEntryType === "CATALOG" ? (
                   <div style={{ marginTop: "10px" }}>
                     {isLoadingCatalog ? (
-                      <p style={{ margin: "4px 0", fontSize: "13px", color: "#64748b" }} data-testid="skill-catalog-loading">
+                      <p style={{ margin: "4px 0", fontSize: "13px", color: "var(--ws-text-2)" }} data-testid="skill-catalog-loading">
                         Loading available skills...
                       </p>
                     ) : catalogSkills.length === 0 ? (
-                      <p style={{ margin: "4px 0", fontSize: "13px", color: "#64748b" }} data-testid="skill-catalog-empty">
+                      <p style={{ margin: "4px 0", fontSize: "13px", color: "var(--ws-text-2)" }} data-testid="skill-catalog-empty">
                         No catalog skills available. Please enter a custom skill name below.
                       </p>
                     ) : (

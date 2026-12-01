@@ -54,7 +54,7 @@ export function parseServerDate(value) {
 export const NOTIFICATION_TYPES = Object.freeze({
   // Tasks (11 types)
   TASK_ASSIGNED: {
-    icon: "📋",
+    icon: "list",
     label: "Task Assigned",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -63,7 +63,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_REASSIGNED: {
-    icon: "🔄",
+    icon: "reassign",
     label: "Task Reassigned",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -72,7 +72,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_DEADLINE_EXTENDED: {
-    icon: "📅",
+    icon: "leave",
     label: "Deadline Extended",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -81,7 +81,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_OVERDUE: {
-    icon: "⚠️",
+    icon: "risk",
     label: "Task Overdue",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -90,7 +90,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_DEADLINE_MISSED: {
-    icon: "🚨",
+    icon: "risk",
     label: "Deadline Missed",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -99,7 +99,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_APPROVED: {
-    icon: "✅",
+    icon: "check",
     label: "Task Approved",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -108,7 +108,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_REJECTED: {
-    icon: "❌",
+    icon: "close",
     label: "Task Rejected",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -117,7 +117,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_COMMENT: {
-    icon: "💬",
+    icon: "comment",
     label: "Task Comment",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -126,7 +126,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_BLOCKED: {
-    icon: "🚫",
+    icon: "lock",
     label: "Task Blocked",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: (n) => {
@@ -135,13 +135,13 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   TASK_SUBMITTED: {
-    icon: "📤",
+    icon: "export",
     label: "Task Submitted",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: () => "/team-lead/tasks?tab=review",
   },
   TASK_RESUBMITTED: {
-    icon: "🔄",
+    icon: "reassign",
     label: "Task Resubmitted",
     category: NOTIFICATION_CATEGORIES.TASKS,
     route: () => "/team-lead/tasks?tab=review",
@@ -149,7 +149,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
 
   // Leave (4 types)
   LEAVE_REQUESTED: {
-    icon: "🏖️",
+    icon: "leave",
     label: "Leave Requested",
     category: NOTIFICATION_CATEGORIES.LEAVE,
     route: (n) => {
@@ -158,19 +158,19 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   LEAVE_APPROVED: {
-    icon: "✅",
+    icon: "check",
     label: "Leave Approved",
     category: NOTIFICATION_CATEGORIES.LEAVE,
     route: () => "/leave",
   },
   LEAVE_REJECTED: {
-    icon: "❌",
+    icon: "close",
     label: "Leave Rejected",
     category: NOTIFICATION_CATEGORIES.LEAVE,
     route: () => "/leave",
   },
   STAFF_LEAVE_APPROVED: {
-    icon: "👥",
+    icon: "people",
     label: "Staff Leave Approved",
     category: NOTIFICATION_CATEGORIES.LEAVE,
     route: () => "/leave",
@@ -178,7 +178,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
 
   // Projects & Clients (3 types)
   PROJECT_ASSIGNED: {
-    icon: "💼",
+    icon: "building",
     label: "Project Assigned",
     category: NOTIFICATION_CATEGORIES.PROJECTS_CLIENTS,
     route: (n, role) => {
@@ -195,7 +195,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   DELIVERABLE_SHARED: {
-    icon: "📦",
+    icon: "report",
     label: "Deliverable Shared",
     category: NOTIFICATION_CATEGORIES.PROJECTS_CLIENTS,
     route: (n, role) => {
@@ -208,7 +208,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
     },
   },
   DELIVERABLE_FEEDBACK: {
-    icon: "📝",
+    icon: "comment",
     label: "Deliverable Feedback",
     category: NOTIFICATION_CATEGORIES.PROJECTS_CLIENTS,
     route: (n, role) => {
@@ -223,25 +223,25 @@ export const NOTIFICATION_TYPES = Object.freeze({
 
   // Teams & Skills (4 types)
   TEAM_MEMBER_ADDED: {
-    icon: "👤",
+    icon: "person",
     label: "Team Member Added",
     category: NOTIFICATION_CATEGORIES.TEAMS_SKILLS,
     route: () => "/team/roster",
   },
   TEAM_LEAD_ASSIGNED: {
-    icon: "⭐",
+    icon: "star",
     label: "Team Lead Assigned",
     category: NOTIFICATION_CATEGORIES.TEAMS_SKILLS,
     route: () => "/team/roster",
   },
   SKILL_REQUEST_CREATED: {
-    icon: "💡",
+    icon: "star",
     label: "Skill Request Created",
     category: NOTIFICATION_CATEGORIES.TEAMS_SKILLS,
     route: () => "/skill-requests",
   },
   SKILL_REQUEST_DECIDED: {
-    icon: "🎓",
+    icon: "star",
     label: "Skill Request Decided",
     category: NOTIFICATION_CATEGORIES.TEAMS_SKILLS,
     route: () => "/profile",
@@ -249,31 +249,31 @@ export const NOTIFICATION_TYPES = Object.freeze({
 
   // Support (5 types)
   TICKET_CREATED: {
-    icon: "🎫",
+    icon: "ticket",
     label: "Ticket Created",
     category: NOTIFICATION_CATEGORIES.SUPPORT,
     route: () => "/it-support",
   },
   TICKET_ASSIGNED: {
-    icon: "🛠️",
+    icon: "ticket",
     label: "Ticket Assigned",
     category: NOTIFICATION_CATEGORIES.SUPPORT,
     route: () => "/it-support",
   },
   TICKET_ESCALATED: {
-    icon: "⚡",
+    icon: "board",
     label: "Ticket Escalated",
     category: NOTIFICATION_CATEGORIES.SUPPORT,
     route: () => "/it-support",
   },
   TICKET_RESOLVED: {
-    icon: "✔️",
+    icon: "check",
     label: "Ticket Resolved",
     category: NOTIFICATION_CATEGORIES.SUPPORT,
     route: () => "/support/tickets",
   },
   TICKET_REOPENED: {
-    icon: "🔓",
+    icon: "key",
     label: "Ticket Reopened",
     category: NOTIFICATION_CATEGORIES.SUPPORT,
     route: () => "/support/tickets",
@@ -281,25 +281,25 @@ export const NOTIFICATION_TYPES = Object.freeze({
 
   // Security (4 types)
   SECURITY_ALERT: {
-    icon: "🛡️",
+    icon: "shield",
     label: "Security Alert",
     category: NOTIFICATION_CATEGORIES.SECURITY,
     route: () => "/admin/security",
   },
   ACCOUNT_UNLOCKED: {
-    icon: "🔑",
+    icon: "key",
     label: "Account Unlocked",
     category: NOTIFICATION_CATEGORIES.SECURITY,
     route: () => "/account/security",
   },
   ELEVATED_ACCESS_GRANTED: {
-    icon: "🔐",
+    icon: "lock",
     label: "Elevated Access Granted",
     category: NOTIFICATION_CATEGORIES.SECURITY,
     route: () => "/dashboard",
   },
   ELEVATED_ACCESS_REVOKED: {
-    icon: "🔒",
+    icon: "lock",
     label: "Elevated Access Revoked",
     category: NOTIFICATION_CATEGORIES.SECURITY,
     route: () => "/dashboard",
@@ -310,7 +310,7 @@ export const NOTIFICATION_TYPES = Object.freeze({
  * Fallback configuration for unrecognized or future notification types.
  */
 export const UNKNOWN_NOTIFICATION_TYPE = Object.freeze({
-  icon: "🔔",
+  icon: "bell",
   label: "Notification",
   category: "Other",
   route: () => null,

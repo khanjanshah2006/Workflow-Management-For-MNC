@@ -13,6 +13,7 @@ import TeamFormModal from "./TeamFormModal.jsx";
 import TeamDetailDrawer from "./TeamDetailDrawer.jsx";
 import "./teams.css";
 
+import { WsIcon } from "../../projects/ws/WsUi.jsx";
 /**
  * DepartmentTeamsPage (Issue #160 — S1-FE-2)
  *
@@ -101,7 +102,7 @@ export default function DepartmentTeamsPage() {
           not have permissions to manage department teams.
         </p>
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><WsIcon name="lock" size={24} /></div>
           <h2>Restricted View</h2>
           <p>
             Department team management is restricted to Human Resources (HR)
@@ -187,11 +188,11 @@ export default function DepartmentTeamsPage() {
         {/* Department Sidebar */}
         <aside className="dt-dept-sidebar" aria-label="Department Selection">
           {isDeptsLoading ? (
-            <div style={{ padding: "16px", color: "#64748b", fontSize: "14px" }}>
+            <div style={{ padding: "16px", color: "var(--ws-text-2)", fontSize: "14px" }}>
               Loading departments...
             </div>
           ) : isDeptsError ? (
-            <div style={{ padding: "16px", color: "#ef4444", fontSize: "13px" }}>
+            <div style={{ padding: "16px", color: "var(--ws-danger-fg)", fontSize: "13px" }}>
               Failed to load departments.
               <button
                 type="button"
@@ -227,12 +228,12 @@ export default function DepartmentTeamsPage() {
         <main className="dt-content">
           {isTeamsLoading ? (
             <div className="dt-loading-state">
-              <div className="dt-loading-icon">⏳</div>
+              <div className="dt-loading-icon"><WsIcon name="pending" size={14} /></div>
               <p>Loading teams...</p>
             </div>
           ) : isTeamsError ? (
             <div className="dt-error-state">
-              <p style={{ color: "#ef4444", fontWeight: "600" }}>
+              <p style={{ color: "var(--ws-danger-fg)", fontWeight: "600" }}>
                 {teamsError?.message || "Failed to load teams for this department."}
               </p>
               <button
@@ -246,7 +247,7 @@ export default function DepartmentTeamsPage() {
             </div>
           ) : teams.length === 0 ? (
             <div className="dt-empty-state">
-              <div className="dt-empty-icon">👥</div>
+              <div className="dt-empty-icon"><WsIcon name="people" size={24} /></div>
               <h3>No teams found</h3>
               <p>
                 {showDisbanded
@@ -300,9 +301,9 @@ export default function DepartmentTeamsPage() {
                     </p>
 
                     <div className="dt-team-meta">
-                      <span>👤 {team.lead_name || "Unassigned"}</span>
+                      <span><WsIcon name="user" size={14} /> {team.lead_name || "Unassigned"}</span>
                       <span>
-                        👥 {team.member_count !== undefined ? team.member_count : 0} members
+                        <WsIcon name="people" size={14} /> {team.member_count !== undefined ? team.member_count : 0} members
                       </span>
                     </div>
                   </div>

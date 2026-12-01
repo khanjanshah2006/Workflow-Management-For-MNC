@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { formatQuotaLabel } from "./leavePolicyUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * PolicyListTable Component (US-18 / S4-FE-3)
  *
@@ -37,7 +38,7 @@ export default function PolicyListTable({
     return (
       <div className="lp-policy-table-container">
         <div className="lp-table-empty-state">
-          <span className="lp-empty-icon">📜</span>
+          <span className="lp-empty-icon"><WsIcon name="report" size={24} /></span>
           <h3>No Leave Policies Found</h3>
           <p>
             No matching leave policies found. Click &quot;Create policy&quot; to establish an entitlement.
@@ -182,7 +183,7 @@ export default function PolicyListTable({
                 onClick={() => setConfirmTarget(null)}
                 aria-label="Close"
               >
-                ✕
+                <WsIcon name="close" size={14} strokeWidth={2} />
               </button>
             </div>
             <div className="lp-modal-body">

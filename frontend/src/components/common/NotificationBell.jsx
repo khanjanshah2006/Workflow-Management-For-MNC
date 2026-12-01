@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi } from "../../api/notificationsApi";
 import { useAuth } from "../../context/AuthContext";
 import { ROUTES } from "../../routes";
+import Icon from "../ui/Icon";
 import {
   getNotificationConfig,
   getNotificationRoute,
@@ -209,7 +210,7 @@ export default function NotificationBell() {
               </div>
             ) : isError ? (
               <div className="notification-error-state">
-                <span className="error-icon">⚠️</span>
+                <span className="error-icon"><Icon name="risk" size={14} /></span>
                 <p>{error?.message || "Failed to load notifications"}</p>
                 <button
                   type="button"
@@ -221,7 +222,7 @@ export default function NotificationBell() {
               </div>
             ) : latestTen.length === 0 ? (
               <div className="notification-empty-state">
-                <div className="empty-symbol">🔕</div>
+                <div className="empty-symbol"><Icon name="bell" size={14} /></div>
                 <strong>All caught up!</strong>
                 <p>You have no notifications at this time.</p>
               </div>
@@ -251,7 +252,7 @@ export default function NotificationBell() {
                     }
                   >
                     <div className="notification-item-icon" aria-hidden="true">
-                      {config.icon}
+                      <Icon name={config.icon} size={16} />
                     </div>
                     <div className="notification-item-content">
                       <div className="notification-item-top">

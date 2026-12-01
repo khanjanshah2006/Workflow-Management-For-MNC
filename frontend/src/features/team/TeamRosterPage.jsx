@@ -1,6 +1,14 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { teamApi } from "../../api/teamApi.js";
+import { useAuth } from "../../context/AuthContext";
+import Icon from "../../components/ui/Icon";
+
+const TEAM_OPTIONS = [
+  { id: "1", label: "Team #1 (Frontend Engineering)" },
+  { id: "2", label: "Team #2 (Backend Engineering)" },
+  { id: "3", label: "Team #3 (Quality Assurance)" },
+];
 
 /**
  * TeamRosterPage (US-37: [S1-FE-4] Team Lead Team Roster View)
@@ -13,9 +21,15 @@ import { teamApi } from "../../api/teamApi.js";
  */
 export default function TeamRosterPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { user } = useAuth();
 
-  // Single source of truth: URL query param (defaults to Team 1)
-  const teamId = searchParams.get("teamId") || "1";
+  // Single source of truth: URL query param. Without one, open the team the
+  // user leads, then the team they belong to, then Team 1.
+  const ownTeamId = user?.led_team_ids?.[0] ?? user?.team_ids?.[0];
+  const teamId = searchParams.get("teamId") || String(ownTeamId ?? 1);
+  const teamOptions = TEAM_OPTIONS.some((t) => t.id === teamId)
+    ? TEAM_OPTIONS
+    : [...TEAM_OPTIONS, { id: teamId, label: `Team #${teamId}` }];
 
   const [members, setMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -123,9 +137,11 @@ export default function TeamRosterPage() {
               onChange={(e) => handleTeamChange(e.target.value)}
               title="Select team to view roster"
             >
-              <option value="1">Team #1 (Frontend Engineering)</option>
-              <option value="2">Team #2 (Backend Engineering)</option>
-              <option value="3">Team #3 (Quality Assurance)</option>
+              {teamOptions.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -136,7 +152,7 @@ export default function TeamRosterPage() {
             disabled={isLoading || isRetrying}
             title="Refresh team roster data from API"
           >
-            {isLoading || isRetrying ? "Refreshing..." : "↻ Refresh"}
+            {isLoading || isRetrying ? "Refreshing..." : "Refresh"}
           </button>
         </div>
       </div>
@@ -146,7 +162,7 @@ export default function TeamRosterPage() {
       {/* ======================================================== */}
       {errorMessage && (
         <div className="roster-error-banner" role="alert">
-          <div className="error-banner-icon">⚠</div>
+          <div className="error-banner-icon"><Icon name="risk" size={14} /></div>
           <div className="error-banner-content">
             <h4 className="error-banner-title">Unable to fetch team members</h4>
             <p className="error-banner-desc">{errorMessage}</p>
@@ -193,7 +209,7 @@ export default function TeamRosterPage() {
       {/* ======================================================== */}
       {!isLoading && !errorMessage && members.length === 0 && (
         <div className="roster-empty-state">
-          <div className="empty-symbol">👥</div>
+          <div className="empty-symbol"><Icon name="people" size={14} /></div>
           <h3 className="empty-title">No team members found</h3>
           <p className="empty-description">
             There are currently no active employees assigned to Team #{teamId}.
@@ -259,7 +275,7 @@ export default function TeamRosterPage() {
                     <div className="member-role">{member.role}</div>
 
                     <div className="member-contact">
-                      <span className="contact-icon" aria-hidden="true">✉</span>
+                      <span className="contact-icon" aria-hidden="true"><Icon name="comment" size={14} /></span>
                       <a
                         href={`mailto:${member.email}`}
                         className="member-email"
@@ -299,7 +315,7 @@ export default function TeamRosterPage() {
 
         <div className="tasks-placeholder-card">
           <div className="placeholder-content">
-            <div className="tasks-icon" aria-hidden="true">📋</div>
+            <div className="tasks-icon" aria-hidden="true"><Icon name="list" size={14} /></div>
             <h3 className="placeholder-headline">Team task information will be available in Wave 2</h3>
             <p className="placeholder-subtext">
               Task assignment (US-09), progress tracking (US-10), work review (US-12), and task
@@ -307,7 +323,7 @@ export default function TeamRosterPage() {
               to view, filter, and assign tasks directly to team members from this dashboard.
             </p>
             <div className="placeholder-roadmap">
-              <span className="roadmap-pill">✓ US-37 Roster Foundation (Current)</span>
+              <span className="roadmap-pill"><Icon name="check" size={14} /> US-37 Roster Foundation (Current)</span>
               <span className="roadmap-arrow">→</span>
               <span className="roadmap-pill roadmap-pill-upcoming">US-09 Task Assignment</span>
               <span className="roadmap-arrow">→</span>

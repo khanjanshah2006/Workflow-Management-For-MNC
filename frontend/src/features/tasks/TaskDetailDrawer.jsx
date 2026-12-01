@@ -6,6 +6,7 @@ import SubmitTaskModal from "./components/SubmitTaskModal";
 import ResubmitTaskModal from "./components/ResubmitTaskModal";
 import TaskCommentThread from "./components/TaskCommentThread";
 import SubmissionHistory from "./components/SubmissionHistory";
+import Icon from "../../components/ui/Icon";
 
 /**
  * Formats an ISO date/timestamp into a readable string.
@@ -183,11 +184,11 @@ export default function TaskDetailDrawer({
         {/* Error State */}
         {!isLoading && isError && (
           <div style={{ padding: 32, textAlign: "center" }}>
-            <span style={{ fontSize: 32 }}>⚠️</span>
-            <h3 style={{ margin: "12px 0 6px", color: "#991b1b" }}>
+            <span style={{ fontSize: 32 }}><Icon name="risk" size={14} /></span>
+            <h3 style={{ margin: "12px 0 6px", color: "var(--ws-danger-fg)" }}>
               Unable to load task details
             </h3>
-            <p style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>
+            <p style={{ fontSize: 13, color: "var(--ws-text-2)", marginBottom: 16 }}>
               {error?.message || "An unexpected error occurred while fetching the task."}
             </p>
             <button
@@ -228,13 +229,13 @@ export default function TaskDetailDrawer({
                       style={{
                         fontSize: 11.5,
                         fontWeight: 600,
-                        color: "#475569",
-                        background: "#f1f5f9",
+                        color: "var(--ws-text-2)",
+                        background: "var(--ws-sunken)",
                         padding: "2.5px 8px",
                         borderRadius: 6,
                       }}
                     >
-                      📁 {task.project.name}
+                      <Icon name="report" size={14} /> {task.project.name}
                     </span>
                   )}
                 </div>
@@ -245,13 +246,13 @@ export default function TaskDetailDrawer({
                 onClick={onClose}
                 aria-label="Close task details drawer"
               >
-                ✕
+                <Icon name="close" size={14} />
               </button>
             </header>
 
             {/* Drawer Action Bar */}
             <div className="drawer-action-bar">
-              <div style={{ fontSize: 12, color: "#64748b" }}>
+              <div style={{ fontSize: 12, color: "var(--ws-text-2)" }}>
                 <span>Team #{task.team_id}</span>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -261,7 +262,7 @@ export default function TaskDetailDrawer({
                     className="btn-drawer-primary"
                     onClick={() => onUpdateProgress(task)}
                   >
-                    <span aria-hidden="true">⚡</span> Update Progress
+                    <span aria-hidden="true"><Icon name="board" size={14} /></span> Update Progress
                   </button>
                 )}
 
@@ -273,7 +274,7 @@ export default function TaskDetailDrawer({
                     onClick={() => setIsSubmitModalOpen(true)}
                     aria-label="Submit task deliverable for review"
                   >
-                    <span aria-hidden="true">📤</span> Submit for Review
+                    <span aria-hidden="true"><Icon name="export" size={14} /></span> Submit for Review
                   </button>
                 )}
 
@@ -285,7 +286,7 @@ export default function TaskDetailDrawer({
                     onClick={() => setIsResubmitModalOpen(true)}
                     aria-label="Revise and resubmit rejected task"
                   >
-                    <span aria-hidden="true">🔄</span> Revise &amp; Resubmit
+                    <span aria-hidden="true"><Icon name="reassign" size={14} /></span> Revise &amp; Resubmit
                   </button>
                 )}
               </div>
@@ -303,7 +304,7 @@ export default function TaskDetailDrawer({
                   role="status"
                 >
                   <span aria-hidden="true">
-                    {actionToast.type === "error" ? "⚠️" : "✓"}
+                    <Icon name={actionToast.type === "error" ? "risk" : "check"} size={14} />
                   </span>
                   <span>{actionToast.message}</span>
                 </div>
@@ -313,7 +314,7 @@ export default function TaskDetailDrawer({
               {(task.status === "BLOCKED" || task.blocker_reason) && (
                 <div className="drawer-alert drawer-alert-blocked" role="alert">
                   <span className="drawer-alert-icon" aria-hidden="true">
-                    🚨
+                    <Icon name="risk" size={14} />
                   </span>
                   <div className="drawer-alert-content">
                     <div className="drawer-alert-title">Task is Blocked</div>
@@ -360,7 +361,7 @@ export default function TaskDetailDrawer({
                   }}
                 >
                   <h3 className="drawer-section-title">Current Progress</h3>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: "#1e293b" }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ws-text)" }}>
                     {task.progress_pct}%
                   </span>
                 </div>
@@ -421,7 +422,7 @@ export default function TaskDetailDrawer({
                         </span>
                       </div>
                     ) : (
-                      <span className="meta-value" style={{ color: "#94a3b8" }}>
+                      <span className="meta-value" style={{ color: "var(--ws-text-3)" }}>
                         Unassigned
                       </span>
                     )}
@@ -439,7 +440,7 @@ export default function TaskDetailDrawer({
                         </span>
                       </div>
                     ) : (
-                      <span className="meta-value" style={{ color: "#94a3b8" }}>
+                      <span className="meta-value" style={{ color: "var(--ws-text-3)" }}>
                         System / Unknown
                       </span>
                     )}
@@ -461,7 +462,7 @@ export default function TaskDetailDrawer({
                     <span className="meta-label">Target Due Date</span>
                     <span
                       className="meta-value"
-                      style={{ color: overdue ? "#dc2626" : undefined }}
+                      style={{ color: overdue ? "var(--ws-danger-fg)" : undefined }}
                     >
                       {formatDateTime(task.due_date)}
                       {overdue && " (Overdue)"}
@@ -470,7 +471,7 @@ export default function TaskDetailDrawer({
                   {task.completed_at && (
                     <div className="drawer-meta-item">
                       <span className="meta-label">Completed At</span>
-                      <span className="meta-value" style={{ color: "#16a34a" }}>
+                      <span className="meta-value" style={{ color: "var(--ws-success-fg)" }}>
                         {formatDateTime(task.completed_at, true)}
                       </span>
                     </div>

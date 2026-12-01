@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 export const ResetPasswordModal = ({
   isOpen,
   onClose,
@@ -52,7 +53,7 @@ export const ResetPasswordModal = ({
             onClick={handleClose}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
@@ -61,18 +62,18 @@ export const ResetPasswordModal = ({
             <div
               style={{
                 padding: "12px 14px",
-                background: "#f0fdf4",
-                border: "1px solid #bbf7d0",
+                background: "var(--ws-success-bg)",
+                border: "1px solid var(--ws-border)",
                 borderRadius: "8px",
-                color: "#166534",
+                color: "var(--ws-success-fg)",
                 fontSize: "13px",
               }}
             >
-              ✓ Password successfully reset for <strong>{user.email}</strong>.
+              <WsIcon name="check" size={14} /> Password successfully reset for <strong>{user.email}</strong>.
             </div>
 
             <div>
-              <label style={{ fontSize: "12px", fontWeight: "600", color: "#475569", display: "block", marginBottom: "6px" }}>
+              <label style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)", display: "block", marginBottom: "6px" }}>
                 Temporary Password to share with user:
               </label>
               <div style={{ display: "flex", gap: "8px" }}>
@@ -86,10 +87,10 @@ export const ResetPasswordModal = ({
                     fontSize: "15px",
                     fontWeight: "700",
                     padding: "8px 12px",
-                    background: "#f8fafc",
-                    border: "1px solid #cbd5e1",
+                    background: "var(--ws-canvas)",
+                    border: "1px solid var(--ws-border-control)",
                     borderRadius: "6px",
-                    color: "#1e293b",
+                    color: "var(--ws-text)",
                   }}
                 />
                 <button
@@ -99,19 +100,19 @@ export const ResetPasswordModal = ({
                   style={{
                     padding: "8px 14px",
                     borderRadius: "6px",
-                    background: isCopied ? "#16a34a" : "#4456d9",
-                    color: "#ffffff",
+                    background: isCopied ? "var(--ws-success-fg)" : "var(--ws-accent)",
+                    color: "var(--ws-on-accent)",
                     border: "none",
                     fontWeight: "600",
                     fontSize: "13px",
                   }}
                 >
-                  {isCopied ? "✓ Copied!" : "Copy"}
+                  {isCopied ? "Copied!" : "Copy"}
                 </button>
               </div>
             </div>
 
-            <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
+            <p style={{ fontSize: "12px", color: "var(--ws-text-2)", margin: 0 }}>
               The user should change this temporary password immediately after their next login.
             </p>
 
@@ -123,8 +124,8 @@ export const ResetPasswordModal = ({
                 style={{
                   padding: "8px 20px",
                   borderRadius: "6px",
-                  background: "#4456d9",
-                  color: "#ffffff",
+                  background: "var(--ws-accent)",
+                  color: "var(--ws-on-accent)",
                   border: "none",
                   fontWeight: "600",
                 }}
@@ -136,20 +137,20 @@ export const ResetPasswordModal = ({
         ) : (
           <form onSubmit={handleSubmit}>
             <div className="modal-form-body" style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "14px" }}>
-              <p style={{ fontSize: "13.5px", color: "#334155", margin: 0, lineHeight: "1.5" }}>
+              <p style={{ fontSize: "13.5px", color: "var(--ws-text)", margin: 0, lineHeight: "1.5" }}>
                 Generate or define a temporary password for <strong>{user.email}</strong>.
               </p>
 
               <div className="form-group" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <label htmlFor="temp-password-input" style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}>
+                  <label htmlFor="temp-password-input" style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}>
                     Temporary Password
                   </label>
                   <button
                     type="button"
                     style={{
                       fontSize: "11px",
-                      color: "#4456d9",
+                      color: "var(--ws-accent)",
                       background: "none",
                       border: "none",
                       cursor: "pointer",
@@ -172,8 +173,8 @@ export const ResetPasswordModal = ({
                     fontFamily: "monospace",
                     fontSize: "14px",
                     borderRadius: "6px",
-                    border: "1px solid #cbd5e1",
-                    color: "#1e293b",
+                    border: "1px solid var(--ws-border-control)",
+                    color: "var(--ws-text)",
                   }}
                   required
                 />
@@ -182,28 +183,28 @@ export const ResetPasswordModal = ({
               <div
                 style={{
                   padding: "10px 12px",
-                  background: "#fffbeb",
-                  border: "1px solid #fef3c7",
+                  background: "var(--ws-warn-bg)",
+                  border: "1px solid var(--ws-border)",
                   borderRadius: "6px",
                   fontSize: "12.5px",
-                  color: "#92400e",
+                  color: "var(--ws-warn-fg)",
                 }}
               >
-                ⚠ Confirming will overwrite the existing credentials and terminate all active sessions for this user.
+                <WsIcon name="alert" size={14} /> Confirming will overwrite the existing credentials and terminate all active sessions for this user.
               </div>
 
               <div
                 data-testid="reset-clears-lock-note"
                 style={{
                   padding: "10px 12px",
-                  background: user.is_locked ? "#fff7ed" : "#f8fafc",
-                  border: `1px solid ${user.is_locked ? "#fed7aa" : "#e2e8f0"}`,
+                  background: user.is_locked ? "var(--ws-warn-bg)" : "var(--ws-canvas)",
+                  border: `1px solid ${user.is_locked ? "var(--ws-warn-fg)" : "var(--ws-border)"}`,
                   borderRadius: "6px",
                   fontSize: "12.5px",
-                  color: user.is_locked ? "#9a3412" : "#475569",
+                  color: user.is_locked ? "var(--ws-late-fg)" : "var(--ws-text)",
                 }}
               >
-                🔓 Resetting the password also clears any failed sign-in lock on this account
+                <WsIcon name="unlock" size={14} /> Resetting the password also clears any failed sign-in lock on this account
                 {user.is_locked ? " (currently locked)." : "."}
               </div>
             </div>
@@ -225,8 +226,8 @@ export const ResetPasswordModal = ({
                 style={{
                   padding: "8px 18px",
                   borderRadius: "6px",
-                  background: "#4456d9",
-                  color: "#ffffff",
+                  background: "var(--ws-accent)",
+                  color: "var(--ws-on-accent)",
                   border: "none",
                   fontWeight: "600",
                 }}

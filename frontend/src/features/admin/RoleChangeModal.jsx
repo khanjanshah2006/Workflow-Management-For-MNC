@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { normalizeRole } from "../../hooks/useAuth";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const ROLES_LIST = [
   { value: "EMPLOYEE", label: "Employee" },
   { value: "PM", label: "Project Manager (PM)" },
@@ -51,18 +52,18 @@ export const RoleChangeModal = ({
             onClick={onClose}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
         <form onSubmit={handleSubmit}>
           <div className="modal-form-body" style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <p style={{ fontSize: "13.5px", color: "#475569", margin: 0 }}>
+            <p style={{ fontSize: "13.5px", color: "var(--ws-text)", margin: 0 }}>
               Modifying permissions for account <strong>{user.email}</strong>.
             </p>
 
             <div className="form-group" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-              <label htmlFor="user-new-role" style={{ fontSize: "12px", fontWeight: "600", color: "#334155" }}>
+              <label htmlFor="user-new-role" style={{ fontSize: "12px", fontWeight: "600", color: "var(--ws-text)" }}>
                 Select New Role
               </label>
               <select
@@ -73,9 +74,9 @@ export const RoleChangeModal = ({
                   padding: "9px 12px",
                   fontSize: "13.5px",
                   borderRadius: "6px",
-                  border: "1px solid #cbd5e1",
-                  background: "#ffffff",
-                  color: "#1e293b",
+                  border: "1px solid var(--ws-border-control)",
+                  background: "var(--ws-surface)",
+                  color: "var(--ws-text)",
                 }}
               >
                 {ROLES_LIST.map((r) => (
@@ -87,18 +88,18 @@ export const RoleChangeModal = ({
             </div>
 
             {selectedRole === currentRoleNorm ? (
-              <p style={{ fontSize: "12px", color: "#64748b", margin: 0 }}>
+              <p style={{ fontSize: "12px", color: "var(--ws-text-2)", margin: 0 }}>
                 This is already the user's current role.
               </p>
             ) : (
               <div
                 style={{
                   padding: "10px 12px",
-                  background: "#f8fafc",
-                  border: "1px solid #e2e8f0",
+                  background: "var(--ws-canvas)",
+                  border: "1px solid var(--ws-border)",
                   borderRadius: "6px",
                   fontSize: "12.5px",
-                  color: "#475569",
+                  color: "var(--ws-text)",
                 }}
               >
                 Role will be updated immediately from <strong>{currentRoleNorm}</strong> to{" "}
@@ -124,8 +125,8 @@ export const RoleChangeModal = ({
               style={{
                 padding: "8px 18px",
                 borderRadius: "6px",
-                background: "#4456d9",
-                color: "#ffffff",
+                background: "var(--ws-accent)",
+                color: "var(--ws-on-accent)",
                 border: "none",
                 fontWeight: "600",
               }}

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
 import { useAuth, normalizeRole } from "../../hooks/useAuth";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const SUPPORTED_ELEVATED_ROLES = [
   { value: "PM", label: "Project Manager (PM)" },
   { value: "HR", label: "HR Manager (HR)" },
@@ -212,13 +213,13 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             disabled={grantMutation.isPending}
             aria-label="Close dialog"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
         {generalError && (
           <div className="modal-alert-error" role="alert">
-            <span aria-hidden="true">⚠️</span>
+            <span aria-hidden="true"><WsIcon name="alert" size={14} /></span>
             <span>{generalError}</span>
           </div>
         )}
@@ -228,7 +229,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             {/* Target User Account Selection */}
             <div className="form-group">
               <label htmlFor="elevated-user-id" className="form-label">
-                Target User Account <span style={{ color: "#ef4444" }}>*</span>
+                Target User Account <span style={{ color: "var(--ws-danger-fg)" }}>*</span>
               </label>
               <select
                 ref={userSelectRef}
@@ -258,7 +259,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             {/* Role to Grant */}
             <div className="form-group">
               <label htmlFor="elevated-granted-role" className="form-label">
-                Elevated Role to Grant <span style={{ color: "#ef4444" }}>*</span>
+                Elevated Role to Grant <span style={{ color: "var(--ws-danger-fg)" }}>*</span>
               </label>
               <select
                 id="elevated-granted-role"
@@ -286,7 +287,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             {/* Expiration Datetime with Quick Duration Shortcuts */}
             <div className="form-group">
               <label htmlFor="elevated-expires-at" className="form-label">
-                Access Expiration (Must be in the future) <span style={{ color: "#ef4444" }}>*</span>
+                Access Expiration (Must be in the future) <span style={{ color: "var(--ws-danger-fg)" }}>*</span>
               </label>
               <input
                 id="elevated-expires-at"
@@ -301,7 +302,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
                 required
               />
               <div className="duration-chips-row">
-                <span style={{ fontSize: "11px", color: "#64748b" }}>Quick window:</span>
+                <span style={{ fontSize: "11px", color: "var(--ws-text-2)" }}>Quick window:</span>
                 <button
                   type="button"
                   className="duration-chip"
@@ -345,7 +346,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             {/* Mandatory Reason */}
             <div className="form-group">
               <label htmlFor="elevated-reason" className="form-label">
-                Business Justification / Reason <span style={{ color: "#ef4444" }}>*</span>
+                Business Justification / Reason <span style={{ color: "var(--ws-danger-fg)" }}>*</span>
               </label>
               <textarea
                 id="elevated-reason"
@@ -366,11 +367,11 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
                     {fieldErrors.reason}
                   </span>
                 ) : (
-                  <span style={{ fontSize: 11, color: "#94a3b8" }}>
+                  <span style={{ fontSize: 11, color: "var(--ws-text-3)" }}>
                     Recorded permanently in the immutable audit trail
                   </span>
                 )}
-                <span style={{ fontSize: 11, color: "#94a3b8" }}>
+                <span style={{ fontSize: 11, color: "var(--ws-text-3)" }}>
                   {(formData.reason || "").length}/1000
                 </span>
               </div>

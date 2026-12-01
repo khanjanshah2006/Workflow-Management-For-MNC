@@ -3,6 +3,7 @@ import { submitDeliverableFeedback } from "../../api/clientPortalApi";
 import { validateSignoff } from "./clientPortalUtils";
 import { useToast } from "../../components/common/Toast";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const RATING_DESCRIPTIONS = {
   1: "Poor - Significant issues found",
   2: "Fair - Needs substantial work",
@@ -95,7 +96,7 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
             <span
               style={{
                 fontSize: "12px",
-                color: "#64748b",
+                color: "var(--ws-text-2)",
                 display: "block",
                 marginTop: "2px",
               }}
@@ -111,7 +112,7 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
             disabled={isSubmitting}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
@@ -121,11 +122,11 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
             {apiError && (
               <div
                 style={{
-                  background: "#fee2e2",
-                  border: "1px solid #fecaca",
+                  background: "var(--ws-danger-bg)",
+                  border: "1px solid var(--ws-border)",
                   borderRadius: "6px",
                   padding: "10px 14px",
-                  color: "#991b1b",
+                  color: "var(--ws-danger-fg)",
                   fontSize: "13px",
                 }}
               >
@@ -144,13 +145,13 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
                     alignItems: "center",
                     gap: "8px",
                     padding: "10px 14px",
-                    border: `1.5px solid ${decision === "ACCEPTED" ? "#16a34a" : "#cbd5e1"}`,
-                    background: decision === "ACCEPTED" ? "#f0fdf4" : "#ffffff",
+                    border: `1.5px solid ${decision === "ACCEPTED" ? "var(--ws-success-fg)" : "var(--ws-border-control)"}`,
+                    background: decision === "ACCEPTED" ? "var(--ws-success-bg)" : "var(--ws-surface)",
                     borderRadius: "8px",
                     cursor: "pointer",
                     fontSize: "13px",
                     fontWeight: "600",
-                    color: decision === "ACCEPTED" ? "#15803d" : "#334155",
+                    color: decision === "ACCEPTED" ? "var(--ws-success-fg)" : "var(--ws-text)",
                   }}
                 >
                   <input
@@ -164,7 +165,7 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
                     }}
                     disabled={isSubmitting}
                   />
-                  <span>✓ Accept & Sign Off</span>
+                  <span><WsIcon name="check" size={14} /> Accept & Sign Off</span>
                 </label>
 
                 <label
@@ -174,13 +175,13 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
                     alignItems: "center",
                     gap: "8px",
                     padding: "10px 14px",
-                    border: `1.5px solid ${decision === "CHANGES_REQUESTED" ? "#dc2626" : "#cbd5e1"}`,
-                    background: decision === "CHANGES_REQUESTED" ? "#fef2f2" : "#ffffff",
+                    border: `1.5px solid ${decision === "CHANGES_REQUESTED" ? "var(--ws-danger-fg)" : "var(--ws-border-control)"}`,
+                    background: decision === "CHANGES_REQUESTED" ? "var(--ws-danger-bg)" : "var(--ws-surface)",
                     borderRadius: "8px",
                     cursor: "pointer",
                     fontSize: "13px",
                     fontWeight: "600",
-                    color: decision === "CHANGES_REQUESTED" ? "#b91c1c" : "#334155",
+                    color: decision === "CHANGES_REQUESTED" ? "var(--ws-danger-fg)" : "var(--ws-text)",
                   }}
                 >
                   <input
@@ -229,11 +230,11 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
               </div>
 
               {activeRating ? (
-                <div style={{ fontSize: "12px", color: "#64748b" }}>
+                <div style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
                   {RATING_DESCRIPTIONS[activeRating]}
                 </div>
               ) : (
-                <div style={{ fontSize: "12px", color: "#94a3b8" }}>
+                <div style={{ fontSize: "12px", color: "var(--ws-text-3)" }}>
                   Click a star to assign a quality rating
                 </div>
               )}
@@ -249,7 +250,7 @@ export default function SignoffModal({ deliverable, onClose, onSuccess }) {
                 <label className="client-form-label">
                   Feedback Remarks {decision === "CHANGES_REQUESTED" ? "*" : "(Optional)"}
                 </label>
-                <span style={{ fontSize: "11px", color: "#94a3b8" }}>
+                <span style={{ fontSize: "11px", color: "var(--ws-text-3)" }}>
                   {comments.length} / 4000
                 </span>
               </div>

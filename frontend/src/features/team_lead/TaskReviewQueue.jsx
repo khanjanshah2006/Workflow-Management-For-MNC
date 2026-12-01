@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getReviewQueue, openDeliverable } from "../../api/tasksApi";
+import Icon from "../../components/ui/Icon";
 
 /**
  * TaskReviewQueue Component (US-12 & US-13)
@@ -92,7 +93,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
       {/* Queue Toolbar: Search, Filters, and Refresh */}
       <div className="review-queue-toolbar">
         <div className="toolbar-search-wrapper">
-          <span className="search-icon">🔍</span>
+          <span className="search-icon"><Icon name="search" size={14} /></span>
           <input
             type="text"
             className="form-control queue-search-input"
@@ -106,7 +107,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
               onClick={() => setSearchQuery("")}
               title="Clear search"
             >
-              ✕
+              <Icon name="close" size={14} />
             </button>
           )}
         </div>
@@ -131,7 +132,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
             disabled={isFetching}
             title="Refresh review queue"
           >
-            {isFetching ? "Refreshing..." : "↻ Refresh"}
+            {isFetching ? "Refreshing..." : "Refresh"}
           </button>
         </div>
       </div>
@@ -148,7 +149,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
           style={{ marginBottom: 16 }}
         >
           <span className="alert-icon">
-            {downloadToast.type === "error" ? "⚠️" : "✓"}
+            <Icon name={downloadToast.type === "error" ? "risk" : "check"} size={14} />
           </span>
           <span>{downloadToast.message}</span>
         </div>
@@ -165,7 +166,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
       {/* Error state */}
       {isError && (
         <div className="alert-banner alert-banner-danger" role="alert">
-          <span className="alert-icon">⚠️</span>
+          <span className="alert-icon"><Icon name="risk" size={14} /></span>
           <div className="alert-body">
             <strong>Failed to load review queue:</strong>
             <span>{error?.message || "Ensure you are authenticated as a Team Lead or PM."}</span>
@@ -179,7 +180,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
       {/* Empty State */}
       {!isLoading && !isError && filteredItems.length === 0 && (
         <div className="queue-empty-card">
-          <div className="empty-icon-circle">✓</div>
+          <div className="empty-icon-circle"><Icon name="check" size={14} /></div>
           <h3>All Clear! No deliverables awaiting review</h3>
           <p>
             {searchQuery || priorityFilter !== "ALL"
@@ -215,7 +216,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
                     )}
                   </div>
                   <div className="submission-time-indicator">
-                    <span className="time-icon">🕒</span>
+                    <span className="time-icon"><Icon name="audit" size={14} /></span>
                     <span>Submitted {formattedTime}</span>
                   </div>
                 </div>
@@ -276,7 +277,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
                         }}
                       >
                         <span className="attachment-icon">
-                          {downloadingUrl === deliverableUrl ? "⏳" : "📁"}
+                          {downloadingUrl === deliverableUrl ? "…" : <Icon name="export" size={14} />}
                         </span>
                         <span className="attachment-name">
                           {downloadingUrl === deliverableUrl

@@ -2,6 +2,7 @@ import React from "react";
 import { normalizeRole } from "../../hooks/useAuth";
 import { formatLockedUntil } from "./lockState";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const ROLE_DISPLAY_NAMES = {
   ADMIN: "System Admin",
   SYSTEM_ADMIN: "System Admin",
@@ -36,9 +37,9 @@ export const UserTable = ({
     return (
       <div className="admin-table-container" style={{ padding: "40px", textAlign: "center" }}>
         <div className="placeholder-symbol" style={{ fontSize: "24px", animation: "spin 1s linear infinite" }}>
-          ✳
+          <WsIcon name="alert" size={14} />
         </div>
-        <p style={{ marginTop: "12px", color: "#64748b", fontSize: "14px" }}>
+        <p style={{ marginTop: "12px", color: "var(--ws-text-2)", fontSize: "14px" }}>
           Loading user accounts...
         </p>
       </div>
@@ -51,11 +52,11 @@ export const UserTable = ({
   if (!users || users.length === 0) {
     return (
       <div className="admin-table-container" style={{ padding: "48px 24px", textAlign: "center" }}>
-        <div style={{ fontSize: "32px", marginBottom: "8px" }}>👥</div>
-        <h3 style={{ fontSize: "16px", fontWeight: "600", color: "#1e293b", margin: "0 0 4px" }}>
+        <div style={{ fontSize: "32px", marginBottom: "8px" }}><WsIcon name="people" size={24} /></div>
+        <h3 style={{ fontSize: "16px", fontWeight: "600", color: "var(--ws-text)", margin: "0 0 4px" }}>
           No users found
         </h3>
-        <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
+        <p style={{ fontSize: "13px", color: "var(--ws-text-2)", margin: 0 }}>
           No accounts matched your search criteria or filter settings.
         </p>
       </div>
@@ -93,8 +94,8 @@ export const UserTable = ({
                         width: "34px",
                         height: "34px",
                         borderRadius: "50%",
-                        background: isSelf ? "#4456d9" : "#e2e8f0",
-                        color: isSelf ? "#ffffff" : "#475569",
+                        background: isSelf ? "var(--ws-accent)" : "var(--ws-border)",
+                        color: isSelf ? "var(--ws-on-accent)" : "var(--ws-text)",
                         display: "grid",
                         placeItems: "center",
                         fontWeight: "700",
@@ -105,7 +106,7 @@ export const UserTable = ({
                       {user.email ? user.email.charAt(0).toUpperCase() : "U"}
                     </div>
                     <div>
-                      <div style={{ fontWeight: "600", color: "#1e293b", fontSize: "13.5px" }}>
+                      <div style={{ fontWeight: "600", color: "var(--ws-text)", fontSize: "13.5px" }}>
                         {user.email}
                       </div>
                       {isSelf && (
@@ -113,8 +114,8 @@ export const UserTable = ({
                           style={{
                             fontSize: "10px",
                             fontWeight: "700",
-                            background: "#e0e7ff",
-                            color: "#3730a3",
+                            background: "var(--ws-accent-soft)",
+                            color: "var(--ws-accent-ink)",
                             padding: "1px 6px",
                             borderRadius: "4px",
                             textTransform: "uppercase",
@@ -137,23 +138,23 @@ export const UserTable = ({
                       fontWeight: "600",
                       background:
                         normRole.includes("ADMIN")
-                          ? "#fef2f2"
+                          ? "var(--ws-danger-bg)"
                           : normRole.includes("PM")
-                          ? "#eef2ff"
-                          : "#f1f5f9",
+                          ? "var(--ws-accent-soft)"
+                          : "var(--ws-neutral-bg)",
                       color:
                         normRole.includes("ADMIN")
-                          ? "#b91c1c"
+                          ? "var(--ws-danger-fg)"
                           : normRole.includes("PM")
-                          ? "#3730a3"
-                          : "#475569",
+                          ? "var(--ws-accent-ink)"
+                          : "var(--ws-neutral-fg)",
                       border: "1px solid",
                       borderColor:
                         normRole.includes("ADMIN")
-                          ? "#fecaca"
+                          ? "var(--ws-danger-bg)"
                           : normRole.includes("PM")
-                          ? "#c7d2fe"
-                          : "#e2e8f0",
+                          ? "var(--ws-accent-soft)"
+                          : "var(--ws-border)",
                     }}
                   >
                     {displayRole}
@@ -168,7 +169,7 @@ export const UserTable = ({
                       gap: "6px",
                       fontSize: "12px",
                       fontWeight: "600",
-                      color: user.is_active ? "#15803d" : "#991b1b",
+                      color: user.is_active ? "var(--ws-success-fg)" : "var(--ws-danger-fg)",
                     }}
                   >
                     <span
@@ -176,7 +177,7 @@ export const UserTable = ({
                         width: "8px",
                         height: "8px",
                         borderRadius: "50%",
-                        background: user.is_active ? "#22c55e" : "#ef4444",
+                        background: user.is_active ? "var(--ws-success-fg)" : "var(--ws-danger)",
                       }}
                     />
                     {user.is_active ? "Active" : "Deactivated"}
@@ -194,13 +195,13 @@ export const UserTable = ({
                           fontWeight: "700",
                           padding: "2px 8px",
                           borderRadius: "999px",
-                          background: "#fff7ed",
-                          color: "#9a3412",
-                          border: "1px solid #fed7aa",
+                          background: "var(--ws-warn-bg)",
+                          color: "var(--ws-late-fg)",
+                          border: "1px solid var(--ws-warn-fg)",
                           whiteSpace: "nowrap",
                         }}
                       >
-                        🔒 Locked until {formatLockedUntil(user.locked_until)}
+                        <WsIcon name="lock" size={14} /> Locked until {formatLockedUntil(user.locked_until)}
                       </span>
                     </div>
                   )}
@@ -210,13 +211,13 @@ export const UserTable = ({
                   <span
                     style={{
                       fontSize: "12px",
-                      color: user.is_mfa_enabled ? "#15803d" : "#64748b",
+                      color: user.is_mfa_enabled ? "var(--ws-success-fg)" : "var(--ws-text-2)",
                       display: "inline-flex",
                       alignItems: "center",
                       gap: "4px",
                     }}
                   >
-                    {user.is_mfa_enabled ? "✓ MFA Enabled" : "○ Password Only"}
+                    {user.is_mfa_enabled ? "MFA Enabled" : "○ Password Only"}
                   </span>
                 </td>
 
@@ -224,11 +225,11 @@ export const UserTable = ({
                   <code
                     style={{
                       fontSize: "11px",
-                      background: "#f8fafc",
+                      background: "var(--ws-canvas)",
                       padding: "2px 6px",
                       borderRadius: "4px",
-                      color: "#64748b",
-                      border: "1px solid #e2e8f0",
+                      color: "var(--ws-text-2)",
+                      border: "1px solid var(--ws-border)",
                       maxWidth: "140px",
                       display: "inline-block",
                       overflow: "hidden",
@@ -251,9 +252,9 @@ export const UserTable = ({
                         style={{
                           fontSize: "12px",
                           padding: "5px 10px",
-                          background: "#fff7ed",
-                          border: "1px solid #fed7aa",
-                          color: "#9a3412",
+                          background: "var(--ws-warn-bg)",
+                          border: "1px solid var(--ws-warn-fg)",
+                          color: "var(--ws-late-fg)",
                           borderRadius: "6px",
                           fontWeight: "600",
                         }}
@@ -272,9 +273,9 @@ export const UserTable = ({
                       style={{
                         fontSize: "12px",
                         padding: "5px 10px",
-                        background: "#ffffff",
-                        border: "1px solid #cbd5e1",
-                        color: "#334155",
+                        background: "var(--ws-surface)",
+                        border: "1px solid var(--ws-border-control)",
+                        color: "var(--ws-text)",
                         borderRadius: "6px",
                       }}
                       onClick={() => onChangeRole(user)}
@@ -290,9 +291,9 @@ export const UserTable = ({
                       style={{
                         fontSize: "12px",
                         padding: "5px 10px",
-                        background: "#ffffff",
-                        border: "1px solid #cbd5e1",
-                        color: "#334155",
+                        background: "var(--ws-surface)",
+                        border: "1px solid var(--ws-border-control)",
+                        color: "var(--ws-text)",
                         borderRadius: "6px",
                       }}
                       onClick={() => onResetPassword(user)}
@@ -314,9 +315,9 @@ export const UserTable = ({
                           style={{
                             fontSize: "12px",
                             padding: "5px 10px",
-                            background: "#f1f5f9",
-                            border: "1px solid #e2e8f0",
-                            color: "#94a3b8",
+                            background: "var(--ws-canvas)",
+                            border: "1px solid var(--ws-border)",
+                            color: "var(--ws-text-3)",
                             borderRadius: "6px",
                             cursor: "not-allowed",
                             opacity: 0.6,
@@ -332,10 +333,10 @@ export const UserTable = ({
                         style={{
                           fontSize: "12px",
                           padding: "5px 10px",
-                          background: user.is_active ? "#fef2f2" : "#f0fdf4",
+                          background: user.is_active ? "var(--ws-danger-bg)" : "var(--ws-success-bg)",
                           border: "1px solid",
-                          borderColor: user.is_active ? "#fecaca" : "#bbf7d0",
-                          color: user.is_active ? "#b91c1c" : "#166534",
+                          borderColor: user.is_active ? "var(--ws-border)" : "var(--ws-border)",
+                          color: user.is_active ? "var(--ws-danger-fg)" : "var(--ws-success-fg)",
                           borderRadius: "6px",
                         }}
                         onClick={() => onToggleStatus(user)}
@@ -359,10 +360,10 @@ export const UserTable = ({
           alignItems: "center",
           justifyContent: "space-between",
           padding: "14px 20px",
-          borderTop: "1px solid #e2e8f0",
-          background: "#fafafa",
+          borderTop: "1px solid var(--ws-border)",
+          background: "var(--ws-canvas)",
           fontSize: "13px",
-          color: "#64748b",
+          color: "var(--ws-text-2)",
         }}
       >
         <div>
@@ -379,9 +380,9 @@ export const UserTable = ({
               padding: "4px 10px",
               fontSize: "12px",
               borderRadius: "6px",
-              background: "#ffffff",
-              border: "1px solid #cbd5e1",
-              color: page <= 1 ? "#94a3b8" : "#334155",
+              background: "var(--ws-surface)",
+              border: "1px solid var(--ws-border-control)",
+              color: page <= 1 ? "var(--ws-text-3)" : "var(--ws-text)",
               cursor: page <= 1 ? "not-allowed" : "pointer",
             }}
           >
@@ -397,9 +398,9 @@ export const UserTable = ({
               padding: "4px 10px",
               fontSize: "12px",
               borderRadius: "6px",
-              background: "#ffffff",
-              border: "1px solid #cbd5e1",
-              color: page >= totalPages ? "#94a3b8" : "#334155",
+              background: "var(--ws-surface)",
+              border: "1px solid var(--ws-border-control)",
+              color: page >= totalPages ? "var(--ws-text-3)" : "var(--ws-text)",
               cursor: page >= totalPages ? "not-allowed" : "pointer",
             }}
           >

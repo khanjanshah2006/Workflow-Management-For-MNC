@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { reviewTask, validateRejectionFeedback, openDeliverable } from "../../api/tasksApi";
+import Icon from "../../components/ui/Icon";
 
 /**
  * ReviewDecisionModal Component (US-12)
@@ -148,7 +149,7 @@ export default function ReviewDecisionModal({
             <p className="modal-task-subtitle">{task.title}</p>
           </div>
           <button className="btn-modal-close" onClick={handleClose} aria-label="Close dialog" disabled={reviewMutation.isPending}>
-            ✕
+            <Icon name="close" size={14} />
           </button>
         </div>
 
@@ -163,7 +164,7 @@ export default function ReviewDecisionModal({
               role="alert"
             >
               <span className="alert-icon">
-                {downloadToast.type === "error" ? "⚠️" : "✓"}
+                <Icon name={downloadToast.type === "error" ? "risk" : "check"} size={14} />
               </span>
               <span>{downloadToast.message}</span>
             </div>
@@ -171,7 +172,7 @@ export default function ReviewDecisionModal({
 
           {validationError && (
             <div className="alert-banner alert-banner-danger" role="alert">
-              <span className="alert-icon">⚠️</span>
+              <span className="alert-icon"><Icon name="risk" size={14} /></span>
               <span>{validationError}</span>
             </div>
           )}
@@ -184,7 +185,7 @@ export default function ReviewDecisionModal({
                 <strong>{task.assignee_name || task.assignee?.full_name || (task.assigned_to ? `Employee #${task.assigned_to}` : "Team Member")}</strong>
               </div>
               <div className="inspection-time">
-                <span className="timestamp-badge">🕒 {formattedTime}</span>
+                <span className="timestamp-badge"><Icon name="audit" size={14} /> {formattedTime}</span>
               </div>
             </div>
 
@@ -212,7 +213,7 @@ export default function ReviewDecisionModal({
                   }}
                 >
                   <span className="link-icon">
-                    {downloadingUrl === deliverableUrl ? "⏳" : "🔗"}
+                    {downloadingUrl === deliverableUrl ? "…" : <Icon name="export" size={14} />}
                   </span>
                   <span className="link-text">
                     {downloadingUrl === deliverableUrl
@@ -306,7 +307,7 @@ export default function ReviewDecisionModal({
                 onClick={() => setMode("REJECT_FORM")}
                 disabled={reviewMutation.isPending}
               >
-                ✕ Reject Deliverable...
+                <Icon name="close" size={14} /> Reject Deliverable...
               </button>
               <button
                 type="button"
@@ -314,7 +315,7 @@ export default function ReviewDecisionModal({
                 onClick={handleApprove}
                 disabled={reviewMutation.isPending}
               >
-                {reviewMutation.isPending ? "Approving..." : "✓ Approve Deliverable"}
+                {reviewMutation.isPending ? "Approving..." : "Approve Deliverable"}
               </button>
             </div>
           </div>

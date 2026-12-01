@@ -6,6 +6,7 @@ import { classifyLoginError, isMfaTokenRejected } from "../../auth/loginFlow";
 import { ROUTES } from "../../routes";
 import MfaEnrollmentPanel from "./MfaEnrollmentPanel";
 import useMfaNavigation from "./useMfaNavigation";
+import AuthFrame from "./AuthFrame";
 import "./LoginPage.css";
 
 /**
@@ -41,11 +42,10 @@ export function MfaSetupPage() {
   };
 
   return (
-    <div className="login-page-container">
+    <AuthFrame>
       <div className="login-card mfa-setup-card">
         <div className="login-header">
-          <div className="login-brand-wrapper">W</div>
-          <h1>Set Up Two-Factor Authentication</h1>
+          <h1>Set up two-step verification</h1>
           <p>
             Administrator accounts must use an authenticator app. Finish this setup to sign in
             {pending.email ? (
@@ -66,11 +66,11 @@ export function MfaSetupPage() {
 
         <div className="mfa-footer">
           <button type="button" className="login-link-btn" onClick={() => backToLogin()}>
-            ← Cancel and return to sign in
+            Cancel and return to sign in
           </button>
         </div>
       </div>
-    </div>
+    </AuthFrame>
   );
 }
 

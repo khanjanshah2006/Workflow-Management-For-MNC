@@ -3,6 +3,7 @@ import { calculateSLA } from "../../api/supportApi.js";
 import InternalNoteComposer from "./InternalNoteComposer.jsx";
 import { allowedActions, ACTIONS } from "./ticketStatusUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * TicketDetailDrawer Component (US-27: Inspect Support Ticket & Notes Console)
  *
@@ -57,18 +58,18 @@ function ActivityTimelineItem({ activity, isReporter }) {
   const action = (activity.action || activity.activity_type || "").toUpperCase();
 
   const nodeIcons = {
-    CREATED: { icon: "📝", class: "node-created", label: "Ticket Created" },
-    ASSIGNED: { icon: "👤", class: "node-assigned", label: "Ticket Assigned" },
-    NOTE_ADDED: { icon: "💬", class: "node-note", label: "Internal Troubleshooting Note" },
-    STATUS_CHANGED: { icon: "🔄", class: "node-status", label: "Status Updated" },
-    ESCALATED: { icon: "🚨", class: "node-escalated", label: "Escalated to SysAdmin" },
-    RESOLVED: { icon: "✅", class: "node-status", label: "Ticket Resolved" },
-    CLOSED: { icon: "🔒", class: "node-status", label: "Ticket Closed" },
-    REOPENED: { icon: "🔄", class: "node-status", label: "Ticket Reopened" },
+    CREATED: { icon: "report", class: "node-created", label: "Ticket Created" },
+    ASSIGNED: { icon: "user", class: "node-assigned", label: "Ticket Assigned" },
+    NOTE_ADDED: { icon: "comment", class: "node-note", label: "Internal Troubleshooting Note" },
+    STATUS_CHANGED: { icon: "refresh", class: "node-status", label: "Status Updated" },
+    ESCALATED: { icon: "alert", class: "node-escalated", label: "Escalated to SysAdmin" },
+    RESOLVED: { icon: "check", class: "node-status", label: "Ticket Resolved" },
+    CLOSED: { icon: "lock", class: "node-status", label: "Ticket Closed" },
+    REOPENED: { icon: "refresh", class: "node-status", label: "Ticket Reopened" },
   };
 
   const config = nodeIcons[action] || {
-    icon: "📌",
+    icon: "pin",
     class: "node-status",
     label: action.replace("_", " "),
   };
@@ -76,7 +77,7 @@ function ActivityTimelineItem({ activity, isReporter }) {
   return (
     <div className="timeline-item">
       <div className={`timeline-icon-node ${config.class}`} aria-hidden="true">
-        {config.icon}
+        <WsIcon name={config.icon} size={14} />
       </div>
       <div className="timeline-content">
         <div className="timeline-meta">
@@ -86,7 +87,7 @@ function ActivityTimelineItem({ activity, isReporter }) {
         {activity.note ? (
           <p className="timeline-note-text">{activity.note}</p>
         ) : action === "NOTE_ADDED" && isReporter ? (
-          <p className="timeline-note-text timeline-note-masked" style={{ fontStyle: "italic", color: "#64748b" }}>
+          <p className="timeline-note-text timeline-note-masked" style={{ fontStyle: "italic", color: "var(--ws-text-2)" }}>
             Troubleshooting note logged by IT specialist.
           </p>
         ) : null}
@@ -162,7 +163,7 @@ export default function TicketDetailDrawer({
             <div className="drawer-badges-row">
               <StatusBadge status={ticket.status} />
               {isEscalatedWaiting && (
-                <span className="badge-awaiting-sysadmin">⏳ Awaiting SysAdmin</span>
+                <span className="badge-awaiting-sysadmin"><WsIcon name="pending" size={14} /> Awaiting SysAdmin</span>
               )}
               <PriorityBadge priority={ticket.priority} />
               <span className="category-tag">{(ticket.category || "other").toUpperCase()}</span>
@@ -174,7 +175,7 @@ export default function TicketDetailDrawer({
             onClick={onClose}
             aria-label="Close details drawer"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
@@ -184,9 +185,9 @@ export default function TicketDetailDrawer({
             className="escalated-warning-banner"
             style={{
               padding: "10px 16px",
-              background: "#fef3c7",
-              borderBottom: "1px solid #fde68a",
-              color: "#92400e",
+              background: "var(--ws-warn-bg)",
+              borderBottom: "1px solid var(--ws-warn-fg)",
+              color: "var(--ws-warn-fg)",
               fontSize: "13px",
               fontWeight: 500,
               display: "flex",
@@ -194,7 +195,7 @@ export default function TicketDetailDrawer({
               gap: "8px",
             }}
           >
-            <span aria-hidden="true">⚠️</span>
+            <span aria-hidden="true"><WsIcon name="alert" size={14} /></span>
             <span>This ticket is escalated to System Administrator and is currently in read-only mode for IT Support.</span>
           </div>
         )}
@@ -247,7 +248,7 @@ export default function TicketDetailDrawer({
                 onClick={() => onOpenResolveModal?.(ticket)}
                 title="Mark ticket as resolved"
               >
-                ✓ Resolve
+                <WsIcon name="check" size={14} /> Resolve
               </button>
             )}
 
@@ -271,7 +272,7 @@ export default function TicketDetailDrawer({
                 onClick={() => onReopenTicket?.(ticket)}
                 title="Reopen resolved ticket"
               >
-                🔄 Reopen Ticket
+                <WsIcon name="refresh" size={14} /> Reopen Ticket
               </button>
             )}
 
@@ -283,7 +284,7 @@ export default function TicketDetailDrawer({
                 onClick={() => onOpenEscalateModal?.(ticket)}
                 title="Escalate ticket to System Administrator"
               >
-                ⚠️ Escalate to SysAdmin
+                <WsIcon name="alert" size={14} /> Escalate to SysAdmin
               </button>
             )}
           </div>
@@ -294,7 +295,7 @@ export default function TicketDetailDrawer({
           {/* Section: Subject & Summary */}
           <section className="drawer-section">
             <h4 className="drawer-section-title">Ticket Subject</h4>
-            <div style={{ fontSize: "15px", fontWeight: "700", color: "#0f172a", lineHeight: "1.4" }}>
+            <div style={{ fontSize: "15px", fontWeight: "700", color: "var(--ws-accent-ink)", lineHeight: "1.4" }}>
               {ticket.subject}
             </div>
           </section>
@@ -306,7 +307,7 @@ export default function TicketDetailDrawer({
               <div className="info-item">
                 <span className="info-label">Requester</span>
                 <span className="info-value">{ticket.reporter_name || "Employee"}</span>
-                <span style={{ fontSize: "11px", color: "#64748b" }}>
+                <span style={{ fontSize: "11px", color: "var(--ws-text-2)" }}>
                   {ticket.reporter_department} {ticket.reporter_email && `· ${ticket.reporter_email}`}
                 </span>
               </div>
@@ -361,7 +362,7 @@ export default function TicketDetailDrawer({
             </h4>
 
             {activities.length === 0 ? (
-              <p style={{ color: "#94a3b8", fontSize: "13px", fontStyle: "italic", margin: "4px 0" }}>
+              <p style={{ color: "var(--ws-text-3)", fontSize: "13px", fontStyle: "italic", margin: "4px 0" }}>
                 No recorded activity yet for this ticket.
               </p>
             ) : (

@@ -1,6 +1,7 @@
 import React from "react";
 import { formatVelocity } from "./executiveUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ExecutiveKPIGrid
  * Displays enterprise-level KPI cards for projects, milestone velocity, tasks, and headcount.
@@ -30,7 +31,7 @@ export default function ExecutiveKPIGrid({ overview }) {
       <div className="exec-kpi-card">
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Total Projects</span>
-          <span className="exec-kpi-icon" aria-hidden="true">📁</span>
+          <span className="exec-kpi-icon" aria-hidden="true"><WsIcon name="folder" size={18} /></span>
         </div>
         <div className="exec-kpi-value">{total_projects}</div>
         <div className="exec-kpi-subtext">Enterprise portfolio total</div>
@@ -40,7 +41,7 @@ export default function ExecutiveKPIGrid({ overview }) {
       <div className="exec-kpi-card">
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Active Projects</span>
-          <span className="exec-kpi-icon" aria-hidden="true">⚡</span>
+          <span className="exec-kpi-icon" aria-hidden="true"><WsIcon name="bolt" size={18} /></span>
         </div>
         <div className="exec-kpi-value">{active_projects}</div>
         <div className="exec-kpi-subtext">Currently in progress</div>
@@ -54,7 +55,7 @@ export default function ExecutiveKPIGrid({ overview }) {
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Delayed Projects</span>
           <span className="exec-kpi-icon" aria-hidden="true">
-            {delayed_projects > 0 ? "⚠️" : "✓"}
+            <WsIcon name={delayed_projects > 0 ? "alert" : "check"} size={14} />
           </span>
         </div>
         <div className="exec-kpi-value">{delayed_projects}</div>
@@ -67,7 +68,7 @@ export default function ExecutiveKPIGrid({ overview }) {
       <div className="exec-kpi-card">
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Completed Projects</span>
-          <span className="exec-kpi-icon" aria-hidden="true">🏁</span>
+          <span className="exec-kpi-icon" aria-hidden="true"><WsIcon name="flag" size={18} /></span>
         </div>
         <div className="exec-kpi-value">{completed_projects}</div>
         <div className="exec-kpi-subtext">Successfully delivered</div>
@@ -77,7 +78,7 @@ export default function ExecutiveKPIGrid({ overview }) {
       <div className="exec-kpi-card">
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Milestone Velocity</span>
-          <span className="exec-kpi-icon" aria-hidden="true">📈</span>
+          <span className="exec-kpi-icon" aria-hidden="true"><WsIcon name="chart" size={18} /></span>
         </div>
         <div className="exec-kpi-value">
           {formatVelocity(overall_milestone_velocity_pct)}
@@ -89,7 +90,7 @@ export default function ExecutiveKPIGrid({ overview }) {
       <div className="exec-kpi-card">
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Open Tasks</span>
-          <span className="exec-kpi-icon" aria-hidden="true">📋</span>
+          <span className="exec-kpi-icon" aria-hidden="true"><WsIcon name="report" size={18} /></span>
         </div>
         <div className="exec-kpi-value">{openTasks}</div>
         <div className="exec-kpi-subtext">Active work items</div>
@@ -103,7 +104,7 @@ export default function ExecutiveKPIGrid({ overview }) {
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Overdue Tasks</span>
           <span className="exec-kpi-icon" aria-hidden="true">
-            {overdueTasks > 0 ? "⏰" : "✓"}
+            <WsIcon name={overdueTasks > 0 ? "overdue" : "check"} size={14} />
           </span>
         </div>
         <div className="exec-kpi-value">{overdueTasks}</div>
@@ -116,7 +117,7 @@ export default function ExecutiveKPIGrid({ overview }) {
       <div className="exec-kpi-card">
         <div className="exec-kpi-header">
           <span className="exec-kpi-title">Total Headcount</span>
-          <span className="exec-kpi-icon" aria-hidden="true">👥</span>
+          <span className="exec-kpi-icon" aria-hidden="true"><WsIcon name="people" size={18} /></span>
         </div>
         <div className="exec-kpi-value">{total_employees}</div>
         <div className="exec-kpi-subtext">Active employees</div>

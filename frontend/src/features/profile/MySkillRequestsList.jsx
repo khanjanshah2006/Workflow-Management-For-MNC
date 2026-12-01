@@ -1,4 +1,5 @@
 import React from "react";
+import Icon from "../../components/ui/Icon";
 import {
   SKILL_ACTIONS,
   SKILL_STATUSES,
@@ -72,14 +73,14 @@ export default function MySkillRequestsList({
       </div>
 
       {isLoading && (
-        <div style={{ padding: "20px 0", textAlign: "center", color: "#64748b", fontSize: "13px" }}>
+        <div style={{ padding: "20px 0", textAlign: "center", color: "var(--ws-text-2)", fontSize: "13px" }}>
           Loading skill proposals...
         </div>
       )}
 
       {isError && (
         <div className="skill-alert-banner skill-alert-error" style={{ margin: "10px 0" }}>
-          <span className="skill-alert-icon">⚠️</span>
+          <span className="skill-alert-icon"><Icon name="risk" size={14} /></span>
           <div className="skill-alert-body">
             <strong>Unable to load skill requests</strong>
             <p>{error?.message || "Server error occurred while loading requests."}</p>
@@ -92,10 +93,10 @@ export default function MySkillRequestsList({
           style={{
             padding: "24px",
             textAlign: "center",
-            background: "#f8fafc",
+            background: "var(--ws-canvas)",
             borderRadius: "8px",
             border: "1px dashed #cbd5e1",
-            color: "#64748b",
+            color: "var(--ws-text-2)",
             fontSize: "13.5px",
           }}
           data-testid="no-skill-requests-empty"
@@ -141,12 +142,12 @@ export default function MySkillRequestsList({
                           {req.years_of_experience != null && ` (${req.years_of_experience} yrs)`}
                         </span>
                       ) : (
-                        <span style={{ color: "#94a3b8" }}>— (Removal)</span>
+                        <span style={{ color: "var(--ws-text-3)" }}>— (Removal)</span>
                       )}
                     </td>
                     <td>
                       <span className={`skill-status-tag ${getStatusBadgeClass(status)}`}>
-                        {status === "PENDING" && "⏳ "}
+                        {status === "PENDING" && <Icon name="audit" size={12} />}
                         {status}
                       </span>
                     </td>
@@ -154,11 +155,11 @@ export default function MySkillRequestsList({
                       {remarks ? (
                         <span className="skill-remarks-text">{remarks}</span>
                       ) : (
-                        <span style={{ color: "#94a3b8" }}>—</span>
+                        <span style={{ color: "var(--ws-text-3)" }}>—</span>
                       )}
                     </td>
                     <td>
-                      <span style={{ color: "#64748b", fontSize: "12.5px" }}>
+                      <span style={{ color: "var(--ws-text-2)", fontSize: "12.5px" }}>
                         {formatSkillDate(req.created_at)}
                       </span>
                     </td>

@@ -63,7 +63,7 @@ export function AccountSecurityPage() {
               className={`account-mfa-badge ${isEnabled ? "account-mfa-badge-on" : "account-mfa-badge-off"}`}
               data-testid="mfa-status-badge"
             >
-              {isEnabled ? "✓ Enabled" : "Not enabled"}
+              {isEnabled ? "Enabled" : "Not enabled"}
             </span>
           )}
         </div>

@@ -12,6 +12,7 @@ import PolicyListTable from "./PolicyListTable.jsx";
 import PolicyFormModal from "./PolicyFormModal.jsx";
 import "./leavePolicy.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * LeavePolicyAdminPage Component (US-18 / S4-FE-3)
  *
@@ -130,7 +131,7 @@ export default function LeavePolicyAdminPage() {
           Your current assigned role ({role || user?.user_type || "User"}) does not have permissions to administer leave policies.
         </p>
         <div className="placeholder-panel">
-          <div className="placeholder-symbol">🔒</div>
+          <div className="placeholder-symbol"><WsIcon name="lock" size={24} /></div>
           <h2>Restricted View</h2>
           <p>Leave policy configuration is restricted to Human Resources (HR) and Administrators.</p>
         </div>
@@ -179,7 +180,7 @@ export default function LeavePolicyAdminPage() {
           role="status"
           aria-live="polite"
         >
-          <span className="lp-toast-icon">{toast.type === "error" ? "⚠️" : "✓"}</span>
+          <span className="lp-toast-icon"><WsIcon name={toast.type === "error" ? "alert" : "check"} size={14} /></span>
           <span>{toast.message}</span>
         </div>
       )}

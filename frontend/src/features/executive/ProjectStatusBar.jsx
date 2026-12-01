@@ -1,6 +1,16 @@
 import React from "react";
 import { statusSegments } from "./executiveUtils.js";
 
+// Chart fills follow the design tokens (STATUS_COLORS stays as-is for existing consumers).
+const STATUS_FILL = {
+  PLANNED: "var(--ws-neutral-fg)",
+  ACTIVE: "var(--ws-info-fg)",
+  ON_HOLD: "var(--ws-warn-fg)",
+  COMPLETED: "var(--ws-success-fg)",
+  CANCELLED: "var(--ws-text-2)",
+};
+const fillFor = (seg) => STATUS_FILL[seg.status] || "var(--ws-text-3)";
+
 /**
  * ProjectStatusBar
  * Renders a CSS-based stacked progress bar for projects by status with legend and percentages.
@@ -44,7 +54,7 @@ export default function ProjectStatusBar({ projectsByStatus, totalProjects = 0 }
                 className="exec-stacked-bar-segment"
                 style={{
                   width: `${seg.percentage}%`,
-                  backgroundColor: seg.color,
+                  backgroundColor: fillFor(seg),
                 }}
                 title={`${seg.label}: ${seg.count} (${seg.percentage}%)`}
               />
@@ -59,7 +69,7 @@ export default function ProjectStatusBar({ projectsByStatus, totalProjects = 0 }
           <div key={seg.status} className="exec-legend-item">
             <span
               className="exec-legend-dot"
-              style={{ backgroundColor: seg.color }}
+              style={{ backgroundColor: fillFor(seg) }}
               aria-hidden="true"
             />
             <span className="exec-legend-label">{seg.label}</span>
