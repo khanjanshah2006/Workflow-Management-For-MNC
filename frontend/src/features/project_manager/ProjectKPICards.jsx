@@ -1,6 +1,18 @@
 import React from "react";
 import { statusBarSegments } from "./pmRiskUtils";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
+// Chart fills follow the design tokens (STATUS_BAR_CONFIG colours stay for existing consumers).
+const STATUS_FILL = {
+  DONE: "var(--ws-success-fg)",
+  IN_REVIEW: "var(--ws-warn-fg)",
+  IN_PROGRESS: "var(--ws-info-fg)",
+  TODO: "var(--ws-neutral-fg)",
+  BLOCKED: "var(--ws-danger-fg)",
+  REJECTED: "var(--ws-reject-fg)",
+};
+const fillFor = (seg) => STATUS_FILL[seg.status] || "var(--ws-text-3)";
+
 /**
  * ProjectKPICards Component (US-23 / S5)
  *
@@ -68,7 +80,7 @@ export default function ProjectKPICards({ dashboard = null }) {
                 <div
                   key={seg.status}
                   className={`pm-stacked-segment ${seg.className}`}
-                  style={{ width: `${seg.pct}%`, backgroundColor: seg.color }}
+                  style={{ width: `${seg.pct}%`, backgroundColor: fillFor(seg) }}
                   title={`${seg.label}: ${seg.count} (${seg.pct}%)`}
                 />
               ) : null
@@ -79,7 +91,7 @@ export default function ProjectKPICards({ dashboard = null }) {
           <div className="pm-status-legend">
             {segments.map((seg) => (
               <div key={seg.status} className="pm-legend-item">
-                <span className="pm-legend-dot" style={{ backgroundColor: seg.color }} />
+                <span className="pm-legend-dot" style={{ backgroundColor: fillFor(seg) }} />
                 <span className="pm-legend-label">{seg.label}</span>
                 <span className="pm-legend-count">{seg.count}</span>
               </div>
@@ -92,7 +104,7 @@ export default function ProjectKPICards({ dashboard = null }) {
       <div className="pm-risk-indicators-grid">
         {/* Overdue Tasks */}
         <div className={`pm-card pm-kpi-card ${overdue_tasks_count > 0 ? "pm-kpi-card-danger" : ""}`}>
-          <div className="pm-kpi-icon-wrap">⏰</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="overdue" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{overdue_tasks_count}</div>
             <div className="pm-kpi-title">Overdue Tasks</div>
@@ -102,7 +114,7 @@ export default function ProjectKPICards({ dashboard = null }) {
 
         {/* Blocked Tasks */}
         <div className={`pm-card pm-kpi-card ${blocked_tasks_count > 0 ? "pm-kpi-card-warning" : ""}`}>
-          <div className="pm-kpi-icon-wrap">🚫</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="blocked" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{blocked_tasks_count}</div>
             <div className="pm-kpi-title">Blocked Tasks</div>
@@ -112,7 +124,7 @@ export default function ProjectKPICards({ dashboard = null }) {
 
         {/* At-Risk Milestones */}
         <div className={`pm-card pm-kpi-card ${at_risk_milestones_count > 0 ? "pm-kpi-card-warning" : ""}`}>
-          <div className="pm-kpi-icon-wrap">🎯</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="target" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{at_risk_milestones_count}</div>
             <div className="pm-kpi-title">At-Risk Milestones</div>
@@ -122,7 +134,7 @@ export default function ProjectKPICards({ dashboard = null }) {
 
         {/* Repeated Rejections */}
         <div className={`pm-card pm-kpi-card ${repeatedly_rejected_count > 0 ? "pm-kpi-card-danger" : ""}`}>
-          <div className="pm-kpi-icon-wrap">🔄</div>
+          <div className="pm-kpi-icon-wrap"><WsIcon name="refresh" size={18} /></div>
           <div className="pm-kpi-content">
             <div className="pm-kpi-value">{repeatedly_rejected_count}</div>
             <div className="pm-kpi-title">Repeated Rejections</div>

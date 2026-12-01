@@ -7,6 +7,7 @@ import {
 } from "../../../api/teamApi.js";
 import { useToast } from "../../../components/common/Toast.jsx";
 
+import { WsIcon } from "../../projects/ws/WsUi.jsx";
 /**
  * TeamDetailDrawer (Issue #160 — HR Department Teams Console)
  *
@@ -127,7 +128,7 @@ export default function TeamDetailDrawer({
             onClick={onClose}
             aria-label="Close details"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
@@ -171,11 +172,11 @@ export default function TeamDetailDrawer({
               )
             </h3>
             {isMembersLoading ? (
-              <div style={{ color: "#64748b", fontSize: "13px" }}>
+              <div style={{ color: "var(--ws-text-2)", fontSize: "13px" }}>
                 Loading member roster...
               </div>
             ) : members.length === 0 ? (
-              <div style={{ color: "#64748b", fontSize: "13px" }}>
+              <div style={{ color: "var(--ws-text-2)", fontSize: "13px" }}>
                 No members found in this team.
               </div>
             ) : (

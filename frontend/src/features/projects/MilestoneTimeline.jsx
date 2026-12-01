@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { projectsApi } from "../../api/projectsApi";
 
+import { WsIcon } from "./ws/WsUi.jsx";
 function formatDate(dateStr) {
   if (!dateStr) return "—";
   try {
@@ -104,7 +105,7 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
       {/* Error State */}
       {isError && (
         <div className="milestone-error-panel" role="alert">
-          <span className="error-symbol">⚠️</span>
+          <span className="error-symbol"><WsIcon name="alert" size={14} /></span>
           <h4>Unable to load milestone roadmap</h4>
           <p>{error?.message || "Failed to retrieve milestones from service."}</p>
           <button type="button" className="btn-secondary" onClick={() => refetch()}>
@@ -116,7 +117,7 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
       {/* Empty State */}
       {!isLoading && !isError && sortedMilestones.length === 0 && (
         <div className="milestone-empty-card">
-          <div className="milestone-empty-icon" aria-hidden="true">🚩</div>
+          <div className="milestone-empty-icon" aria-hidden="true"><WsIcon name="flag" size={24} /></div>
           <h3 className="milestone-empty-title">No Milestones Defined Yet</h3>
           <p className="milestone-empty-desc">
             Define critical delivery dates, phase completions, and stakeholder checkpoints
@@ -154,7 +155,7 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                     className={`timeline-node ${isCompleted ? "node-completed" : "node-pending"}`}
                     aria-hidden="true"
                   >
-                    {isCompleted ? "✓" : idx + 1}
+                    {isCompleted ? <WsIcon name="check" size={12} strokeWidth={2.5} /> : idx + 1}
                   </div>
 
                   {/* Milestone Card */}
@@ -162,7 +163,7 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                     <div className="milestone-card-header">
                       <div className="milestone-meta-row">
                         <span className="milestone-target-date">
-                          📅 Target: <strong>{formatDate(milestone.target_date)}</strong>
+                          <WsIcon name="calendar" size={14} /> Target: <strong>{formatDate(milestone.target_date)}</strong>
                         </span>
 
                         <span

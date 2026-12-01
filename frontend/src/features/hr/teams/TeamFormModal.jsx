@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { WsIcon } from "../../projects/ws/WsUi.jsx";
 import {
   createDepartmentTeam,
   updateTeam,
@@ -247,7 +248,7 @@ export default function TeamFormModal({
             disabled={isSubmitting}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
@@ -337,11 +338,11 @@ export default function TeamFormModal({
               )}
               <div className="dt-employee-list">
                 {isEmployeesLoading ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     Loading employees...
                   </div>
                 ) : employees.length === 0 ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     No active employees found in this department.
                   </div>
                 ) : (
@@ -382,11 +383,11 @@ export default function TeamFormModal({
               <label>Manage Team Members</label>
               <div className="dt-employee-list">
                 {isEmployeesLoading ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     Loading employees...
                   </div>
                 ) : employees.length === 0 ? (
-                  <div style={{ padding: "12px", color: "#64748b", fontSize: "13px" }}>
+                  <div style={{ padding: "12px", color: "var(--ws-text-2)", fontSize: "13px" }}>
                     No employees available.
                   </div>
                 ) : (

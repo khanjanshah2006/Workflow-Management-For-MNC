@@ -5,6 +5,7 @@ import NotificationBell from "../../components/common/NotificationBell";
 import { ROUTES } from "../../routes";
 import "./clientPortal.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ClientPortalLayout (US-20, US-21, US-22, US-41)
  *
@@ -37,7 +38,7 @@ export default function ClientPortalLayout() {
           </Link>
 
           <span className="client-company-badge" title="Contracted Client Organization">
-            🏢 {companyName}
+            <WsIcon name="building" size={14} /> {companyName}
           </span>
 
           <nav className="client-nav-links" aria-label="Client Portal Navigation">

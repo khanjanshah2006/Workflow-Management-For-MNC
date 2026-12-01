@@ -1,0 +1,19 @@
+
+/* Admin home (App-Admin). Scoped under .adm-home-page, prefix adm-. */
+.adm-home-page { display: flex; flex-direction: column; gap: var(--ws-space-5); font-family: var(--ws-font-sans); color: var(--ws-text); }
+.adm-home-page .adm-home-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ws-space-3); }
+.adm-home-page .adm-home-header-text { display: flex; flex-direction: column; gap: var(--ws-space-1); }
+.adm-home-page .adm-home-title { margin: 0; font: var(--ws-title-page); font-size: 36px; line-height: 1.05; }
+.adm-home-page .adm-home-sub { margin: 0; font: var(--ws-body); color: var(--ws-text-2); }
+.adm-home-page .adm-home-actions { display: flex; gap: var(--ws-space-2); }
+.adm-home-page .adm-home-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ws-space-3); }
+.adm-home-page .adm-home-card { background: var(--ws-surface); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-l); overflow: hidden; }
+.adm-home-page .adm-home-card-head { display: flex; align-items: center; justify-content: space-between; padding: var(--ws-space-3) var(--ws-space-4); border-bottom: 1px solid var(--ws-border); color: var(--ws-text-2); }
+.adm-home-page .adm-home-card-title { margin: 0; font: var(--ws-title-m); color: var(--ws-text); }
+.adm-home-page .adm-home-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ws-space-3); align-items: center; padding: var(--ws-space-3) var(--ws-space-4); border-bottom: 1px solid var(--ws-border); font: var(--ws-ui); }
+.adm-home-page .adm-home-row:last-child { border-bottom: 0; }
+.adm-home-page .adm-home-row-text { display: flex; flex-direction: column; gap: 2px; }
+.adm-home-page .adm-home-row-main { font-weight: 500; }
+.adm-home-page .adm-home-row-meta { font: var(--ws-caption); font-weight: 400; color: var(--ws-text-2); }
+.adm-home-page .adm-home-empty { margin: 0; padding: var(--ws-space-4); font: var(--ws-body); color: var(--ws-text-2); }
+@media (max-width: 960px) { .adm-home-page .adm-home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

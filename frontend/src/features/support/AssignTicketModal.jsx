@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { adminApi } from "../../api/adminApi.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * AssignTicketModal Component (S8-FE-3: Assign IT Support Ticket)
  *
@@ -119,7 +120,7 @@ export default function AssignTicketModal({
         <header className="modal-header">
           <h3 id="assign-modal-title">Assign Support Ticket</h3>
           <button type="button" className="btn-modal-close" onClick={onClose} aria-label="Close modal">
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 

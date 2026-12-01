@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { validateResolutionNote } from "./ticketStatusUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ResolveTicketModal Component (US-27 & US-28)
  *
@@ -51,7 +52,7 @@ export default function ResolveTicketModal({
             aria-label="Close resolve modal"
             disabled={isResolving}
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
@@ -69,7 +70,7 @@ export default function ResolveTicketModal({
               <label htmlFor="resolution-note" className="form-label">
                 Resolution Note <span className="required-asterisk">*</span>
               </label>
-              <p className="form-hint" style={{ fontSize: "12px", color: "#64748b", margin: "2px 0 8px" }}>
+              <p className="form-hint" style={{ fontSize: "12px", color: "var(--ws-text-2)", margin: "2px 0 8px" }}>
                 Explain what actions were taken to resolve the issue. This note will be recorded in the ticket history.
               </p>
               <textarea
@@ -87,7 +88,7 @@ export default function ResolveTicketModal({
                 autoFocus
               />
               {validationError && (
-                <span className="form-error-msg" role="alert" style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px", display: "block" }}>
+                <span className="form-error-msg" role="alert" style={{ color: "var(--ws-danger-fg)", fontSize: "12px", marginTop: "4px", display: "block" }}>
                   {validationError}
                 </span>
               )}
@@ -106,7 +107,7 @@ export default function ResolveTicketModal({
             <button
               type="submit"
               className="btn-primary"
-              style={{ background: "#10b981", borderColor: "#059669", color: "#ffffff" }}
+              style={{ background: "var(--ws-success-fg)", borderColor: "var(--ws-success-fg)", color: "var(--ws-on-accent)" }}
               disabled={isResolving || !resolutionNote.trim()}
             >
               {isResolving ? "Resolving..." : "Confirm Resolution"}

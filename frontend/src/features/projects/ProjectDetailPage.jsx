@@ -8,6 +8,7 @@ import AddMilestoneModal from "./AddMilestoneModal";
 import ProjectStaffingPanel from "./components/ProjectStaffingPanel";
 import "./projectDetail.css";
 
+import { WsIcon } from "./ws/WsUi.jsx";
 /**
  * Lifecycle state transitions contract (US-36).
  */
@@ -81,13 +82,13 @@ function StatusConfirmationModal({
             disabled={isPending}
             aria-label="Close dialog"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </div>
 
         {error && (
           <div className="modal-alert-error" role="alert">
-            <span className="alert-symbol">⚠️</span>
+            <span className="alert-symbol"><WsIcon name="alert" size={14} /></span>
             <span>{error}</span>
           </div>
         )}
@@ -257,7 +258,7 @@ export default function ProjectDetailPage() {
         </div>
 
         <div className="placeholder-panel" role="alert">
-          <div className="placeholder-symbol">{isNotFound ? "🔍" : "⚠️"}</div>
+          <div className="placeholder-symbol"><WsIcon name={isNotFound ? "search" : "alert"} size={24} /></div>
           <h2>{isNotFound ? "Project Record Not Found" : "Unable to Load Project"}</h2>
           <p>
             {isNotFound
@@ -298,13 +299,13 @@ export default function ProjectDetailPage() {
             marginBottom: 16,
             padding: "12px 18px",
             borderRadius: 8,
-            borderLeft: "4px solid #10b981",
-            background: "#ecfdf5",
-            color: "#065f46",
+            borderLeft: "4px solid var(--ws-success-fg)",
+            background: "var(--ws-success-bg)",
+            color: "var(--ws-success-fg)",
           }}
           role="status"
         >
-          <strong>✓ Success: </strong> {statusSuccessMessage}
+          <strong><WsIcon name="check" size={14} /> Success: </strong> {statusSuccessMessage}
         </div>
       )}
 

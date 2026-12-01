@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * EscalateTicketModal Component (US-28: Escalate Support Issue to SysAdmin)
  *
@@ -52,14 +53,14 @@ export default function EscalateTicketModal({ ticket, onClose, onConfirm }) {
             onClick={onClose}
             aria-label="Close modal"
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
         <form onSubmit={handleSubmit}>
           <div className="modal-body">
             <div className="escalate-callout">
-              ⚠️ <strong>Elevated Resolution Required:</strong> Escalating ticket{" "}
+              <WsIcon name="alert" size={14} /> <strong>Elevated Resolution Required:</strong> Escalating ticket{" "}
               <strong>{ticket.ticket_number}</strong> flags it for immediate System Administrator review,
               transitions its status to <strong>ESCALATED</strong>, and dispatches a high-priority notification.
             </div>
@@ -70,7 +71,7 @@ export default function EscalateTicketModal({ ticket, onClose, onConfirm }) {
 
             <div className="modal-field">
               <label htmlFor="escalation-reason-input">
-                Escalation Reason <span style={{ color: "#dc2626" }}>*</span>
+                Escalation Reason <span style={{ color: "var(--ws-danger-fg)" }}>*</span>
               </label>
               <textarea
                 id="escalation-reason-input"

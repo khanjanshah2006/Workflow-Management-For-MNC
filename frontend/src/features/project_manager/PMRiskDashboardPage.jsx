@@ -12,6 +12,7 @@ import WorkloadModal from "./WorkloadModal";
 import { riskTone } from "./pmRiskUtils";
 import "./pmRisk.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const STORAGE_KEY = "pm_risk_selected_project_id";
 
 /**
@@ -162,7 +163,7 @@ export default function PMRiskDashboardPage() {
             onClick={() => setIsWorkloadOpen(true)}
             disabled={!selectedProjectId}
           >
-            👥 Team Workload
+            <WsIcon name="people" size={14} /> Team Workload
           </button>
         </div>
       </header>
@@ -170,7 +171,7 @@ export default function PMRiskDashboardPage() {
       {/* Overdue Alert Banner when overdue_tasks_count > 0 */}
       {overdueCount > 0 && (
         <div className="pm-overdue-banner" role="alert">
-          <span className="pm-banner-icon">⚠️</span>
+          <span className="pm-banner-icon"><WsIcon name="alert" size={14} /></span>
           <div className="pm-banner-content">
             <strong>Action Required:</strong>
             {overdueCount === 1

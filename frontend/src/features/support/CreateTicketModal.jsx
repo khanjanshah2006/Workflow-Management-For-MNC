@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * CreateTicketModal Component (US-26: Employee Support Portal)
  *
@@ -95,7 +96,7 @@ export default function CreateTicketModal({
             aria-label="Close modal"
             disabled={isSubmitting}
           >
-            ✕
+            <WsIcon name="close" size={14} strokeWidth={2} />
           </button>
         </header>
 
@@ -182,7 +183,7 @@ export default function CreateTicketModal({
                 maxLength={2000}
                 required
               />
-              <span style={{ fontSize: "11px", color: "#64748b", alignSelf: "flex-end" }}>
+              <span style={{ fontSize: "11px", color: "var(--ws-text-2)", alignSelf: "flex-end" }}>
                 {description.length} / 2000 characters
               </span>
             </div>

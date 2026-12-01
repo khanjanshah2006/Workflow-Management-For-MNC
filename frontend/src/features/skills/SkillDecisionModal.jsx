@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 import {
   approveSkillRequest,
   rejectSkillRequest,
@@ -175,7 +176,7 @@ export default function SkillDecisionModal({
             role="alert"
             data-testid="decision-error-banner"
           >
-            <span className="skill-alert-icon" aria-hidden="true">⚠️</span>
+            <span className="skill-alert-icon" aria-hidden="true"><WsIcon name="alert" size={14} /></span>
             <div className="skill-alert-body">
               <strong>Decision Error</strong>
               <p>{serverError}</p>
@@ -204,7 +205,7 @@ export default function SkillDecisionModal({
               </div>
               <div className="skill-decision-summary-row">
                 <span className="skill-decision-label">Change</span>
-                <span className="skill-decision-val" style={{ color: "#2563eb" }}>
+                <span className="skill-decision-val" style={{ color: "var(--ws-info-fg)" }}>
                   {describeChange(request)}
                 </span>
               </div>
@@ -215,11 +216,11 @@ export default function SkillDecisionModal({
                     margin: 0,
                     fontSize: "12.5px",
                     lineHeight: "1.4",
-                    color: "#334155",
-                    background: "#ffffff",
+                    color: "var(--ws-text)",
+                    background: "var(--ws-surface)",
                     padding: "8px 10px",
                     borderRadius: "6px",
-                    border: "1px solid #e2e8f0",
+                    border: "1px solid var(--ws-border)",
                   }}
                 >
                   {request.justification}

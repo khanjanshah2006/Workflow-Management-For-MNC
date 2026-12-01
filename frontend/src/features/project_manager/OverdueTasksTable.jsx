@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { overdueChipLabel, sortOverdue } from "./pmRiskUtils";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * OverdueTasksTable Component (US-15 / S5)
  *
@@ -51,7 +52,7 @@ export default function OverdueTasksTable({
         <div className="pm-loading-state">Loading overdue tasks...</div>
       ) : sortedTasks.length === 0 ? (
         <div className="pm-empty-state">
-          <div className="pm-empty-icon">✓</div>
+          <div className="pm-empty-icon"><WsIcon name="check" size={24} /></div>
           <p className="pm-empty-title">Zero Overdue Tasks</p>
           <p className="pm-empty-desc">
             All project tasks are on schedule or completed ahead of their target deadlines.
@@ -97,7 +98,7 @@ export default function OverdueTasksTable({
                         <span className="pm-task-id">#{task.task_id}</span>
                         <strong className="pm-task-name">{task.title}</strong>
                         {task.milestone_title && (
-                          <span className="pm-task-milestone">📍 {task.milestone_title}</span>
+                          <span className="pm-task-milestone"><WsIcon name="pin" size={14} /> {task.milestone_title}</span>
                         )}
                       </div>
                     </td>

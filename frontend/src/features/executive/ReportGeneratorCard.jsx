@@ -3,6 +3,7 @@ import { useToast } from "../../components/common/Toast.jsx";
 import { generateReport, downloadReport } from "../../api/executiveApi.js";
 import { validateReportForm } from "./executiveUtils.js";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
  * ReportGeneratorCard
  * Form for generating period-bounded executive management reports (PDF or CSV).
@@ -259,7 +260,7 @@ export default function ReportGeneratorCard({ onReportGenerated }) {
       {lastGeneratedReport && (
         <div className="exec-success-banner" role="status">
           <div className="exec-success-info">
-            <span className="exec-success-icon" aria-hidden="true">✓</span>
+            <span className="exec-success-icon" aria-hidden="true"><WsIcon name="check" size={14} /></span>
             <div>
               <strong>Report ready:</strong> {lastGeneratedReport.report_title} ({lastGeneratedReport.format})
             </div>

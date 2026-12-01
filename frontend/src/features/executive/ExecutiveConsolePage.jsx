@@ -10,6 +10,7 @@ import ReportGeneratorCard from "./ReportGeneratorCard.jsx";
 import PastReportsHistoryTable from "./PastReportsHistoryTable.jsx";
 import "./executive.css";
 
+import { WsIcon } from "../projects/ws/WsUi.jsx";
 const ALLOWED_ROLES = ["MNC_EXECUTIVE", "ADMIN", "SYSTEM_ADMIN"];
 
 /**
@@ -54,7 +55,7 @@ export default function ExecutiveConsolePage() {
     return (
       <section className="page exec-page">
         <div className="exec-error-state">
-          <div className="exec-error-icon">⛔</div>
+          <div className="exec-error-icon"><WsIcon name="blocked" size={24} /></div>
           <h2>Access Restricted</h2>
           <p>
             The Executive Command Center is restricted to Executive Leadership, System Administrators,
@@ -103,7 +104,7 @@ export default function ExecutiveConsolePage() {
           className={`exec-tab-btn ${activeTab === "overview" ? "exec-tab-active" : ""}`}
           onClick={() => handleTabChange("overview")}
         >
-          <span className="exec-tab-icon" aria-hidden="true">📊</span>
+          <span className="exec-tab-icon" aria-hidden="true"><WsIcon name="chart" size={18} /></span>
           Enterprise Overview
         </button>
 
@@ -116,7 +117,7 @@ export default function ExecutiveConsolePage() {
           className={`exec-tab-btn ${activeTab === "reports" ? "exec-tab-active" : ""}`}
           onClick={() => handleTabChange("reports")}
         >
-          <span className="exec-tab-icon" aria-hidden="true">📑</span>
+          <span className="exec-tab-icon" aria-hidden="true"><WsIcon name="report" size={18} /></span>
           Management Reports
         </button>
       </div>
@@ -140,7 +141,7 @@ export default function ExecutiveConsolePage() {
 
             {error && (
               <div className="exec-error-banner" role="alert">
-                <div className="exec-error-icon">⚠️</div>
+                <div className="exec-error-icon"><WsIcon name="alert" size={24} /></div>
                 <div>
                   <strong>Failed to load executive dashboard:</strong>{" "}
                   {error.message || "Unable to retrieve metrics from server."}
