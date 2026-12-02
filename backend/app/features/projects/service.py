@@ -275,7 +275,7 @@ class ProjectService:
                 pm_id = pm.pm_id
         elif role == "EMPLOYEE":
             # Find employee by account_id
-            emp = db.query(ProjectRepository.get_employee_by_id(db, 0).__class__).filter_by(account_id=current_user.account_id).first()
+            emp = db.query(Employee).filter(Employee.account_id == current_user.account_id).first()
             if emp:
                 emp_id = emp.emp_id
 
