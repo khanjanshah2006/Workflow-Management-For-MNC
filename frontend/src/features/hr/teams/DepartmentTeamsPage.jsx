@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import NewDepartmentForm from "./NewDepartmentForm.jsx";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueries } from "@tanstack/react-query";
 import { useAuth } from "../../../context/AuthContext.jsx";
@@ -177,6 +178,7 @@ export default function DepartmentTeamsPage() {
             className="dt-btn-primary"
             onClick={handleOpenCreate}
             disabled={!activeDeptId}
+            title={activeDeptId ? undefined : "Create a department first"}
           >
             + Create team
           </button>
@@ -203,6 +205,11 @@ export default function DepartmentTeamsPage() {
                 Retry
               </button>
             </div>
+          ) : departments.length === 0 ? (
+            <div className="dt-dept-empty">
+              <p>No departments yet.</p>
+              <NewDepartmentForm startOpen onCreated={(dept) => dept?.dept_id && handleSelectDepartment(dept.dept_id)} />
+            </div>
           ) : (
             <ul className="dt-dept-list">
               {departments.map((dept, index) => {
@@ -220,13 +227,22 @@ export default function DepartmentTeamsPage() {
                   </li>
                 );
               })}
+              <li className="dt-dept-new">
+                <NewDepartmentForm onCreated={(dept) => dept?.dept_id && handleSelectDepartment(dept.dept_id)} />
+              </li>
             </ul>
           )}
         </aside>
 
         {/* Teams Content Area */}
         <main className="dt-content">
-          {isTeamsLoading ? (
+          {!isDeptsLoading && !isDeptsError && departments.length === 0 ? (
+            <div className="dt-empty-state">
+              <div className="dt-empty-icon"><WsIcon name="building" size={24} /></div>
+              <h3>Create a department first</h3>
+              <p>Teams belong to a department. Add your first department on the left, then create its teams.</p>
+            </div>
+          ) : isTeamsLoading ? (
             <div className="dt-loading-state">
               <div className="dt-loading-icon"><WsIcon name="pending" size={14} /></div>
               <p>Loading teams...</p>

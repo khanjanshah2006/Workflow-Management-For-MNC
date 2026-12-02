@@ -16,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from fastapi import HTTPException, status
 
+from app.models.employee import Employee
 from app.core.pm_profile import ensure_pm_profile
 from app.core.client_link import link_client_account
 from app.core import roles
@@ -60,6 +61,14 @@ def _json_object(value):
         return parsed if isinstance(parsed, dict) else {}
     except (TypeError, ValueError):
         return {}
+
+
+def _employee_names(db: Session, account_ids) -> dict:
+    """Map account_id -> employee full name, for showing names in User Admin."""
+    if not account_ids:
+        return {}
+    rows = db.query(Employee.account_id, Employee.full_name).filter(Employee.account_id.in_(account_ids)).all()
+    return {account_id: full_name for account_id, full_name in rows}
 
 class UserNotFoundError(Exception):
     pass
@@ -110,8 +119,14 @@ class AdminService:
         items, total = AdminRepository.list_accounts(db=db, filters=filters)
         total_pages = math.ceil(total / filters.limit) if total > 0 else 0
 
+        names = _employee_names(db, [item.account_id for item in items])
+        responses = []
+        for item in items:
+            row = UserAccountResponse.model_validate(item)
+            row.full_name = names.get(item.account_id)
+            responses.append(row)
         return UserAccountPaginationResponse(
-            items=[UserAccountResponse.model_validate(item) for item in items],
+            items=responses,
             total=total,
             page=filters.page,
             limit=filters.limit,

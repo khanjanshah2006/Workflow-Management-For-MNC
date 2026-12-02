@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { ROLE_OPTIONS } from "./roleOptions.js";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
@@ -13,16 +14,7 @@ import useUnlockAccount from "./useUnlockAccount";
 import "./admin.css";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
-const ROLE_OPTIONS = [
-  { value: "ALL", label: "All Roles" },
-  { value: "EMPLOYEE", label: "Employee" },
-  { value: "PM", label: "Project Manager (PM)" },
-  { value: "ADMIN", label: "System Administrator" },
-  { value: "HR", label: "HR Manager" },
-  { value: "CLIENT", label: "Client" },
-  { value: "IT_SUPPORT", label: "IT Support" },
-  { value: "TEAM_LEAD", label: "Team Lead" },
-];
+const ROLE_FILTER_OPTIONS = [{ value: "ALL", label: "All Roles" }, ...ROLE_OPTIONS];
 
 const STATUS_OPTIONS = [
   { value: "", label: "All Statuses" },
@@ -332,7 +324,7 @@ export function UserManagementPage() {
                 color: "var(--ws-text)",
               }}
             >
-              {ROLE_OPTIONS.map((opt) => (
+              {ROLE_FILTER_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>

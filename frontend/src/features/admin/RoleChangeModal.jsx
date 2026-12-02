@@ -1,16 +1,9 @@
 import React, { useState } from "react";
+import { ROLE_OPTIONS } from "./roleOptions.js";
 import { normalizeRole } from "../../hooks/useAuth";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
-const ROLES_LIST = [
-  { value: "EMPLOYEE", label: "Employee" },
-  { value: "PM", label: "Project Manager (PM)" },
-  { value: "ADMIN", label: "System Administrator (ADMIN)" },
-  { value: "HR", label: "HR Manager" },
-  { value: "CLIENT", label: "Client" },
-  { value: "IT_SUPPORT", label: "IT Support" },
-  { value: "TEAM_LEAD", label: "Team Lead" },
-];
+const ROLES_LIST = ROLE_OPTIONS;
 
 export const RoleChangeModal = ({
   isOpen,
