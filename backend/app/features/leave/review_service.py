@@ -146,6 +146,26 @@ class LeaveReviewService:
         )
 
     @staticmethod
+    def _reviewer_name(db: Session, user: UserAccount) -> str:
+        """The reviewer's name for notifications (email if they have no employee record)."""
+        employee = scope.resolve_employee(db, user)
+        return employee.full_name if employee and employee.full_name else user.email
+
+    @staticmethod
+    def _leave_summary(leave_type, request) -> str:
+        """e.g. 'Annual Leave, 14–16 Dec 2026 (3 days)'."""
+        name = leave_type.name if leave_type is not None else "leave"
+        start, end = request.start_date, request.end_date
+        if start == end:
+            dates = f"{start.day} {start:%b %Y}"
+        elif (start.year, start.month) == (end.year, end.month):
+            dates = f"{start.day}–{end.day} {end:%b %Y}"
+        else:
+            dates = f"{start.day} {start:%b} – {end.day} {end:%b %Y}"
+        days = request.total_days
+        return f"{name}, {dates} ({days} day{'s' if days != 1 else ''})"
+
+    @staticmethod
     def _record_audit(
         db: Session,
         current_user: UserAccount,
@@ -212,7 +232,7 @@ class LeaveReviewService:
             applicant.account_id,
             LEAVE_APPROVED,
             "Leave request approved",
-            f"Your leave request #{request.leave_id} was approved.",
+            f"{cls._reviewer_name(db, current_user)} approved your {cls._leave_summary(leave_type, request)}.",
             request.leave_id,
         )
         for account_id in scope.staffing_pm_account_ids_for(db, applicant.emp_id):
@@ -268,7 +288,9 @@ class LeaveReviewService:
             applicant.account_id,
             LEAVE_REJECTED,
             "Leave request rejected",
-            f"Your leave request #{request.leave_id} was rejected. Reviewer remarks: {review_remarks}",
+            f"{cls._reviewer_name(db, current_user)} rejected your "
+            f"{cls._leave_summary(db.get(LeaveType, request.leave_type_id), request)}. "
+            f"Remarks: {review_remarks}",
             request.leave_id,
         )
         cls._record_audit(
