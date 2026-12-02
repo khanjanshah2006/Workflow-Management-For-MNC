@@ -59,7 +59,7 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 
 ### 5.1 Summary Metrics (Before vs. After)
 
-> *Note:* During this sprint, `origin/develop` also landed PR #187 & PR #188 (growing total codebase statements from `8,066` → `8,384`, base backend tests from `690` → `711`, and frontend tests from `462` → `474`). Final verification on `test/unit-testing-coverage-97` runs all **744 backend tests** against the full `8,384`-statement codebase.
+> *Note:* During this sprint, `origin/develop` also landed PR #187 & PR #188 (growing total codebase statements from `8,066` → `8,384`, base backend tests from `690` → `711`, and frontend tests from `462` → `474`). Final verification on `test/unit-testing-coverage-97` runs all **749 backend tests** against the full `8,384`-statement codebase.
 
 | Metric | Initial Baseline | Final (on `test/unit-testing-coverage-97`) | Net Impact |
 | :--- | :---: | :---: | :---: |
