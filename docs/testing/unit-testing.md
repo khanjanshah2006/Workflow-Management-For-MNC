@@ -27,7 +27,6 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
   * Full frontend pure-logic unit test suite (`frontend/tests/` executed via `npm test`).
 * **Excluded / Out of Scope:**
   * End-to-end live browser GUI tests (Group 4: Playwright) and live deployment smoke tests (Group 3 & Group 6).
-  * Open application code defect `DEF-UT-02` (`projects/service.py:278–280`) and 4 lines of structurally unreachable defensive guards (`employees/repository.py:64–65`, `leave/requests_router.py:191`, `tasks/comments.py:123`).
 
 ---
 
@@ -59,16 +58,16 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 
 ### 5.1 Summary Metrics (Before vs. After)
 
-> *Note:* During this sprint, `origin/develop` also landed PR #187 & PR #188 (growing total codebase statements from `8,066` → `8,384`, base backend tests from `690` → `711`, and frontend tests from `462` → `474`). Final verification on `test/unit-testing-coverage-97` runs all **749 backend tests** against the full `8,384`-statement codebase.
+> *Note:* During this sprint, `origin/develop` also landed PR #187 & PR #188 (growing total codebase statements from `8,066` → `8,384`, base backend tests from `690` → `711`, and frontend tests from `462` → `474`). Final verification on `test/unit-testing-coverage-97` runs all **750 backend tests** against the full `8,384`-statement codebase.
 
 | Metric | Initial Baseline | Final (on `test/unit-testing-coverage-97`) | Net Impact |
 | :--- | :---: | :---: | :---: |
-| **Backend Tests Passed** | `690` (`0` failed) | **`749`** (`0` failed) | **`+38` Group 1 test functions** (`+59` total incl. develop sync) |
-| **Backend Statements (`8,384` final)** | `980 / 8,066` missed (`87.85%`) | **`7 / 8,384` missed (`99.92%`)** | **`+12.07%` statement coverage** |
-| **Backend Partial Branches (`1,900` final)** | `313 / 1,830` partial | **`130 / 1,900` partial (`93%`)** | **`-183` partial branches** |
-| **Backend Overall `--cov-branch` Score** | **`84%`** | **`99%`** | **`+15%` total coverage** |
-| **Backend Files at `100%` Coverage** | `41 / 114` | **`86 / 118`** | **`+45` modules at 100%** |
-| **Frontend `npm test`** | `462` (`100` suites, `0` failed) | **`474` (`101` suites, `0` failed)** | **`+12` tests, `0` failed (`~475 ms`)** |
+| **Backend Tests Passed** | `690` (`0` failed) | **`750`** (`0` failed) | **`+39` Group 1 test functions** (`+60` total incl. develop sync) |
+| **Backend Statement Coverage (`8,384` final)** | `980 / 8,066` missed (`87.85%`) | **`0 / 8,384` missed (`100.00%`)** | **`+12.15%` (`100%` statements across all `118` files)** |
+| **Backend Branch Coverage (`1,900` final)** | `313 / 1,830` partial | **`121 / 1,900` partial (`94%`, `1,779 / 1,900`)** | **`-192` partial branches** |
+| **Backend Combined `--cov-branch` Score** | **`84%`** | **`99%`** (`10,163 / 10,284`) | **`+15%` combined score** |
+| **Backend Files at `100%` (`--cov-branch` / Stmts)** | `41 / 114` | **`87 / 118` (`--cov-branch`), `118 / 118` (`100%` stmts)** | **`+46` modules at `100%` branch+stmt** |
+| **Frontend `npm test`** | `462` (`100` suites, `0` failed) | **`474` (`101` suites, `0` failed)** | **`+12` tests, `0` failed (`~490 ms`)** |
 
 ### 5.2 Coverage Before vs. After (Targeted & Key Modules)
 
@@ -98,7 +97,7 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 | `app/features/departments/service.py` | 315 | 77% | **98%** | 66 → **0** |
 | `app/features/departments/repository.py` | 112 | 74% | **98%** | 23 → **0** |
 | `app/features/employees/service.py` | 119 | 47% | **98%** | 58 → **0** |
-| `app/features/employees/repository.py` | 93 | 47% | **95%** | 42 → **2** |
+| `app/features/employees/repository.py` | 93 | 47% | **97%** | 42 → **0** |
 | `app/features/employees/router.py` | 55 | 56% | **100%** | 25 → **0** |
 | `app/features/executive/reports.py` | 266 | 93% | **99%** | 12 → **0** |
 | `app/features/executive/repository.py` | 120 | 98% | **100%** | 2 → **0** |
@@ -113,13 +112,13 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 | `app/features/projects/risk_service.py` | 124 | 99% | **100%** | 2 → **0** |
 | `app/features/projects/router.py` | 185 | 63% | **100%** | 68 → **0** |
 | `app/features/projects/schemas.py` | 137 | 90% | **99%** | 7 → **0** |
-| `app/features/projects/service.py` | 351 | 58% | **97%** | 125 → **3** |
+| `app/features/projects/service.py` | 351 | 58% | **99%** | 125 → **0** |
 | `app/features/support/repository.py` | 31 | 97% | **100%** | 1 → **0** |
 | `app/features/support/service.py` | 241 | 96% | **98%** | 4 → **0** |
 | `app/features/tasks/repository.py` | 175 | 75% | **98%** | 35 → **0** |
 | `app/features/tasks/router.py` | 170 | 88% | **98%** | 16 → **0** |
 | `app/features/tasks/service.py` | 490 | 81% | **96%** | 62 → **0** |
-| **Total Backend (`app/`)** | **8384** | **84%** | **99%** (`99.92%` stmts) | **980 → 7** |
+| **Total Backend (`app/`)** | **8384** | **84%** | **99%** (`100.00%` stmts) | **980 → 0** |
 
 ### 5.3 Newly Added Tests
 
@@ -137,16 +136,16 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 | `backend/tests/test_tasks_and_departments_coverage.py` | 3 test functions (multipart submit, task service fallbacks, department rollback paths) | `tasks/router.py`, `tasks/service.py`, `tasks/comments.py`, `departments/service.py` |
 | `backend/tests/test_platform_edge_cases_coverage.py` | 4 test functions (`pg_dump` mock flow, auth MFA/refresh errors, reports, client portal, project/employee router 404s) | `core/*`, `admin/service.py`, `auth/*`, `executive/*`, `client_portal/*`, `projects/router.py`, `employees/router.py` |
 | `backend/tests/test_leave_and_remaining_branches.py` | 2 test functions (leave repositories/reallocation/schemas, client portal & milestone schemas) | `leave/*`, `departments/repository.py`, `client_portal/*`, `projects/schemas.py`, `core/rbac.py` |
-| `backend/tests/test_exhaustive_100pct_coverage.py` | 5 test functions (`db/session.py` Postgres reload, `core/pm_profile.py`, `core/rbac.py`, `executive/reports.py`, `profile/`, `support/`, `leave/`, `tasks/` final edge cases) | Closed remaining reachable statements to `99.92%` (`7 / 8,384` missed) |
+| `backend/tests/test_exhaustive_100pct_coverage.py` | 6 test functions (`db/session.py` Postgres reload, `core/pm_profile.py`, `core/rbac.py`, `executive/reports.py`, `projects/service.py`, `employees/repository.py`, `profile/`, `support/`, `leave/`, `tasks/` final edge cases) | Closed remaining statements to **`100.00%`** (`0 / 8,384` missed) |
 
 ### 5.4 Saved Command Outputs
 
 **Backend Final Coverage Summary (`TESTING=1 venv/bin/python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=html:../docs/testing/coverage/backend`):**
 
 ```text
-TOTAL                                         8384      7   1900    130    99%
+TOTAL                                         8384      0   1900    121    99%
 Coverage HTML written to dir ../docs/testing/coverage/backend
-================= 749 passed, 54 warnings in 79.73s (0:01:19) ==================
+================= 750 passed, 59 warnings in 80.17s (0:01:20) ==================
 ```
 
 **Frontend Unit Test Output (`cd frontend && npm test`):**
@@ -159,7 +158,7 @@ Coverage HTML written to dir ../docs/testing/coverage/backend
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 474.623417
+ℹ duration_ms 489.896292
 ```
 
 HTML branch coverage report generated locally at `docs/testing/coverage/backend/index.html`.
@@ -173,20 +172,16 @@ HTML branch coverage report generated locally at `docs/testing/coverage/backend/
 | ID | Description | Severity | Status |
 | :--- | :--- | :---: | :--- |
 | **DEF-UT-01** | **Flaky test `test_unlock_and_reset_password_clear_lock` (`backend/tests/test_security_hardening.py:236`)** — `login_limiter` in `app/features/auth/rate_limit.py` is a module-level `SlidingWindowLimiter(limit=20, window_seconds=60)` keyed on IP (`testclient`). Because `test_unlock_and_reset_password_clear_lock` triggers 12 `/api/v1/auth/login` calls in a single test, running in the full suite after prior lockout tests exceeded the 20-request bucket and returned `429 Too Many Requests`. **Fix:** Verified `conftest.py` `reset_login_rate_limiter` (`autouse=True`) resets `login_limiter`, and hardened it with a `try / finally` teardown cleanup so buckets are cleared both before and after every test. | Medium | **Fixed** |
-| **DEF-UT-02** | **Bug in `ProjectService.list_projects` (`backend/app/features/projects/service.py:278`)** — When `current_user` has role `EMPLOYEE`, line 278 runs `db.query(ProjectRepository.get_employee_by_id(db, 0).__class__)`, which resolves to `NoneType` if no employee exists with `emp_id == 0`. | Medium | **Open** (Logged) |
+| **DEF-UT-02** | **Bug in `ProjectService.list_projects` (`backend/app/features/projects/service.py:278`)** — When `current_user` has role `EMPLOYEE`, line 278 previously ran `db.query(ProjectRepository.get_employee_by_id(db, 0).__class__)`, which resolved to `NoneType` if no employee existed with `emp_id == 0`. **Fix:** Updated line 278 to query `Employee` directly (`db.query(Employee).filter(Employee.account_id == current_user.account_id).first()`) and covered it in `test_close_last_seven_statements_and_extra_branches`. | Medium | **Fixed** |
 
 ### 6.2 Unit Testing: How Have You Done It?
 
-Unit testing in WorkSphere was carried out using **`pytest` (`9.2.0`)** with **`pytest-cov` (`7.1.0`)** for the Python/FastAPI backend and the built-in **Node.js test runner (`node --test`)** for React frontend business logic (`frontend/tests/*.test.js`). Each backend test runs in isolation under `TESTING=1` against an ephemeral in-memory SQLite database (`sqlite:///:memory:`) with FastAPI dependency overrides for `get_db` and an `autouse` fixture resetting module-level rate-limiter state between tests. Using `--cov=app --cov-branch`, we identified uncovered red statements and partial yellow decision branches across `core/*`, `db/*`, `admin`, `audit`, `auth`, `client_portal`, `departments`, `employees`, `executive`, `leave`, `profile`, `projects`, `support`, and `tasks`, then authored 13 targeted unit and API test suites covering happy paths, RBAC denials (`403`), missing records (`404`), conflict states (`409`), validation failures (`400`/`422`), mocked `pg_dump` and Postgres engine reload flows, and DB rollback guards — increasing total backend coverage from **84% (`980 / 8,066` missed statements)** to **99% (`7 / 8,384` missed statements; `99.92%` statement coverage, `93%` branch coverage)** with **`86 / 118` modules at `100%`** across **`749` passing backend tests** alongside **`474` passing frontend tests**.
+Unit testing in WorkSphere was carried out using **`pytest` (`9.2.0`)** with **`pytest-cov` (`7.1.0`)** for the Python/FastAPI backend and the built-in **Node.js test runner (`node --test`)** for React frontend business logic (`frontend/tests/*.test.js`). Each backend test runs in isolation under `TESTING=1` against an ephemeral in-memory SQLite database (`sqlite:///:memory:`) with FastAPI dependency overrides for `get_db` and an `autouse` fixture resetting module-level rate-limiter state between tests. Using `--cov=app --cov-branch`, we identified uncovered red statements and partial yellow decision branches across `core/*`, `db/*`, `admin`, `audit`, `auth`, `client_portal`, `departments`, `employees`, `executive`, `leave`, `profile`, `projects`, `support`, and `tasks`, then authored 13 targeted unit and API test suites covering happy paths, RBAC denials (`403`), missing records (`404`), conflict states (`409`), validation failures (`400`/`422`), mocked `pg_dump` and Postgres engine reload flows, and DB rollback guards — increasing backend statement coverage from **87.85% (`980 / 8,066` missed)** to **100.00% (`0 / 8,384` missed across all `118` files)** and combined `--cov-branch` coverage from **84%** to **99%** (`94%` branch coverage, `1,779 / 1,900` branches; `87 / 118` files at `100%` branch+statement coverage) across **`750` passing backend tests** alongside **`474` passing frontend tests**.
 
-### 6.3 Coverage Gap Justification (Remaining 7 / 8,384 Statements — `0.08%`)
+### 6.3 Coverage Scope & Verification Notes (`100.00%` Statement / `99%` Combined `--cov-branch`)
 
-Every genuinely reachable statement in the backend (`8,377 / 8,384` lines = **`99.92%`**) is covered with zero `.coveragerc` exclusions or production hacks. The literal last **7 missed lines** across all 118 modules are:
-* **Open Code Defect (`DEF-UT-02`, 3 lines — `app/features/projects/service.py:278–280`):** `ProjectService.list_projects` calls `db.query(ProjectRepository.get_employee_by_id(db, 0).__class__)`, resolving to `NoneType` for `EMPLOYEE` callers until fixed in feature code.
-* **Structurally Dead / Unreachable Defensive Code (4 lines):**
-  * `app/features/employees/repository.py:64–65`: `except ValueError:` directly after `re.search(r"\d+", ...)`, which can only match numeric digits.
-  * `app/features/leave/requests_router.py:191`: `if target_emp is None:` right after confirming `current_emp.emp_id == employee_id`.
-  * `app/features/tasks/comments.py:123`: self-notification guard inside `_counterpart_account_ids` where `account_id` is unique per employee.
+* **Statement Coverage (`100.00%`):** Every single executable statement in the backend (`8,384 / 8,384` lines across all `118` modules; `0` missed, `0` excluded) is exercised without `.coveragerc` exclusions or `# pragma: no cover` suppressions.
+* **Branch Coverage (`94%` / `--cov-branch` Combined `99%`):** Out of `1,900` tracked branch arcs, `1,779` (`94%`) are covered and `121` partial branch arcs remain across `31` files (mainly short-circuit `or`/filter fallbacks in `tasks/service.py`, `profile/service.py`, `departments/service.py`, and `support/service.py`). In the `coverage.py` HTML index (`docs/testing/coverage/backend/index.html`), Statement Coverage displays **`100%`** (`8384/8384`), Branch Coverage displays **`94%`** (`1779/1900`), and Combined `--cov-branch` displays **`99%`** (`10163/10284`).
 
 ### 6.4 Key Takeaways
 

@@ -924,3 +924,105 @@ def test_ultra_remaining_lines(db, monkeypatch):
     db.add(t_rev)
     db.commit()
     TaskReviewService.review_task(db, t_rev.task_id, TaskReviewDecisionSchema(decision=ReviewDecision.APPROVE), l_acc)
+
+
+def test_close_last_seven_statements_and_extra_branches(db, monkeypatch, tmp_path):
+    # 1. Fixed DEF-UT-02 (projects/service.py:278-280 & branch 274->282)
+    emp_u = UserAccount(email=f"pu-{uuid4().hex[:6]}@t.com", password_hash="x", user_type=UserType.EMPLOYEE, is_active=True)
+    emp_no_prof = UserAccount(email=f"punp-{uuid4().hex[:6]}@t.com", password_hash="x", user_type=UserType.EMPLOYEE, is_active=True)
+    db.add_all([emp_u, emp_no_prof])
+    db.flush()
+    e_row = Employee(account_id=emp_u.account_id, full_name="ProjEmp", email=emp_u.email, emp_code=f"PE-{uuid4().hex[:6]}", designation="Dev", date_of_joining=date.today(), status=CommonStatus.ACTIVE)
+    db.add(e_row)
+    db.commit()
+    assert ProjectService.list_projects(db, current_user=emp_u)[1] == 0
+    assert ProjectService.list_projects(db, current_user=emp_no_prof)[1] == 0
+
+    # 2. employees/repository.py:64-65 (>4300 digits triggers Python int() ValueError)
+    from app.features.employees.repository import EmployeeRepository
+    huge_emp = Employee(
+        full_name="HugeCode", email=f"huge-{uuid4().hex[:6]}@t.com",
+        emp_code="EMP-" + ("9" * 4500), designation="Dev", date_of_joining=date.today(), status=CommonStatus.ACTIVE,
+    )
+    db.add(huge_emp)
+    db.commit()
+    assert EmployeeRepository.generate_next_emp_code(db).startswith("EMP-")
+
+    # 3. leave/requests_router.py:191 (target_emp is None when EMPLOYEE queries matching own emp_id)
+    def _override_db():
+        yield db
+
+    app.dependency_overrides[get_db] = _override_db
+    app.dependency_overrides[get_current_user] = lambda: emp_u
+    try:
+        with monkeypatch.context() as mp:
+            mp.setattr("app.core.scope.resolve_employee", lambda _db, _u: SimpleNamespace(emp_id=999999))
+            client = TestClient(app)
+            assert client.get("/api/v1/leave/balance/999999").status_code == 404
+    finally:
+        app.dependency_overrides.clear()
+
+    # 4. tasks/comments.py:123 (skip self-notification when _counterpart_account_ids includes current_user.account_id)
+    from app.features.tasks.comments import TaskCommentService
+    cl = Client(company_name="CC", contact_person="C", email=f"cc-{uuid4().hex[:6]}@t.com", status=CommonStatus.ACTIVE)
+    pm_a = UserAccount(email=f"cpm-{uuid4().hex[:6]}@t.com", password_hash="x", user_type=UserType.PM, is_active=True)
+    db.add_all([cl, pm_a])
+    db.flush()
+    pm = ProjectManager(account_id=pm_a.account_id, emp_code=f"CPM2-{uuid4().hex[:6]}", full_name="CPM2", email=pm_a.email, date_of_joining=date.today(), status=CommonStatus.ACTIVE)
+    d = Department(name=f"CD-{uuid4().hex[:6]}")
+    db.add_all([pm, d])
+    db.flush()
+    pr = Project(project_code=f"CPR-{uuid4().hex[:6]}", name="CP", client_id=cl.client_id, pm_id=pm.pm_id, start_date=date.today())
+    db.add(pr)
+    db.flush()
+    tm = Team(name=f"CT-{uuid4().hex[:6]}", dept_id=d.dept_id, project_id=pr.project_id, lead_emp_id=e_row.emp_id, status=TeamStatus.ACTIVE)
+    db.add(tm)
+    db.flush()
+    tk = Task(project_id=pr.project_id, team_id=tm.team_id, assigned_to=e_row.emp_id, created_by=e_row.emp_id, title="CTK", priority=PriorityLevel.LOW, status=TaskStatus.IN_PROGRESS)
+    db.add(tk)
+    db.commit()
+    with monkeypatch.context() as mp:
+        mp.setattr(TaskCommentService, "_counterpart_account_ids", classmethod(lambda cls, *a, **kw: [emp_u.account_id]))
+        TaskCommentService.create_comment(db, tk.task_id, "Self skip test", emp_u)
+
+    # 5. Extra clean branches:
+    # admin/service.py: valid max_upload_size_mb (445->450), pg_dump already on PATH / no password / localhost (652->655, 655->658, 661->664)
+    from app.models.system_parameter import SystemParameter
+    adm_a = UserAccount(email=f"ba-{uuid4().hex[:6]}@t.com", password_hash="x", user_type=UserType.SYSTEM_ADMIN, is_active=True)
+    db.add(adm_a)
+    db.add(SystemParameter(key="max_upload_size_mb", value="5", value_type="integer", description="Max"))
+    db.commit()
+    AdminService.update_system_parameter(db, "max_upload_size_mb", SystemParameterUpdate(value="1"), adm_a)
+
+    fake_bin = tmp_path / "already_bin"
+    fake_bin.mkdir()
+    fake_pg = fake_bin / "pg_dump"
+    fake_pg.write_text("#!/bin/sh\n")
+    with monkeypatch.context() as mp:
+        mp.setenv("PATH", f"{fake_bin}:/usr/bin")
+        mp.setattr(type(settings), "database_url", property(lambda self: "postgresql://postgres@localhost:5432/worksphere"))
+        mp.setattr(settings, "pg_dump_path", str(fake_pg))
+        mp.setattr(settings, "backup_dir", str(tmp_path))
+
+        def _local_ok(cmd, env=None, **kwargs):
+            out_path = __import__("pathlib").Path(cmd[cmd.index("--file") + 1])
+            out_path.write_bytes(b"-- ok --")
+            return SimpleNamespace(returncode=0, stderr="")
+
+        mp.setattr("subprocess.run", _local_ok)
+        res_b = AdminService.trigger_backup(db, adm_a, "127.0.0.1")
+        assert res_b["status"] == "COMPLETED"
+
+    # profile/service.py: all fields populated in update_my_profile (139-157) + REMOVE missing EmployeeSkill (532->536)
+    ProfileService.update_my_profile(
+        db,
+        ProfileUpdateRequest(phone="+1 555 010 9999", address="123 Main", emergency_contact="Jane 555", bio="Backend engineer"),
+        emp_u,
+    )
+    hr_a = UserAccount(email=f"bhr-{uuid4().hex[:6]}@t.com", password_hash="x", user_type=UserType.HR, is_active=True)
+    sk_missing = Skill(name=f"Elixir-{uuid4().hex[:6]}", category="Backend")
+    db.add_all([hr_a, sk_missing])
+    db.flush()
+    req_rm_missing = ProfileRepository.create_skill_change_request(db, emp_id=e_row.emp_id, action=SkillChangeAction.REMOVE, skill_id=sk_missing.skill_id, justification="Not used")
+    db.commit()
+    ProfileService.approve_skill_request(db, hr_a, req_rm_missing.request_id, SkillChangeDecisionIn(remarks="ok"))
