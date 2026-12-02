@@ -507,3 +507,35 @@ def test_project_tasks_list_and_filters(db_session, seed_data):
     )
     assert res_ms.total == 1
     assert res_ms.items[0].title == "Milestone Task"
+
+
+def test_create_task_by_lead_with_team_lead_role(db_session, seed_data):
+    """A department-team lead is promoted to TEAM_LEAD; that role must still create tasks (bug 37)."""
+    lead = seed_data["lead_acc"]
+    lead.user_type = UserType.TEAM_LEAD
+    db_session.commit()
+    payload = TaskCreate(
+        project_id=seed_data["project"].project_id,
+        team_id=seed_data["team"].team_id,
+        assigned_to=seed_data["dev_a_emp"].emp_id,
+        title="Write API docs",
+        priority=PriorityLevel.LOW,
+    )
+    task = create_task(payload=payload, request=_fake_request(), current_user=lead, db=db_session)
+    assert task.created_by == seed_data["lead_emp"].emp_id
+
+
+def test_create_task_rejects_team_from_another_project(db_session, seed_data):
+    """A task's team must belong to the task's project (bug 38)."""
+    other_team = Team(project_id=None, lead_emp_id=seed_data["lead_emp"].emp_id, name="Department team", status=TeamStatus.ACTIVE)
+    db_session.add(other_team)
+    db_session.commit()
+    payload = TaskCreate(
+        project_id=seed_data["project"].project_id,
+        team_id=other_team.team_id,
+        title="Misfiled task",
+        priority=PriorityLevel.LOW,
+    )
+    with pytest.raises(HTTPException) as exc:
+        create_task(payload=payload, request=_fake_request(), current_user=seed_data["pm_acc"], db=db_session)
+    assert exc.value.status_code == 400

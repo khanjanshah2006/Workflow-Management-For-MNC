@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from fastapi import HTTPException, status
 
 from app.core.pm_profile import ensure_pm_profile
+from app.core.client_link import link_client_account
 from app.core import roles
 from app.core.audit import write_audit_log
 from app.core.security import hash_password
@@ -147,6 +148,7 @@ class AdminService:
         # The admin chose this password, so the user must replace it at first sign-in.
         account.must_change_password = True
         ensure_pm_profile(db, account)
+        link_client_account(db, account)
         db.commit()
         db.refresh(account)
 
@@ -216,7 +218,9 @@ class AdminService:
         old_role = user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type)
         updated_user = AdminRepository.update_role(db=db, user=user, new_role=new_role)
         # A new PM needs a project_manager profile to own projects.
-        if ensure_pm_profile(db, updated_user) is not None:
+        pm_created = ensure_pm_profile(db, updated_user) is not None
+        client_linked = link_client_account(db, updated_user) is not None
+        if pm_created or client_linked:
             db.commit()
             db.refresh(updated_user)
 

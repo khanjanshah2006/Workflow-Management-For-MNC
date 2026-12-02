@@ -531,17 +531,20 @@ class TaskService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Team with ID {payload.team_id} not found.",
             )
+        if team.project_id != project.project_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="The team doesn't belong to this project. Pick one of the project's teams.",
+            )
 
         is_privileged = actor.user_type in (
             UserType.PM,
             UserType.ADMIN,
             UserType.SYSTEM_ADMIN,
         )
-        is_team_lead = (
-            actor.user_type == UserType.EMPLOYEE
-            and actor_emp is not None
-            and team.lead_emp_id == actor_emp.emp_id
-        )
+        # Leading the task's team is what counts, whatever the account type: a
+        # department-team lead is promoted to TEAM_LEAD and must still qualify.
+        is_team_lead = actor_emp is not None and team.lead_emp_id == actor_emp.emp_id
         if not is_privileged and not is_team_lead:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -871,7 +874,7 @@ class TaskSubmissionService:
                 detail=f"Task with ID {task_id} not found.",
             )
 
-        if current_user.user_type == UserType.EMPLOYEE:
+        if current_user.user_type in (UserType.EMPLOYEE, UserType.TEAM_LEAD):
             employee = db.query(Employee).filter(Employee.account_id == current_user.account_id).first()
             if not employee:
                 raise HTTPException(
