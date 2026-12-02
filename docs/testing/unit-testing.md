@@ -27,7 +27,7 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
   * Full frontend pure-logic unit test suite (`frontend/tests/` executed via `npm test`).
 * **Excluded / Out of Scope:**
   * End-to-end live browser GUI tests (Group 4: Playwright) and live deployment smoke tests (Group 3 & Group 6).
-  * Production-only PostgreSQL subprocess paths (`pg_dump` in `app/features/admin/service.py`) and ASGI/uvicorn lifecycle hooks (`app/main.py`) that cannot execute under `TESTING=1` SQLite unit runs.
+  * Module-import PostgreSQL engine initialization (`app/db/session.py` line 11 when `DATABASE_URL` is non-SQLite under `TESTING=1`) and open code defects (`DEF-UT-02`).
 
 ---
 
@@ -61,53 +61,82 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 
 | Metric | Before (Baseline) | After (Final) | Change |
 | :--- | :---: | :---: | :---: |
-| **Backend Tests Passed** | `690` (`0` failed) | **`705`** (`0` failed) | **`+15` test functions** (across 6 new suites) |
-| **Backend Statements (`8066` total)** | `980` missed (`87.85%`) | **`395` missed (`95.10%`)** | **`+585` statements covered** |
-| **Backend Partial Branches (`1830` total)** | `313` partial | **`305` partial** | `-8` partial branches |
-| **Backend Overall `--cov-branch` Score** | **`84%`** | **`92%`** | **`+8%` total coverage** |
-| **Frontend `npm test`** | `462` (`100` suites, `0` failed) | **`462` (`100` suites, `0` failed)** | Stable (`~402 ms`) |
+| **Backend Tests Passed** | `690` (`0` failed) | **`723`** (`0` failed) | **`+33` test functions** (across 12 new suites) |
+| **Backend Statements (`8,066` total)** | `980` missed (`87.85%`) | **`106` missed (`98.69%`)** | **`+874` statements covered (`+10.84%`)** |
+| **Backend Partial Branches (`1,830` total)** | `313` partial | **`201` partial** | **`-112` partial branches** |
+| **Backend Overall `--cov-branch` Score** | **`84%`** | **`97%`** | **`+13%` total coverage** |
+| **Backend Files at `100%` Coverage** | `41 / 114` | **`75 / 114`** | **`+34` modules at 100%** |
+| **Frontend `npm test`** | `462` (`100` suites, `0` failed) | **`462` (`100` suites, `0` failed)** | Stable (`~443 ms`) |
 
 ### 5.2 Coverage Before vs. After (Targeted & Key Modules)
 
 | Module | Stmts | Before (`--cov-branch`) | After (`--cov-branch`) | Missed Stmts (`Before -> After`) |
 | :--- | :---: | :---: | :---: | :---: |
-| `app/core/files.py` | 107 | 50% | **92%** | 45 → **4** |
+| `app/core/audit.py` | 77 | 82% | **98%** | 16 → **0** |
+| `app/core/config.py` | 102 | 92% | **100%** | 6 → **0** |
+| `app/core/deps.py` | 39 | 91% | **100%** | 2 → **0** |
+| `app/core/files.py` | 107 | 50% | **98%** | 45 → **0** |
+| `app/core/rbac.py` | 47 | 92% | **97%** | 3 → **1** |
+| `app/core/security.py` | 41 | 91% | **100%** | 3 → **0** |
+| `app/main.py` | 64 | 89% | **100%** | 6 → **0** |
+| `app/models/task.py` | 76 | 92% | **100%** | 6 → **0** |
+| `app/features/admin/repository.py` | 110 | 91% | **100%** | 7 → **0** |
+| `app/features/admin/router.py` | 109 | 88% | **100%** | 13 → **0** |
+| `app/features/admin/service.py` | 359 | 76% | **99%** | 72 → **0** |
+| `app/features/auth/rate_limit.py` | 43 | 96% | **100%** | 1 → **0** |
+| `app/features/auth/router.py` | 54 | 92% | **98%** | 3 → **0** |
+| `app/features/auth/service.py` | 175 | 89% | **100%** | 13 → **0** |
+| `app/features/client_portal/service.py` | 201 | 91% | **99%** | 11 → **0** |
 | `app/features/departments/router.py` | 110 | 77% | **100%** | 25 → **0** |
 | `app/features/departments/schemas.py` | 110 | 68% | **93%** | 23 → **3** |
-| `app/features/departments/service.py` | 311 | 77% | **89%** | 66 → **28** |
-| `app/features/departments/repository.py` | 112 | 74% | **88%** | 23 → **8** |
-| `app/features/projects/repository.py` | 102 | 71% | **99%** | 26 → **0** |
-| `app/features/projects/router.py` | 185 | 63% | **97%** | 68 → **6** |
-| `app/features/projects/service.py` | 343 | 58% | **94%** | 125 → **10** |
+| `app/features/departments/service.py` | 311 | 77% | **96%** | 66 → **5** |
+| `app/features/departments/repository.py` | 112 | 74% | **93%** | 23 → **4** |
+| `app/features/employees/service.py` | 116 | 47% | **97%** | 58 → **1** |
+| `app/features/employees/repository.py` | 93 | 47% | **95%** | 42 → **2** |
+| `app/features/employees/router.py` | 55 | 56% | **100%** | 25 → **0** |
+| `app/features/executive/reports.py` | 235 | 93% | **98%** | 12 → **2** |
+| `app/features/executive/repository.py` | 120 | 98% | **100%** | 2 → **0** |
+| `app/features/leave/policies_router.py` | 36 | 95% | **100%** | 1 → **0** |
+| `app/features/leave/reallocation_router.py` | 19 | 95% | **100%** | 1 → **0** |
+| `app/features/leave/service.py` | 178 | 95% | **98%** | 5 → **2** |
 | `app/features/profile/service.py` | 237 | 58% | **93%** | 78 → **6** |
 | `app/features/profile/repository.py` | 111 | 85% | **95%** | 14 → **2** |
 | `app/features/profile/router.py` | 38 | 89% | **100%** | 4 → **0** |
 | `app/features/profile/schemas.py` | 54 | 96% | **100%** | 1 → **0** |
+| `app/features/projects/repository.py` | 102 | 71% | **99%** | 26 → **0** |
+| `app/features/projects/router.py` | 185 | 63% | **99%** | 68 → **2** |
+| `app/features/projects/schemas.py` | 135 | 90% | **95%** | 7 → **3** |
+| `app/features/projects/service.py` | 343 | 58% | **95%** | 125 → **7** |
 | `app/features/tasks/repository.py` | 175 | 75% | **98%** | 35 → **0** |
-| `app/features/employees/service.py` | 116 | 47% | **97%** | 58 → **1** |
-| `app/features/employees/repository.py` | 93 | 47% | **93%** | 42 → **3** |
-| `app/features/employees/router.py` | 55 | 56% | **97%** | 25 → **2** |
-| **Total Backend (`app/`)** | **8066** | **84%** | **92%** | **980 → 395** |
+| `app/features/tasks/router.py` | 170 | 88% | **91%** | 16 → **10** |
+| `app/features/tasks/service.py` | 488 | 81% | **92%** | 62 → **15** |
+| **Total Backend (`app/`)** | **8066** | **84%** | **97%** (`98.69%` stmts) | **980 → 106** |
 
 ### 5.3 Newly Added Tests
 
-| File | Test Functions | Target Coverage Area |
+| File | Scope Summary | Target Coverage Area |
 | :--- | :--- | :--- |
-| `backend/tests/test_projects_crud_and_teams.py` | `test_create_list_get_projects_and_validation_errors`, `test_project_assignments_teams_and_memberships`, `test_project_access_and_repository_helpers` | `projects/router.py`, `projects/service.py`, `projects/repository.py` (US-06, US-07) |
-| `backend/tests/test_profile_and_skill_branches.py` | `test_profile_me_update_and_skills_endpoints`, `test_skill_proposal_validations_queue_and_decisions` | `profile/service.py`, `profile/repository.py`, `profile/router.py`, `profile/schemas.py` (US-03, US-34) |
-| `backend/tests/test_tasks_repository_unit.py` | `test_roster_eligibility_and_reassignment_methods`, `test_team_lookups_and_review_queue_priority_fallback` | `tasks/repository.py` (US-09, US-10, US-12, US-14) |
-| `backend/tests/test_employees_directory.py` | `test_employee_onboarding_auto_code_and_validations`, `test_employee_directory_filters_detail_and_status_sync` | `employees/service.py`, `employees/repository.py`, `employees/router.py` (US-04) |
-| `backend/tests/test_core_files.py` | `test_get_file_extension_recognizes_compound_and_simple`, `test_extract_upload_data_variants_and_errors`, `test_save_file_validation_metadata_and_streaming` | `app/core/files.py` (S9 Postgres file storage & streaming) |
-| `backend/tests/test_departments_crud.py` | `test_department_schemas_validation`, `test_department_crud_endpoints_and_delete`, `test_department_team_error_paths_and_tasks_endpoint` | `departments/router.py`, `departments/service.py`, `departments/schemas.py`, `departments/repository.py` (US-05, US-37) |
+| `backend/tests/test_projects_crud_and_teams.py` | 3 test functions (CRUD, assignments, teams, access) | `projects/router.py`, `projects/service.py`, `projects/repository.py` (US-06, US-07) |
+| `backend/tests/test_profile_and_skill_branches.py` | 2 test functions (profile updates, skill proposals) | `profile/service.py`, `profile/repository.py`, `profile/router.py`, `profile/schemas.py` (US-03, US-34) |
+| `backend/tests/test_tasks_repository_unit.py` | 2 test functions (roster eligibility, review queue fallback) | `tasks/repository.py` (US-09, US-10, US-12, US-14) |
+| `backend/tests/test_employees_directory.py` | 2 test functions (onboarding, directory filters, status sync) | `employees/service.py`, `employees/repository.py`, `employees/router.py` (US-04) |
+| `backend/tests/test_core_files.py` | 3 test functions (upload extraction, file persistence, streaming) | `app/core/files.py` (S9 Postgres file storage & streaming) |
+| `backend/tests/test_departments_crud.py` | 3 test functions (schemas, department CRUD, team errors) | `departments/router.py`, `departments/service.py`, `departments/schemas.py` (US-05, US-37) |
+| `backend/tests/test_core_audit_rbac_and_main.py` | 5 test functions (audit redaction, config, deps, rate limiter, lifespan, task properties) | `app/core/*`, `app/main.py`, `app/models/task.py`, `auth/rate_limit.py` |
+| `backend/tests/test_admin_coverage_boost.py` | 2 test functions (backup paths, system param validation, elevated grants) | `admin/router.py`, `admin/service.py`, `admin/repository.py` |
+| `backend/tests/test_tasks_service_branches.py` | 2 test functions (resubmit, review, submission filters, download auth) | `tasks/service.py`, `tasks/router.py`, `tasks/comments.py` |
+| `backend/tests/test_tasks_and_departments_coverage.py` | 3 test functions (multipart submit, task service fallbacks, department rollback paths) | `tasks/router.py`, `tasks/service.py`, `tasks/comments.py`, `departments/service.py` |
+| `backend/tests/test_platform_edge_cases_coverage.py` | 4 test functions (`pg_dump` mock flow, auth MFA/refresh errors, reports, client portal, project/employee router 404s) | `core/*`, `admin/service.py`, `auth/*`, `executive/*`, `client_portal/*`, `projects/router.py`, `employees/router.py` |
+| `backend/tests/test_leave_and_remaining_branches.py` | 2 test functions (leave repositories/reallocation/schemas, client portal & milestone schemas) | `leave/*`, `departments/repository.py`, `client_portal/*`, `projects/schemas.py`, `core/rbac.py` |
 
 ### 5.4 Saved Command Outputs
 
-**Backend Final Coverage Summary (`TESTING=1 venv/bin/python -m pytest --cov=app --cov-branch ...`):**
+**Backend Final Coverage Summary (`TESTING=1 venv/bin/python -m pytest --cov=app --cov-branch --cov-report=term-missing --cov-report=html:../docs/testing/coverage/backend`):**
 
 ```text
-TOTAL                                         8066    395   1830    305    92%
+TOTAL                                         8066    106   1830    201    97%
 Coverage HTML written to dir ../docs/testing/coverage/backend
-================= 705 passed, 46 warnings in 71.83s (0:01:11) ==================
+================= 723 passed, 50 warnings in 71.25s (0:01:11) ==================
 ```
 
 **Frontend Unit Test Output (`cd frontend && npm test`):**
@@ -120,7 +149,7 @@ Coverage HTML written to dir ../docs/testing/coverage/backend
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 401.865709
+ℹ duration_ms 442.832625
 ```
 
 HTML branch coverage report generated locally at `docs/testing/coverage/backend/index.html`.
@@ -138,13 +167,13 @@ HTML branch coverage report generated locally at `docs/testing/coverage/backend/
 
 ### 6.2 Unit Testing: How Have You Done It?
 
-Unit testing in WorkSphere was carried out using **`pytest` (`9.2.0`)** with **`pytest-cov` (`7.1.0`)** for the Python/FastAPI backend and the built-in **Node.js test runner (`node --test`)** for React frontend business logic (`frontend/tests/*.test.js`). Each backend test runs in isolation under `TESTING=1` against an ephemeral in-memory SQLite database (`sqlite:///:memory:`) with FastAPI dependency overrides for `get_db` and an `autouse` fixture resetting module-level rate-limiter state between tests. Using `--cov=app --cov-branch`, we first identified uncovered red statements and partial yellow decision branches in `core/files.py`, `departments`, `projects`, `profile`, `tasks/repository.py`, and `employees`, then authored targeted white-box unit and endpoint tests covering happy paths, RBAC denials (`403`), missing records (`404`), conflict states (`409`), and validation failures (`400`/`422`), increasing total backend coverage from **84% (`980` missed statements)** to **92% (`395` missed statements; `95.10%` statement coverage)** across **`705` passing backend tests** alongside **`462` passing frontend tests**.
+Unit testing in WorkSphere was carried out using **`pytest` (`9.2.0`)** with **`pytest-cov` (`7.1.0`)** for the Python/FastAPI backend and the built-in **Node.js test runner (`node --test`)** for React frontend business logic (`frontend/tests/*.test.js`). Each backend test runs in isolation under `TESTING=1` against an ephemeral in-memory SQLite database (`sqlite:///:memory:`) with FastAPI dependency overrides for `get_db` and an `autouse` fixture resetting module-level rate-limiter state between tests. Using `--cov=app --cov-branch`, we identified uncovered red statements and partial yellow decision branches across `core/*`, `admin`, `auth`, `client_portal`, `departments`, `employees`, `executive`, `leave`, `profile`, `projects`, `support`, and `tasks`, then authored 12 targeted unit and API test suites covering happy paths, RBAC denials (`403`), missing records (`404`), conflict states (`409`), validation failures (`400`/`422`), mocked `pg_dump` subprocess flows, and DB rollback guards — increasing total backend coverage from **84% (`980` missed statements)** to **97% (`106` missed statements; `98.69%` statement coverage across `8,066` statements)** with **`75 / 114` modules at `100%`** across **`723` passing backend tests** alongside **`462` passing frontend tests**.
 
-### 6.3 Coverage Gap Justification (Remaining ~8% Uncovered)
+### 6.3 Coverage Gap Justification (Remaining 1.31% Statements / ~3% Branch Score)
 
-* **PostgreSQL-Specific Production Paths:** Test runs use SQLite (`sqlite:///:memory:`), leaving external PostgreSQL `pg_dump` backup subprocess execution (`app/features/admin/service.py`) and Postgres-only engine configuration (`app/db/session.py`) outside local unit coverage.
-* **Infrastructure & Defensive Error Handlers:** Uvicorn server startup/CORS hooks (`app/main.py` lines 37–41) and defensive rollback/fallback `except` blocks (`app/core/audit.py`, `app/core/rbac.py`) are guarded defensively rather than forced via artificial monkeypatching.
-* **Open Code Defects:** Unreachable/buggy paths such as `DEF-UT-02` (`ProjectService.list_projects` line 274) remain uncovered until patched in the feature code.
+* **PostgreSQL Module-Init Branch (`app/db/session.py:11`):** Executed at import time only when `DATABASE_URL` points to PostgreSQL rather than `TESTING=1` SQLite.
+* **Open Code Defect (`DEF-UT-02`):** `ProjectService.list_projects` (`app/features/projects/service.py:274–276`) contains a latent `None.__class__` bug for `EMPLOYEE` callers that should be patched in feature code rather than suppressed.
+* **Defensive Catch-Alls & Rare Guards:** The remaining ~102 lines across feature services, routers, and Pydantic validators represent defensive database rollback handlers and edge-case conditional branches (`201` partial branches across `1,830` total branches). No production code or `.coveragerc` exclusions were altered to artificially inflate coverage to 100%.
 
 ### 6.4 Key Takeaways
 
