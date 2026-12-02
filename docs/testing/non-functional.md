@@ -238,7 +238,7 @@ Saved log: [`security_live_output.txt`](non-functional/security_live_output.txt)
 
 * Locust `50`-User HTML Summary: [`screenshots/locust_local_50u.png`](non-functional/screenshots/locust_local_50u.png)
 * Browser Compatibility: [`compat_chrome.png`](non-functional/screenshots/compat_chrome.png) | [`compat_edge.png`](non-functional/screenshots/compat_edge.png) | [`compat_firefox.png`](non-functional/screenshots/compat_firefox.png) | [`compat_phone_375x812.png`](non-functional/screenshots/compat_phone_375x812.png)
-* Lighthouse Reports (`PNG` + `HTML`/`JSON`): [`lighthouse_login.png`](non-functional/screenshots/lighthouse_login.png) | [`lighthouse_emp_dashboard.png`](non-functional/screenshots/lighthouse_emp_dashboard.png) | [`lighthouse_exec_dashboard.png`](non-functional/screenshots/lighthouse_exec_dashboard.png)
+* Lighthouse Reports (`PNG` screenshots; full `.report.html` / `.report.json` and Locust `.html` reports attached to [PR #191](https://github.com/khanjanshah2006/Workflow-Management-For-MNC/pull/191)): [`lighthouse_login.png`](non-functional/screenshots/lighthouse_login.png) | [`lighthouse_emp_dashboard.png`](non-functional/screenshots/lighthouse_emp_dashboard.png) | [`lighthouse_exec_dashboard.png`](non-functional/screenshots/lighthouse_exec_dashboard.png)
 
 ---
 
