@@ -5,6 +5,7 @@ from fastapi import Request, APIRouter, Depends, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
+from app.core import roles
 from app.core.audit import write_audit_log
 from app.core.rbac import require_role
 from app.db.session import get_db
@@ -18,7 +19,7 @@ from app.models.user_account import UserAccount
 
 router = APIRouter(prefix="/api/v1/audit-logs", tags=["Audit Logs"])
 
-admin_guard = require_role(["ADMIN"])
+admin_guard = require_role(roles.PLATFORM_ADMINS)
 
 
 @router.get(

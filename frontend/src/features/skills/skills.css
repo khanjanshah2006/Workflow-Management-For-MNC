@@ -607,3 +607,26 @@
 .skill-modal-subtitle { color: var(--ws-text-2); }
 .skill-queue-page button:focus-visible, .skill-decision-modal-dialog button:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 @keyframes skill-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 640px) {
+  .skill-queue-page {
+    padding: 16px 12px;
+  }
+  .skill-queue-tabs {
+    flex-wrap: wrap;
+  }
+  .skill-queue-tab {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .skill-justification-cell {
+    max-width: none;
+  }
+  .skill-decision-summary-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .skill-decision-val {
+    text-align: left;
+  }
+}
