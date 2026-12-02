@@ -16,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from fastapi import HTTPException, status
 
+from app.core.pm_profile import ensure_pm_profile
 from app.core import roles
 from app.core.audit import write_audit_log
 from app.core.security import hash_password
@@ -143,6 +144,11 @@ class AdminService:
             password_hash=pwd_hash,
             user_type=payload.user_type,
         )
+        # The admin chose this password, so the user must replace it at first sign-in.
+        account.must_change_password = True
+        ensure_pm_profile(db, account)
+        db.commit()
+        db.refresh(account)
 
         # Audit log creation
         write_audit_log(
@@ -209,6 +215,10 @@ class AdminService:
 
         old_role = user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type)
         updated_user = AdminRepository.update_role(db=db, user=user, new_role=new_role)
+        # A new PM needs a project_manager profile to own projects.
+        if ensure_pm_profile(db, updated_user) is not None:
+            db.commit()
+            db.refresh(updated_user)
 
         # Audit log role change
         write_audit_log(
@@ -240,6 +250,8 @@ class AdminService:
         # A reset also clears any lockout; persisted by update_password's commit.
         user.failed_login_count = 0
         user.locked_until = None
+        # The admin chose this password, so the user must replace it at next sign-in.
+        user.must_change_password = True
         pwd_hash = hash_password(new_password)
         AdminRepository.update_password(db=db, user=user, password_hash=pwd_hash)
 

@@ -224,9 +224,15 @@ def test_create_list_get_projects_and_validation_errors(env):
     )
     assert bad_pm_id.status_code == 404
 
-    # PM user without ProjectManager profile -> 404
+    # PM user without ProjectManager profile -> profile created, project made
+    # A PM account without a project_manager profile gets one on its first project
     unlinked = _create_project(env, code="PRJ-UNLINKED", pm_acc=env["unlinked_pm_acc"])
-    assert unlinked.status_code == 404
+    assert unlinked.status_code == 201
+    from app.models.project_manager import ProjectManager
+    profile = env["db"].query(ProjectManager).filter(
+        ProjectManager.account_id == env["unlinked_pm_acc"].account_id
+    ).first()
+    assert profile is not None and unlinked.json()["pm_id"] == profile.pm_id
 
     # Happy path PM create
     res1 = _create_project(env, code="prj-101")
@@ -263,7 +269,7 @@ def test_create_list_get_projects_and_validation_errors(env):
 
     list_admin = c.get("/api/v1/projects", headers=h(env["admin_acc"]))
     assert list_admin.status_code == 200
-    assert list_admin.headers["X-Total-Count"] == "2"
+    assert list_admin.headers["X-Total-Count"] == "3"  # includes PRJ-UNLINKED
 
     # Get single project 200 + 404
     assert c.get(f"/api/v1/projects/{p1['project_id']}", headers=h(env["pm_acc"])).status_code == 200

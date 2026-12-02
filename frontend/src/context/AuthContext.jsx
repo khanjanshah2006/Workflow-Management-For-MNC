@@ -69,6 +69,7 @@ export const AuthProvider = ({ children }) => {
               led_team_ids: Array.isArray(verifiedUser.led_team_ids) ? verifiedUser.led_team_ids : [],
               team_ids: Array.isArray(verifiedUser.team_ids) ? verifiedUser.team_ids : [],
               active_elevated_roles: Array.isArray(verifiedUser.active_elevated_roles) ? verifiedUser.active_elevated_roles : [],
+              must_change_password: Boolean(verifiedUser.must_change_password),
             };
             setUser(normalizedUser);
             setSession({ access_token: existingToken, user: normalizedUser });
@@ -141,6 +142,7 @@ export const AuthProvider = ({ children }) => {
           led_team_ids: Array.isArray(authenticatedUser.led_team_ids) ? authenticatedUser.led_team_ids : [],
           team_ids: Array.isArray(authenticatedUser.team_ids) ? authenticatedUser.team_ids : [],
           active_elevated_roles: Array.isArray(authenticatedUser.active_elevated_roles) ? authenticatedUser.active_elevated_roles : [],
+          must_change_password: Boolean(authenticatedUser.must_change_password),
         }
       : null;
 
@@ -181,6 +183,28 @@ export const AuthProvider = ({ children }) => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  /**
+   * Re-reads GET /api/v1/auth/me, e.g. after the user changed their password.
+   */
+  const refreshUser = async () => {
+    const meResponse = await authApi.getMe();
+    const fresh = meResponse?.user || meResponse;
+    if (!fresh) return null;
+    setUser((prev) => {
+      const next = {
+        ...(prev || {}),
+        ...fresh,
+        role: fresh.role || fresh.user_type || prev?.role || "",
+        must_change_password: Boolean(fresh.must_change_password),
+      };
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem("wms_user", JSON.stringify(next));
+      }
+      return next;
+    });
+    return fresh;
   };
 
   /**
@@ -226,6 +250,7 @@ export const AuthProvider = ({ children }) => {
         isLoading,
         login,
         completeSignIn,
+        refreshUser,
         logout,
         hasRole,
       }}

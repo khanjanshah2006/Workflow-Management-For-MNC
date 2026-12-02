@@ -277,3 +277,7 @@
   .login-page-container .auth-brand-note { display: none; }
   .login-page-container .auth-main { padding: 32px 20px 40px; justify-content: flex-start; }
 }
+
+.login-page-container .login-forgot { font: var(--ws-caption); color: var(--ws-text-2); }
+.login-page-container .login-forgot summary { cursor: pointer; color: var(--ws-accent); width: fit-content; }
+.login-page-container .login-forgot p { margin: 6px 0 0; }

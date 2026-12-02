@@ -78,6 +78,17 @@ export const authApi = {
   },
 
   /**
+   * Changes the signed-in user's own password.
+   * POST /api/v1/auth/change-password { current_password, new_password }
+   */
+  changePassword: async ({ currentPassword, newPassword }) => {
+    return apiClient.post("/api/v1/auth/change-password", {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  },
+
+  /**
    * Logs out the current session.
    * Calls POST /api/v1/auth/logout.
    */

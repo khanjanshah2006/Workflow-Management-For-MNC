@@ -8,6 +8,7 @@ from app.models.employee import Employee
 from app.models.user_account import UserAccount
 from app.models.department import Department
 from app.models.enums import CommonStatus, UserType, AuditAction
+from app.core.pm_profile import ensure_pm_profile
 from app.core import scope
 from app.core.security import hash_password
 from app.core.audit import write_audit_log
@@ -98,6 +99,8 @@ class EmployeeService:
             password_hash=hashed_pwd,
             user_type=payload.user_type or UserType.EMPLOYEE,
             is_active=True,
+            # HR chose (or generated) this password: the employee replaces it at first sign-in.
+            must_change_password=True,
         )
         EmployeeRepository.create_user_account(db, user_account)
 
@@ -117,6 +120,8 @@ class EmployeeService:
             status=CommonStatus.ACTIVE,
         )
         EmployeeRepository.create_employee(db, new_employee)
+        db.flush()
+        ensure_pm_profile(db, user_account)
 
         # Commit atomic transaction
         db.commit()

@@ -7,6 +7,7 @@ from jose import JWTError
 import pyotp
 
 from app.core.security import (
+    hash_password,
     verify_password,
     create_access_token,
     create_refresh_token,
@@ -509,6 +510,40 @@ class AuthService:
             token_type="bearer",
             expires_in=settings.access_token_expire_minutes * 60,
         )
+
+    @staticmethod
+    def change_password(
+        db: Session,
+        user: UserAccount,
+        current_password: str,
+        new_password: str,
+        ip_address: str | None = None,
+    ) -> None:
+        """Let a signed-in user replace their own password (also clears a forced change)."""
+        if not verify_password(current_password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is incorrect.",
+            )
+        if verify_password(new_password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Choose a new password that is different from the current one.",
+            )
+        user.password_hash = hash_password(new_password)
+        user.must_change_password = False
+        write_audit_log(
+            db=db,
+            action=AuditAction.UPDATE,
+            entity_name="USER_ACCOUNT",
+            entity_ref_id=str(user.account_id),
+            account_id=user.account_id,
+            old_value=None,
+            new_value={"action": "password_changed_by_user", "email": user.email},
+            ip_address=ip_address,
+            commit=False,
+        )
+        db.commit()
 
     @staticmethod
     def get_me_info(db: Session, user: UserAccount) -> MeResponse:

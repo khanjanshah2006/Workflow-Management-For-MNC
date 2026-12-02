@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../components/common/Toast";
 import { isAdminMfaEnforced, isMfaRequiredForRole } from "../../auth/mfaPolicy";
 import MfaEnrollmentPanel from "../auth/MfaEnrollmentPanel";
+import ChangePasswordCard from "./ChangePasswordCard";
 import "./AccountSecurityPage.css";
 
 const MFA_STATUS_QUERY_KEY = ["auth", "mfa-status"];
@@ -47,8 +48,17 @@ export function AccountSecurityPage() {
       <div className="page-eyebrow">ACCOUNT</div>
       <h1 id="account-security-heading">Account Security</h1>
       <p className="page-description">
-        Protect your sign-in with a code from an authenticator app.
+        Change your password and protect your sign-in with a code from an authenticator app.
       </p>
+
+      {user?.must_change_password && (
+        <p className="account-security-forced" role="status">
+          Your password was set by an administrator or HR. Choose a new password below before
+          using WorkSphere.
+        </p>
+      )}
+
+      <ChangePasswordCard forced={Boolean(user?.must_change_password)} />
 
       <div className="account-security-card">
         <div className="account-security-card-header">

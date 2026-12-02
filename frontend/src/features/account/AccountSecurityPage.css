@@ -104,3 +104,17 @@
 .account-security-link:hover {
   background: var(--ws-accent-soft);
 }
+
+/* Change password card */
+.account-password-form { display: grid; gap: 14px; max-width: 420px; margin-top: 12px; }
+.account-password-field { display: grid; gap: 6px; font: var(--ws-ui); color: var(--ws-text); }
+.account-password-field .form-input {
+  height: 38px; padding: 0 12px; border: 1px solid var(--ws-border-control);
+  border-radius: var(--ws-radius-m); background: var(--ws-surface); color: var(--ws-text);
+}
+.account-password-field small { color: var(--ws-danger-fg); font: var(--ws-caption); }
+.account-password-error { color: var(--ws-danger-fg); font: var(--ws-ui); margin: 0; }
+.account-security-forced {
+  border: 1px solid var(--ws-warning-fg, #b45309); background: var(--ws-warning-bg, #fef3c7);
+  color: var(--ws-text); border-radius: var(--ws-radius-m); padding: 12px 14px; margin-bottom: 16px; font: var(--ws-ui);
+}
