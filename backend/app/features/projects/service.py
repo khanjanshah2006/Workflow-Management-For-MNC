@@ -290,7 +290,13 @@ class ProjectService:
         project = ProjectRepository.get_project_by_id(db, project_id)
         if not project:
             raise ProjectNotFoundError(project_id)
-        return ProjectResponse.model_validate(project)
+        response = ProjectResponse.model_validate(project)
+        # Names for the project header (it used to show "PM #1" and "Client #1").
+        client = ProjectRepository.get_client_by_id(db, project.client_id)
+        pm = ProjectRepository.get_pm_by_id(db, project.pm_id)
+        response.client_name = client.company_name if client else None
+        response.pm_name = pm.full_name if pm else None
+        return response
 
     @staticmethod
     def update_project_status(

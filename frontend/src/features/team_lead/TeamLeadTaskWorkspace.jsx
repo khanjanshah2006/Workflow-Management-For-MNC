@@ -104,7 +104,10 @@ export default function TeamLeadTaskWorkspace() {
 
   const [selectedProjectId, setSelectedProjectId] = useState("");
   const ledProjectId = activeTeamId ? teamProjectMap[Number(activeTeamId)] : undefined;
-  const activeProjectId = selectedProjectId || (ledProjectId ? String(ledProjectId) : "");
+  // A department team isn't tied to one project, so fall back to the first project
+  // instead of showing an empty board until the lead picks one.
+  const firstProjectId = projects.length > 0 ? String(projects[0].project_id) : "";
+  const activeProjectId = selectedProjectId || (ledProjectId ? String(ledProjectId) : firstProjectId);
 
   // Fetch tasks for the project and team
   const {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { canRoleOpenPath } from "../../components/layout/navConfig";
 import PasswordInput from "../../components/common/PasswordInput";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -101,8 +102,10 @@ export const LoginPage = () => {
       }
 
       setLockMessage(null);
+      // Only return to the requested page if this person may open it; a page
+      // left over from someone else's session would just show "403".
       const targetPath =
-        requestedFrom && requestedFrom !== "/login"
+        requestedFrom && requestedFrom !== "/login" && canRoleOpenPath(requestedFrom, result.user)
           ? requestedFrom
           : getHomeRouteForRole(result.user);
 

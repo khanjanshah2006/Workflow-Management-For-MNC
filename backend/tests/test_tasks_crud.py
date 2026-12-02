@@ -526,8 +526,19 @@ def test_create_task_by_lead_with_team_lead_role(db_session, seed_data):
 
 
 def test_create_task_rejects_team_from_another_project(db_session, seed_data):
-    """A task's team must belong to the task's project (bug 38)."""
-    other_team = Team(project_id=None, lead_emp_id=seed_data["lead_emp"].emp_id, name="Department team", status=TeamStatus.ACTIVE)
+    """A project team can't be used for a different project's task (bug 38)."""
+    other_project = Project(
+        client_id=seed_data["project"].client_id,
+        pm_id=seed_data["project"].pm_id,
+        project_code="PRJ-OTHER",
+        name="Other project",
+        start_date=date(2026, 11, 1),
+        priority=PriorityLevel.LOW,
+        status=ProjectStatus.ACTIVE,
+    )
+    db_session.add(other_project)
+    db_session.flush()
+    other_team = Team(project_id=other_project.project_id, lead_emp_id=seed_data["lead_emp"].emp_id, name="Other team", status=TeamStatus.ACTIVE)
     db_session.add(other_team)
     db_session.commit()
     payload = TaskCreate(
@@ -539,3 +550,21 @@ def test_create_task_rejects_team_from_another_project(db_session, seed_data):
     with pytest.raises(HTTPException) as exc:
         create_task(payload=payload, request=_fake_request(), current_user=seed_data["pm_acc"], db=db_session)
     assert exc.value.status_code == 400
+
+
+def test_department_team_lead_creates_task_on_a_project(db_session, seed_data):
+    """Department teams (no project) are what leads use, so they work on any project."""
+    dept_team = Team(project_id=None, lead_emp_id=seed_data["lead_emp"].emp_id, name="Platform", status=TeamStatus.ACTIVE)
+    db_session.add(dept_team)
+    db_session.flush()
+    db_session.add(TeamMember(team_id=dept_team.team_id, emp_id=seed_data["dev_a_emp"].emp_id))
+    db_session.commit()
+    payload = TaskCreate(
+        project_id=seed_data["project"].project_id,
+        team_id=dept_team.team_id,
+        assigned_to=seed_data["dev_a_emp"].emp_id,
+        title="Dept team task",
+        priority=PriorityLevel.LOW,
+    )
+    task = create_task(payload=payload, request=_fake_request(), current_user=seed_data["lead_acc"], db=db_session)
+    assert task.team_id == dept_team.team_id
