@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
 import { authApi } from "../api/authApi";
-import { setStoredToken, getStoredToken } from "../api/client";
+import {
+  setStoredToken,
+  getStoredToken,
+  restoreSessionFromCookie,
+  sendLogoutBeacon,
+} from "../api/client";
 import { setSession, clearSession, normalizeRole } from "../auth/session";
 import { clearPendingMfa } from "../auth/pendingMfa";
 import { submitPasswordLogin } from "../auth/loginFlow";
@@ -21,12 +27,31 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => getStoredToken() || null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Cached server data (React Query) belongs to whoever is signed in. It is
+  // emptied on every sign-in and sign-out so the next user never sees it.
+  // useContext (not useQueryClient) so the provider can render without a
+  // QueryClientProvider, e.g. in tests.
+  const queryClient = useContext(QueryClientContext);
+  const clearCachedData = () => {
+    try {
+      queryClient?.clear();
+    } catch {
+      // ignore
+    }
+  };
+
   // Restore and verify active session on boot
   useEffect(() => {
     let isMounted = true;
 
     const initAuth = async () => {
-      const existingToken = getStoredToken();
+      // The access token lives in memory only, so after a reload it is gone:
+      // restore the session from the HttpOnly refresh cookie instead.
+      const existingToken = getStoredToken() || (await restoreSessionFromCookie());
+      if (!existingToken && typeof localStorage !== "undefined") {
+        localStorage.removeItem("wms_user");
+        if (isMounted) setUser(null);
+      }
       if (existingToken) {
         setToken(existingToken);
         try {
@@ -90,8 +115,12 @@ export const AuthProvider = ({ children }) => {
     }
 
     clearPendingMfa();
+    clearCachedData();
     setToken(accessToken);
-    setStoredToken(accessToken);
+    // Install the new token in the session store before asking who signed in:
+    // the API client prefers the session's token, so with an older session
+    // still active GET /auth/me would otherwise answer for the previous user.
+    setSession({ access_token: accessToken, user: null });
 
     let authenticatedUser = data.user || null;
     try {
@@ -158,18 +187,18 @@ export const AuthProvider = ({ children }) => {
    * Clears credentials and calls POST /api/v1/auth/logout.
    */
   const logout = async () => {
+    // Sign out locally at once; the server call that clears the refresh cookie
+    // runs in the background so a slow (or sleeping) API never blocks sign-out.
     clearPendingMfa();
-    try {
-      await authApi.logout();
-    } finally {
-      setUser(null);
-      setToken(null);
-      clearSession();
-      setStoredToken("");
-      if (typeof localStorage !== "undefined") {
-        localStorage.removeItem("wms_user");
-      }
+    setUser(null);
+    setToken(null);
+    clearSession();
+    setStoredToken("");
+    clearCachedData();
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem("wms_user");
     }
+    sendLogoutBeacon();
   };
 
   /**

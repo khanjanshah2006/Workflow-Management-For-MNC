@@ -34,8 +34,11 @@ export default function AppLayout() {
   const { theme, toggleTheme } = useTheme();
 
   const handleLogout = async () => {
-    await logout();
+    // Leave the page before clearing the session: otherwise the route guard sees
+    // a signed-out user here and sends them to /login with a "return to this page"
+    // note, and the next person to sign in on this tab lands on our page.
     navigate("/login", { replace: true });
+    await logout();
   };
 
   const activeNavigation = filterNavForRole(navConfig, role);
