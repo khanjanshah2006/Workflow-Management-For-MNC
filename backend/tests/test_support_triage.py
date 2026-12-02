@@ -560,6 +560,19 @@ def test_notes_hidden_from_reporter(client, db_session, seed_data):
     note_act_emp = next(a for a in emp_acts if a["action"] == "NOTE_ADDED")
     assert note_act_emp["note"] is None
 
+    # Reporter's "my tickets" list must hide the note too (it used to leak it)
+    res_my = client.get("/api/v1/support/tickets/my", headers=emp1_headers)
+    assert res_my.status_code == 200
+    assert secret_note not in res_my.text
+    my_ticket = next(t for t in res_my.json() if t["id"] == ticket_id)
+    my_note = next(a for a in my_ticket["activities"] if a["action"] == "NOTE_ADDED")
+    assert my_note["note"] is None
+
+    # Masking only changes the response: the stored note is untouched
+    res_it_again = client.get(f"/api/v1/support/tickets/{ticket_id}", headers=it1_headers)
+    note_again = next(a for a in res_it_again.json()["activities"] if a["action"] == "NOTE_ADDED")
+    assert note_again["note"] == secret_note
+
 
 # =============================================================================
 # 7. test_notifications_on_create_assign_resolve
