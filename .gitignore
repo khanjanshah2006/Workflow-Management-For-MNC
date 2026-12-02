@@ -45,6 +45,7 @@ htmlcov/
 .nox/
 coverage.xml
 *.cover
+docs/testing/non-functional/
 
 # --- Node.js & Frontend ---
 node_modules/

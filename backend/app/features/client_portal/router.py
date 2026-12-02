@@ -108,11 +108,13 @@ def export_project_report_pdf(
     id: int,
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_role(["CLIENT", "PM", "ADMIN"])),
+    request: Request = None,
 ) -> StreamingResponse:
     pdf_bytes = ClientPortalService.generate_project_report_pdf(
         db=db,
         project_id=id,
         current_user=current_user,
+        ip_address=request.client.host if request and request.client else None,
     )
     headers = {
         "Content-Disposition": f'attachment; filename="Project_Report_{id}.pdf"'

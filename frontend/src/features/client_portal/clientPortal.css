@@ -759,3 +759,33 @@
 .star-btn { color: var(--ws-border-control); }
 .star-btn.filled { color: var(--ws-warn-fg); }
 @keyframes cp-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (max-width: 768px) {
+  .client-container {
+    padding: var(--ws-space-6) var(--ws-space-4) var(--ws-space-10);
+  }
+  .client-page-title {
+    font-size: 32px;
+  }
+  .client-projects-grid {
+    grid-template-columns: 1fr;
+  }
+  .client-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .client-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .client-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .client-portal-layout .btn-primary,
+  .client-portal-layout .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+}

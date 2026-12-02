@@ -1,0 +1,4 @@
+Local 10 Users (2m) | reqs=1131 | fails=0 (0.0%) | median=61ms | p95=930ms | rps=9.566560482843633
+Local 25 Users (2m) | reqs=3324 | fails=0 (0.0%) | median=72ms | p95=430ms | rps=27.88172015485858
+Local 50 Users (2m) | reqs=4107 | fails=0 (0.0%) | median=540ms | p95=1400ms | rps=34.35636986960029
+Live Render 10 Users (20s, public /health) | reqs=43 | fails=0 (0.0%) | median=440ms | p95=700ms | rps=2.2685220084721474
