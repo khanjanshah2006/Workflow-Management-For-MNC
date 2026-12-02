@@ -595,6 +595,21 @@ export default function ITSupportDashboard() {
     );
   }
 
+
+  // The queue row is a summary; load the full ticket (description, activity
+  // history) as soon as it's opened, so IT sees everything before claiming it.
+  const handleInspectTicket = async (ticket) => {
+    setSelectedTicket(ticket);
+    try {
+      const full = await supportApi.getTicket(ticket.id);
+      if (full) {
+        setSelectedTicket((prev) => (prev?.id === ticket.id ? { ...prev, ...full } : prev));
+      }
+    } catch {
+      // Keep the summary; the drawer still works with it.
+    }
+  };
+
   return (
     <section className="page support-dashboard-page" aria-label="IT Support Triage Console">
       {/* Page Header */}
@@ -720,7 +735,7 @@ export default function ITSupportDashboard() {
         sortField={sortField}
         sortDirection={sortDirection}
         onSort={handleSort}
-        onSelectTicket={(ticket) => setSelectedTicket(ticket)}
+        onSelectTicket={handleInspectTicket}
         selectedTicketId={selectedTicket?.id}
         currentUserId={currentUserId}
         userRole={effectiveRole}

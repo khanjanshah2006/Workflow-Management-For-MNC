@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createEmployee } from "../../../api/employeesApi.js";
+import { copyText, selectElementText } from "../../../utils/copyText.js";
 import { WsIcon } from "../../projects/ws/WsUi.jsx";
 
 const EMPTY = { full_name: "", email: "", designation: "", dept_id: "", date_of_joining: "", phone: "", user_type: "EMPLOYEE" };
@@ -35,6 +36,8 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
   const [touched, setTouched] = useState(false);
   const [created, setCreated] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const passwordRef = useRef(null);
   const errors = validate(form);
 
   const mutation = useMutation({
@@ -75,12 +78,11 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
   };
 
   const copyPassword = async () => {
-    try {
-      await navigator.clipboard.writeText(created.initial_password);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+    const ok = await copyText(created.initial_password);
+    setCopied(ok);
+    setCopyFailed(!ok);
+    // If the browser blocks copying, select the password so Ctrl+C works.
+    if (!ok) selectElementText(passwordRef.current);
   };
 
   if (created) {
@@ -97,12 +99,17 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
               temporary password. Share it securely. It won't be shown again.
             </p>
             <div className="hr-password-row">
-              <code className="hr-password">{created.initial_password}</code>
+              <code className="hr-password" ref={passwordRef}>{created.initial_password}</code>
               <button type="button" className="wsk-btn wsk-btn--secondary" onClick={copyPassword}>
                 <WsIcon name={copied ? "check" : "report"} size={14} />
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
+            {copyFailed && (
+              <p className="hr-hint" role="alert">
+                This browser blocked copying. The password is selected: press Ctrl+C (Cmd+C on a Mac).
+              </p>
+            )}
           </div>
           <div className="hr-drawer-footer">
             <span className="hr-footer-note">Changes are logged with your name</span>

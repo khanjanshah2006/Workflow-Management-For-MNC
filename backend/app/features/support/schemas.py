@@ -158,10 +158,12 @@ class SupportQueueItem(BaseModel):
     id: int
     ticket_number: str
     subject: str
+    description: Optional[str] = None
     category: str
     priority: str
     status: str
     reporter_name: Optional[str] = None
+    reporter_department: Optional[str] = None
     assignee_name: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None

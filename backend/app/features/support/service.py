@@ -8,6 +8,7 @@ from sqlalchemy import desc, func, case, or_
 
 from app.core.audit import write_audit_log
 from app.core.roles import IT_STAFF, SYSTEM_ADMIN, IT_SUPPORT
+from app.models.department import Department
 from app.models.enums import AuditAction, UserType
 from app.models.support import SupportTicket, TicketActivity
 from app.models.user_account import UserAccount
@@ -325,9 +326,11 @@ def get_queue_tickets(
             SupportTicket,
             ReporterEmp.full_name.label("reporter_name"),
             AssigneeEmp.full_name.label("assignee_name"),
+            Department.name.label("reporter_department"),
         )
         .outerjoin(ReporterEmp, SupportTicket.reporter_id == ReporterEmp.account_id)
         .outerjoin(AssigneeEmp, SupportTicket.assigned_to == AssigneeEmp.account_id)
+        .outerjoin(Department, Department.dept_id == ReporterEmp.dept_id)
     )
 
     # Status filter
@@ -384,15 +387,18 @@ def get_queue_tickets(
         ticket = row[0]
         rep_name = row[1]
         ass_name = row[2]
+        rep_dept = row[3]
         items.append(
             SupportQueueItem(
                 id=ticket.id,
                 ticket_number=ticket.ticket_number,
                 subject=ticket.subject,
+                description=ticket.description,
                 category=ticket.category,
                 priority=ticket.priority,
                 status=ticket.status,
                 reporter_name=rep_name,
+                reporter_department=rep_dept,
                 assignee_name=ass_name,
                 created_at=ticket.created_at,
                 updated_at=ticket.updated_at,
