@@ -44,9 +44,15 @@ def upgrade() -> None:
 
     # PM accounts without a project_manager profile get one, copied from their
     # employee record when it exists.
+    # Postgres won't assign a text literal to the enum column in INSERT ... SELECT.
+    status_expr = (
+        "CAST('ACTIVE' AS common_status_enum)"
+        if op.get_context().dialect.name == "postgresql"
+        else "'ACTIVE'"
+    )
     op.execute(
         sa.text(
-            """
+            f"""
             INSERT INTO project_manager
                 (account_id, dept_id, emp_code, full_name, email, phone, date_of_joining, status)
             SELECT
@@ -57,7 +63,7 @@ def upgrade() -> None:
                 ua.email,
                 e.phone,
                 COALESCE(e.date_of_joining, CURRENT_DATE),
-                'ACTIVE'
+                {status_expr}
             FROM user_account ua
             LEFT JOIN employee e ON e.account_id = ua.account_id
             WHERE CAST(ua.user_type AS TEXT) = 'PM'
