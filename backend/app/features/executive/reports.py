@@ -377,6 +377,49 @@ def generate_csv_report(project_metrics: List[Dict[str, Any]]) -> bytes:
 # PDF Generator (ReportLab)
 # ------------------------------------------------------------------
 
+def _company_zone():
+    """The company's time zone (COMPANY_TIMEZONE, default Asia/Kolkata)."""
+    from datetime import timedelta
+    name = os.getenv("COMPANY_TIMEZONE", "Asia/Kolkata")
+    try:
+        from zoneinfo import ZoneInfo
+
+        return ZoneInfo(name)
+    except Exception:
+        # No tz database (e.g. Windows without tzdata): fall back to IST.
+        return timezone(timedelta(hours=5, minutes=30), "IST")
+
+
+def _company_and_utc_time(moment: datetime) -> str:
+    """e.g. '2 Dec 2026, 05:27 IST (23:57 UTC on 1 Dec)' so the date isn't misread."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    local = moment.astimezone(_company_zone())
+    utc = moment.astimezone(timezone.utc)
+    zone = local.tzname() or "local"
+    local_str = f"{local.day} {local:%b %Y, %H:%M} {zone}"
+    utc_str = f"{utc:%H:%M} UTC" if utc.date() == local.date() else f"{utc:%H:%M} UTC on {utc.day} {utc:%b}"
+    return f"{local_str} ({utc_str})"
+
+
+def department_headcounts(db: Session) -> Dict[str, int]:
+    """Active employees per department, every department included (0 when empty)."""
+    from app.models.employee import Employee
+    from app.models.enums import CommonStatus as _Status
+
+    counts = {name: 0 for (name,) in db.query(Department.name).all()}
+    rows = (
+        db.query(Department.name, func.count(Employee.emp_id))
+        .join(Employee, Employee.dept_id == Department.dept_id)
+        .filter(Employee.status == _Status.ACTIVE)
+        .group_by(Department.name)
+        .all()
+    )
+    for name, n in rows:
+        counts[name] = int(n)
+    return counts
+
+
 def generate_pdf_report(
     report_title: str,
     period_start: date,
@@ -385,6 +428,7 @@ def generate_pdf_report(
     include_department_breakdown: bool,
     project_metrics: List[Dict[str, Any]],
     signoff_rows: List[Dict[str, Any]],
+    department_headcounts: Optional[Dict[str, int]] = None,
 ) -> bytes:
     """
     Generate professional multi-section executive management PDF report via ReportLab.
@@ -458,12 +502,17 @@ def generate_pdf_report(
     # 1. Cover / Header
     elements.append(Paragraph(report_title, title_style))
     elements.append(Spacer(1, 4))
-    gen_time_str = generated_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+    gen_time_str = _company_and_utc_time(generated_at)
     elements.append(
         Paragraph(
             f"<b>Reporting Period:</b> {period_start} to {period_end} &nbsp;|&nbsp; "
             f"<b>Generated:</b> {gen_time_str} &nbsp;|&nbsp; "
-            f"<b>Audience:</b> Executive Board &amp; Leadership",
+            f"<b>Audience:</b> Executive Board &amp; Leadership"
+            + (
+                f" &nbsp;|&nbsp; <b>Headcount:</b> {sum(department_headcounts.values())} active employees"
+                if department_headcounts
+                else ""
+            ),
             subtitle_style,
         )
     )
@@ -486,12 +535,12 @@ def generate_pdf_report(
     elements.append(Paragraph("Executive KPI Summary", section_h2))
     kpi_data = [
         [
-            Paragraph("<b>Projects in Scope</b>", cell_center),
-            Paragraph("<b>Tasks Completed</b>", cell_center),
-            Paragraph("<b>Milestones (Done / Due)</b>", cell_center),
-            Paragraph("<b>Deliverables (Accepted / Sub)</b>", cell_center),
-            Paragraph("<b>Overdue Tasks</b>", cell_center),
-            Paragraph("<b>Client Satisfaction</b>", cell_center),
+            Paragraph("<b>Projects in Scope</b>", cell_header),
+            Paragraph("<b>Tasks Completed</b>", cell_header),
+            Paragraph("<b>Milestones (Done / Due)</b>", cell_header),
+            Paragraph("<b>Deliverables (Accepted / Sub)</b>", cell_header),
+            Paragraph("<b>Overdue Tasks</b>", cell_header),
+            Paragraph("<b>Client Satisfaction</b>", cell_header),
         ],
         [
             Paragraph(f"<b>{total_projects}</b>", cell_center),
@@ -519,6 +568,9 @@ def generate_pdf_report(
     if include_department_breakdown:
         elements.append(Paragraph("Department Breakdown", section_h2))
         dept_map: Dict[str, Dict[str, Any]] = {}
+        # List every department, even with no project activity in the period.
+        for d_name in (department_headcounts or {}):
+            dept_map[d_name] = {"projects": 0, "tasks_completed": 0, "milestones_completed": 0, "overdue_tasks": 0}
         for p in project_metrics:
             d_name = p["department"]
             if d_name not in dept_map:
@@ -535,6 +587,7 @@ def generate_pdf_report(
 
         dept_rows = [[
             Paragraph("<b>Department</b>", cell_header),
+            Paragraph("<b>Employees</b>", cell_header),
             Paragraph("<b>Projects</b>", cell_header),
             Paragraph("<b>Tasks Completed</b>", cell_header),
             Paragraph("<b>Milestones Completed</b>", cell_header),
@@ -543,13 +596,14 @@ def generate_pdf_report(
         for d_name, d_stats in sorted(dept_map.items()):
             dept_rows.append([
                 Paragraph(d_name, cell_text),
+                Paragraph(str((department_headcounts or {}).get(d_name, 0)), cell_center),
                 Paragraph(str(d_stats["projects"]), cell_center),
                 Paragraph(str(d_stats["tasks_completed"]), cell_center),
                 Paragraph(str(d_stats["milestones_completed"]), cell_center),
                 Paragraph(str(d_stats["overdue_tasks"]), cell_center),
             ])
 
-        dept_table = Table(dept_rows, colWidths=[180, 80, 95, 105, 80])
+        dept_table = Table(dept_rows, colWidths=[150, 65, 65, 90, 100, 70])
         dept_table.setStyle(
             TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#374151")),
@@ -559,6 +613,8 @@ def generate_pdf_report(
             ])
         )
         elements.append(dept_table)
+        if len(dept_rows) == 1:
+            elements.append(Paragraph("No departments yet.", subtitle_style))
         elements.append(Spacer(1, 12))
 
     # 4. Project Health Matrix
@@ -586,7 +642,7 @@ def generate_pdf_report(
             Paragraph(r_str, cell_center),
         ])
 
-    proj_table = Table(proj_rows, colWidths=[65, 125, 95, 60, 55, 65, 45, 30])
+    proj_table = Table(proj_rows, colWidths=[60, 120, 90, 60, 50, 60, 50, 50])
     proj_table.setStyle(
         TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F2937")),
@@ -596,6 +652,8 @@ def generate_pdf_report(
         ])
     )
     elements.append(proj_table)
+    if not project_metrics:
+        elements.append(Paragraph("No project activity in this reporting period.", subtitle_style))
     elements.append(Spacer(1, 12))
 
     # 5. Deliverable Signoff Audit Table
@@ -679,6 +737,7 @@ class ExecutiveReportService:
                 include_department_breakdown=payload.include_department_breakdown,
                 project_metrics=project_metrics,
                 signoff_rows=signoff_rows,
+                department_headcounts=department_headcounts(db),
             )
             ext = "pdf"
         elif format_val == "CSV":
