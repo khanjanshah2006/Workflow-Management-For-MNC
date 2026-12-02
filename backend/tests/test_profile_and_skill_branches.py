@@ -196,6 +196,13 @@ def test_profile_me_update_and_skills_endpoints(env):
     body = res.json()
     assert body["department"]["name"] == "Engineering"
     assert body["manager"]["emp_id"] == env["tl_emp"].emp_id
+    # Walkthrough bug 50: role and teams (with each team's lead) are included
+    assert body["role"] == env["emp_acc"].user_type.value
+    assert all({"team_id", "name", "lead_name"} <= set(t) for t in body["teams"])
+
+    # Walkthrough bug 52: a phone needs real digits
+    bad_phone = c.put("/api/v1/profile/me", json={"phone": "-------"}, headers=h(env["emp_acc"]))
+    assert bad_phone.status_code == 422
 
     # PUT /me updates contact info + writes audit log
     upd = c.put(

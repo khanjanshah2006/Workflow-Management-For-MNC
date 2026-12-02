@@ -16,6 +16,17 @@ import {
   buildAccountFallbackSummary,
 } from "./profileState";
 
+const ROLE_NAMES = {
+  EMPLOYEE: "Employee",
+  TEAM_LEAD: "Team Lead",
+  PM: "Project Manager",
+  HR: "HR Manager",
+  IT_SUPPORT: "IT Support",
+  MNC_EXECUTIVE: "Executive",
+  ADMIN: "Admin",
+  SYSTEM_ADMIN: "System Admin",
+};
+
 /**
  * Validates telephone number according to international and domestic standards (E.164).
  * Requires 7 to 15 digits, allowing standard punctuation (+, spaces, hyphens, parentheses, dots).
@@ -24,18 +35,15 @@ import {
  * @returns {string|null} Error message or null if valid
  */
 export function validatePhoneNumber(phone) {
-  if (phone === null || phone === undefined) {
-    return "Phone number is required.";
-  }
+  // Phone is optional: people can save a bio or emergency contact without one.
+  if (phone === null || phone === undefined) return null;
   const str = String(phone).trim();
-  if (!str) {
-    return "Phone number is required.";
-  }
+  if (!str) return null;
 
   // Basic format check (only allows digits, +, spaces, hyphens, parentheses, and dots)
   const phonePattern = /^\+?[0-9\s\-().]{7,25}$/;
   if (!phonePattern.test(str)) {
-    return "Please enter a valid phone number (e.g. +1 555-123-4567).";
+    return "Please enter a valid phone number (e.g. +91 98765 43210).";
   }
 
   // Count raw digits (must be 7-15 digits per ITU E.164 standard)
@@ -250,6 +258,22 @@ export default function ProfilePage() {
     }
     return ids;
   }, [skillRequests]);
+
+  // Reopen a rejected proposal with its earlier values (walkthrough bug 55).
+  const handleResubmit = (req) => {
+    const action = String(req.action || "").toUpperCase();
+    const prior = {
+      skill_id: req.skill_id,
+      name: req.skill_name || req.proposed_skill_name,
+      proposed_skill_name: req.proposed_skill_name || req.skill_name || "",
+      proficiency: req.proficiency,
+      years_of_experience: req.years_of_experience,
+      resubmit: true,
+    };
+    setSkillModalMode(action === "UPDATE" ? "UPDATE" : "ADD");
+    setSelectedSkillForModal(prior);
+    setIsSkillModalOpen(true);
+  };
 
   const handleAddSkillClick = () => {
     setSkillModalMode("ADD");
@@ -595,9 +619,7 @@ export default function ProfilePage() {
                     Managed by System Administration
                   </p>
                 </div>
-                <span className="profile-readonly-badge">
-                  <span aria-hidden="true"><Icon name="lock" size={14} /></span> Read-only
-                </span>
+                <span className="profile-readonly-note">Set by an administrator</span>
               </div>
 
               <div className="profile-card-body">
@@ -688,19 +710,9 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Edit Profile Toggle Button (Requirement 2) */}
-            <div className="profile-hero-actions">
-              {!isEditing ? (
-                <button
-                  type="button"
-                  id="edit-profile-btn"
-                  className="btn-primary"
-                  onClick={handleStartEdit}
-                  aria-label="Edit personal contact information"
-                >
-                  <span aria-hidden="true"><Icon name="settings" size={14} /></span> Edit Profile
-                </button>
-              ) : (
+            {/* Editing starts from the "Edit" button on the contact card; this only cancels. */}
+            {isEditing && (
+              <div className="profile-hero-actions">
                 <button
                   type="button"
                   className="btn-secondary"
@@ -709,8 +721,8 @@ export default function ProfilePage() {
                 >
                   Cancel Editing
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Form wrapper for editable fields */}
@@ -729,9 +741,7 @@ export default function ProfilePage() {
                       Managed by Human Resources & Administration
                     </p>
                   </div>
-                  <span className="profile-readonly-badge" title="These fields cannot be self-edited">
-                    <span aria-hidden="true"><Icon name="lock" size={14} /></span> Read-only
-                  </span>
+                  <span className="profile-readonly-note">Set by HR</span>
                 </div>
 
                 <div className="profile-card-body">
@@ -746,7 +756,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{profile.emp_code}</span>
-                      <span className="profile-field-readonly-tag">System ID</span>
                     </div>
                   </div>
 
@@ -761,7 +770,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{departmentName}</span>
-                      <span className="profile-field-readonly-tag">Assigned</span>
                     </div>
                   </div>
 
@@ -776,7 +784,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{profile.designation || "—"}</span>
-                      <span className="profile-field-readonly-tag">Official</span>
                     </div>
                   </div>
 
@@ -791,7 +798,30 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{formatJoiningDate(profile.date_of_joining)}</span>
-                      <span className="profile-field-readonly-tag">Employment Start</span>
+                    </div>
+                  </div>
+
+                  {/* Role, teams and who they report to */}
+                  <div className="profile-field">
+                    <span className="profile-field-label">Role</span>
+                    <div className="profile-field-readonly-box" aria-readonly="true">
+                      <span>{ROLE_NAMES[profile.role] || profile.role || "—"}</span>
+                    </div>
+                  </div>
+                  <div className="profile-field">
+                    <span className="profile-field-label">Team</span>
+                    <div className="profile-field-readonly-box" aria-readonly="true">
+                      <span>
+                        {Array.isArray(profile.teams) && profile.teams.length
+                          ? profile.teams.map((t) => t.name).join(", ")
+                          : "Not in a team yet"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="profile-field">
+                    <span className="profile-field-label">Reports to</span>
+                    <div className="profile-field-readonly-box" aria-readonly="true">
+                      <span>{profile.manager?.full_name || "—"}</span>
                     </div>
                   </div>
 
@@ -806,7 +836,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{profile.email}</span>
-                      <span className="profile-field-readonly-tag">Corporate SSO</span>
                     </div>
                   </div>
                 </div>
@@ -853,7 +882,7 @@ export default function ProfilePage() {
                           name="phone"
                           type="tel"
                           className={`profile-input ${fieldErrors.phone ? "profile-input-error" : ""}`}
-                          placeholder="+1 555-123-4567"
+                          placeholder="+91 98765 43210"
                           value={formData.phone}
                           onChange={handleChange}
                           disabled={updateMutation.isPending}
@@ -869,7 +898,7 @@ export default function ProfilePage() {
                             </span>
                           ) : (
                             <span id="phone-hint-msg" className="profile-field-hint">
-                              Include country code if applicable (e.g. +1 555-123-4567)
+                              Optional. Include the country code, e.g. +91 98765 43210
                             </span>
                           )}
                         </div>
@@ -890,7 +919,6 @@ export default function ProfilePage() {
                             </span>
                           )}
                         </span>
-                        <span className="profile-field-readonly-tag">Primary Voice</span>
                       </div>
                     )}
                   </div>
@@ -909,7 +937,7 @@ export default function ProfilePage() {
                           className={`profile-input ${
                             fieldErrors.emergency_contact ? "profile-input-error" : ""
                           }`}
-                          placeholder="e.g. Jane Doe (Spouse) +1 555-987-6543"
+                          placeholder="e.g. Asha Iyer (Mother) +91 98765 43210"
                           value={formData.emergency_contact}
                           onChange={handleChange}
                           disabled={updateMutation.isPending}
@@ -946,7 +974,6 @@ export default function ProfilePage() {
                             </span>
                           )}
                         </span>
-                        <span className="profile-field-readonly-tag">Emergency</span>
                       </div>
                     )}
                   </div>
@@ -995,7 +1022,7 @@ export default function ProfilePage() {
                           <span>{profile.bio}</span>
                         ) : (
                           <span style={{ color: "var(--ws-text-3)", fontStyle: "italic" }}>
-                            No biography provided yet. Click "Edit Profile" to add one.
+                            No biography provided yet. Click "Edit" to add one.
                           </span>
                         )}
                       </div>
@@ -1190,6 +1217,7 @@ export default function ProfilePage() {
               isError={isErrorSkillRequests}
               error={skillRequestsError}
               onRefresh={refetchSkillRequests}
+              onResubmit={handleResubmit}
             />
           </div>
 

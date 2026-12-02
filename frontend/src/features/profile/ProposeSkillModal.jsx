@@ -84,6 +84,17 @@ export default function ProposeSkillModal({
         justification: "",
       });
       setSkillEntryType("CATALOG");
+    } else if (skill?.resubmit) {
+      // Resubmitting a rejected ADD proposal: start from what was sent before.
+      const name = skill.proposed_skill_name || "";
+      setFormData({
+        skill_id: "",
+        proposed_skill_name: name,
+        proficiency: skill.proficiency || "INTERMEDIATE",
+        years_of_experience: skill.years_of_experience ?? 1,
+        justification: "",
+      });
+      setSkillEntryType(catalogSkills.includes(name) ? "CATALOG" : "CUSTOM");
     } else {
       // ADD mode defaults: rely on proposed_skill_name, no hardcoded IDs
       setFormData({
