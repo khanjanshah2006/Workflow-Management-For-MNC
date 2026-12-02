@@ -2,11 +2,13 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional, Union, Dict, Any
 from fastapi import HTTPException, status
+from sqlalchemy.orm.attributes import set_committed_value
 from sqlalchemy.orm import Session, aliased
 from sqlalchemy import desc, func, case, or_
 
 from app.core.audit import write_audit_log
 from app.core.roles import IT_STAFF, SYSTEM_ADMIN, IT_SUPPORT
+from app.models.department import Department
 from app.models.enums import AuditAction, UserType
 from app.models.support import SupportTicket, TicketActivity
 from app.models.user_account import UserAccount
@@ -181,12 +183,21 @@ def get_ticket_detail_scoped(db: Session, ticket_id: int, current_user: Any) -> 
 
     # US-27: If viewer is the reporter and not IT staff, mask internal troubleshooting notes
     if not is_staff and actor_account_id and str(ticket.reporter_id) == str(actor_account_id):
-        for act in ticket.activities:
-            if act.action == "NOTE_ADDED":
-                act.note = None
-                act.details = None
+        _mask_internal_notes(ticket)
 
     return ticket
+
+
+def _mask_internal_notes(ticket: SupportTicket) -> None:
+    """Hide internal troubleshooting notes from a non-staff viewer (US-27).
+
+    Uses set_committed_value so the masking only changes the response: the
+    attributes are not marked dirty, so a later commit in the same session can
+    never write the blanked note back to the database.
+    """
+    for act in ticket.activities:
+        if act.action == "NOTE_ADDED":
+            set_committed_value(act, "note", None)  # `details` is a synonym of `note`
 
 
 def get_my_tickets(db: Session, current_user: Any) -> List[SupportTicket]:
@@ -205,8 +216,13 @@ def get_my_tickets(db: Session, current_user: Any) -> List[SupportTicket]:
         .order_by(desc(SupportTicket.created_at))
         .all()
     )
+    user_type = getattr(current_user, "user_type", "")
+    user_type_str = user_type.value if hasattr(user_type, "value") else str(user_type)
+    is_staff = user_type_str.upper() in ALLOWED_TRIAGE_ROLES
     for t in tickets:
         enrich_ticket_names(db, t)
+        if not is_staff:
+            _mask_internal_notes(t)
     return tickets
 
 
@@ -310,9 +326,11 @@ def get_queue_tickets(
             SupportTicket,
             ReporterEmp.full_name.label("reporter_name"),
             AssigneeEmp.full_name.label("assignee_name"),
+            Department.name.label("reporter_department"),
         )
         .outerjoin(ReporterEmp, SupportTicket.reporter_id == ReporterEmp.account_id)
         .outerjoin(AssigneeEmp, SupportTicket.assigned_to == AssigneeEmp.account_id)
+        .outerjoin(Department, Department.dept_id == ReporterEmp.dept_id)
     )
 
     # Status filter
@@ -369,15 +387,18 @@ def get_queue_tickets(
         ticket = row[0]
         rep_name = row[1]
         ass_name = row[2]
+        rep_dept = row[3]
         items.append(
             SupportQueueItem(
                 id=ticket.id,
                 ticket_number=ticket.ticket_number,
                 subject=ticket.subject,
+                description=ticket.description,
                 category=ticket.category,
                 priority=ticket.priority,
                 status=ticket.status,
                 reporter_name=rep_name,
+                reporter_department=rep_dept,
                 assignee_name=ass_name,
                 created_at=ticket.created_at,
                 updated_at=ticket.updated_at,

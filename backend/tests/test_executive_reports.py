@@ -627,3 +627,31 @@ def test_download_report_headers(client, test_setup):
     assert download_resp.headers["content-type"] == "application/pdf"
     assert 'attachment; filename="Q4-2026_Executive_Performance_Review.pdf"' in download_resp.headers["content-disposition"]
     assert download_resp.content.startswith(b"%PDF")
+
+
+def test_report_time_shows_company_time_with_utc():
+    """Walkthrough bug 66: 23:57 UTC on 1 Dec is 05:27 IST on 2 Dec."""
+    from datetime import datetime as _dt, timezone as _tz
+    from app.features.executive.reports import _company_and_utc_time
+
+    text = _company_and_utc_time(_dt(2026, 12, 1, 23, 57, tzinfo=_tz.utc))
+    assert text.startswith("2 Dec 2026, 05:27")
+    assert "(23:57 UTC on 1 Dec)" in text
+
+
+def test_pdf_builds_with_departments_but_no_projects():
+    """Walkthrough bug 65: an empty period still produces a valid PDF listing departments."""
+    from datetime import date as _d, datetime as _dt, timezone as _tz
+    from app.features.executive.reports import generate_pdf_report
+
+    pdf = generate_pdf_report(
+        report_title="December Brief",
+        period_start=_d(2026, 12, 1),
+        period_end=_d(2026, 12, 2),
+        generated_at=_dt(2026, 12, 1, 23, 57, tzinfo=_tz.utc),
+        include_department_breakdown=True,
+        project_metrics=[],
+        signoff_rows=[],
+        department_headcounts={"Engineering": 4, "Finance": 0},
+    )
+    assert pdf.startswith(b"%PDF")

@@ -3,6 +3,8 @@ from typing import List, Optional, Tuple
 from uuid import UUID
 from sqlalchemy.orm import Session
 
+from sqlalchemy import String, cast, or_, select
+from app.models.employee import Employee
 from app.features.admin.schemas import UserAccountFilter
 from app.models.audit_log import AuditLog
 from app.models.enums import UserType
@@ -20,7 +22,18 @@ class AdminRepository:
         query = db.query(UserAccount)
 
         if filters.search:
-            query = query.filter(UserAccount.email.ilike(f"%{filters.search.strip()}%"))
+            # Match the email, the employee's name or the account id.
+            term = f"%{filters.search.strip()}%"
+            named = select(Employee.account_id).where(
+                Employee.full_name.ilike(term), Employee.account_id.is_not(None)
+            )
+            query = query.filter(
+                or_(
+                    UserAccount.email.ilike(term),
+                    UserAccount.account_id.in_(named),
+                    cast(UserAccount.account_id, String).ilike(term),
+                )
+            )
 
         if filters.user_type:
             query = query.filter(UserAccount.user_type == filters.user_type)

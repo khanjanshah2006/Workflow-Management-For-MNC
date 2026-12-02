@@ -755,3 +755,22 @@
 .dt-modal button:focus-visible, .dt-drawer button:focus-visible, .department-teams-page button:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 @keyframes dt-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes dt-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* "+ New department" (HR / Admin) */
+.dt-dept-new { list-style: none; padding: 8px 12px; border-top: 1px solid var(--ws-border); }
+.dt-dept-empty { padding: 16px; display: grid; gap: 10px; color: var(--ws-text-2); font: var(--ws-ui); }
+.dt-dept-empty p { margin: 0; }
+.dt-new-dept-toggle {
+  border: 0; background: none; padding: 4px 0; color: var(--ws-accent);
+  font: var(--ws-caption); cursor: pointer;
+}
+.dt-new-dept-toggle:hover { text-decoration: underline; }
+.dt-new-dept-form { display: grid; gap: 8px; }
+.dt-new-dept-form label { display: grid; gap: 4px; font: var(--ws-caption); color: var(--ws-text-2); }
+.dt-new-dept-form em { font-style: normal; color: var(--ws-text-3); }
+.dt-new-dept-form input, .dt-new-dept-form textarea {
+  border: 1px solid var(--ws-border-control); border-radius: var(--ws-radius-m);
+  background: var(--ws-surface); color: var(--ws-text); padding: 6px 8px; font: var(--ws-ui);
+}
+.dt-new-dept-error { margin: 0; color: var(--ws-danger-fg); font: var(--ws-caption); }
+.dt-new-dept-actions { display: flex; gap: 8px; justify-content: flex-end; }

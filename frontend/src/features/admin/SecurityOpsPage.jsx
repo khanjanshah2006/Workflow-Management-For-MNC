@@ -105,7 +105,7 @@ export function SecurityOpsPage() {
         {/* Top Header Row */}
         <header className="security-header-row">
           <div className="security-header-info">
-            <span className="page-eyebrow">SYSTEM ADMINISTRATION &bull; S9</span>
+            <span className="page-eyebrow">SYSTEM ADMINISTRATION</span>
             <h1 id="security-ops-heading">Security Operations Console</h1>
             <p className="page-description">
               Configure global operational parameters, grant time-bound elevated roles with automated expiry,

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.department import Department
 from app.models.employee import Employee
-from app.models.team import Team
+from app.models.team import Team, TeamMember
 from app.models.user_account import UserAccount
 from app.models.audit_log import AuditLog
 from app.core import roles
@@ -646,6 +646,24 @@ def update_team(
                     type="TEAM_LEAD_ASSIGNED",
                     title="Team Lead Assignment",
                     message=f"You are now team lead of {team.name}",
+                )
+
+        # Tell members when their team gets a new name, so earlier notices
+        # ("You joined <old name>") don't leave them with a name that no longer exists.
+        if team.name != old_data["name"] and team.status == TeamStatus.ACTIVE:
+            member_accounts = (
+                db.query(Employee.account_id)
+                .join(TeamMember, TeamMember.emp_id == Employee.emp_id)
+                .filter(TeamMember.team_id == team.team_id, Employee.account_id.is_not(None))
+                .all()
+            )
+            for (account_id,) in member_accounts:
+                NotificationService.create_notification(
+                    db=db,
+                    user_id=account_id,
+                    type="TEAM_MEMBER_ADDED",
+                    title="Team renamed",
+                    message=f'Your team "{old_data["name"]}" is now called "{team.name}"',
                 )
 
         # Handle status change to DISBANDED or reactivation to ACTIVE

@@ -91,6 +91,15 @@ def extract_upload_data(upload: Any) -> Tuple[str, bytes, str]:
     raise ValueError(f"Unsupported upload type: {type(upload)}")
 
 
+def upload_limit_mb(db: Session) -> int:
+    """Upload limit in MB: the max_upload_size_mb parameter, capped at MAX_UPLOAD_MB."""
+    from app.core.scope import get_int_param
+
+    ceiling = settings.max_upload_mb
+    value = get_int_param(db, "max_upload_size_mb", ceiling)
+    return max(1, min(value, ceiling))
+
+
 def save_file(
     db: Session,
     purpose: str,
@@ -113,9 +122,10 @@ def save_file(
             detail=f"File type not allowed. Allowed types: {', '.join(sorted(allowed))}",
         )
 
-    # 2. Validate max upload size
-    max_mb = settings.max_upload_mb
-    max_bytes = settings.max_upload_bytes
+    # 2. Validate max upload size. The max_upload_size_mb system parameter sets
+    # the limit; MAX_UPLOAD_MB (deployment config) is the ceiling it can't exceed.
+    max_mb = upload_limit_mb(db)
+    max_bytes = max_mb * 1024 * 1024
     if len(data) > max_bytes:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

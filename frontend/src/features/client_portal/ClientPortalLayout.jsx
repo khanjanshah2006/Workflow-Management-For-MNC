@@ -17,11 +17,9 @@ export default function ClientPortalLayout() {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    try {
-      await logout();
-    } finally {
-      navigate("/login", { replace: true });
-    }
+    // Leave first so the route guard doesn't record this page as "return to".
+    navigate("/login", { replace: true });
+    await logout();
   };
 
   const displayName = user?.full_name || user?.email || "Client User";

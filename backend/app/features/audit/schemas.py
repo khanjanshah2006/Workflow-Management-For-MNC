@@ -17,6 +17,8 @@ class AuditLogResponse(BaseModel):
     new_value: Optional[str] = None
     ip_address: Optional[str] = None
     created_at: datetime
+    actor_email: Optional[str] = None
+    actor_name: Optional[str] = None
 
 
 class AuditLogFilter(BaseModel):

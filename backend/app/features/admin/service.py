@@ -16,6 +16,9 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from fastapi import HTTPException, status
 
+from app.models.employee import Employee
+from app.core.pm_profile import ensure_pm_profile
+from app.core.client_link import link_client_account
 from app.core import roles
 from app.core.audit import write_audit_log
 from app.core.security import hash_password
@@ -58,6 +61,24 @@ def _json_object(value):
         return parsed if isinstance(parsed, dict) else {}
     except (TypeError, ValueError):
         return {}
+
+
+def _employee_names(db: Session, account_ids) -> dict:
+    """Map account_id -> employee full name, for showing names in User Admin."""
+    if not account_ids:
+        return {}
+    rows = db.query(Employee.account_id, Employee.full_name).filter(Employee.account_id.in_(account_ids)).all()
+    return {account_id: full_name for account_id, full_name in rows}
+
+
+def _database_label() -> str:
+    """Which database the app is using, without claiming a plan or features we can't see."""
+    url = (settings.database_url or "").lower()
+    if url.startswith("sqlite"):
+        return "SQLite (local)"
+    if "supabase" in url:
+        return "PostgreSQL (Supabase)"
+    return "PostgreSQL"
 
 class UserNotFoundError(Exception):
     pass
@@ -108,8 +129,14 @@ class AdminService:
         items, total = AdminRepository.list_accounts(db=db, filters=filters)
         total_pages = math.ceil(total / filters.limit) if total > 0 else 0
 
+        names = _employee_names(db, [item.account_id for item in items])
+        responses = []
+        for item in items:
+            row = UserAccountResponse.model_validate(item)
+            row.full_name = names.get(item.account_id)
+            responses.append(row)
         return UserAccountPaginationResponse(
-            items=[UserAccountResponse.model_validate(item) for item in items],
+            items=responses,
             total=total,
             page=filters.page,
             limit=filters.limit,
@@ -143,6 +170,12 @@ class AdminService:
             password_hash=pwd_hash,
             user_type=payload.user_type,
         )
+        # The admin chose this password, so the user must replace it at first sign-in.
+        account.must_change_password = True
+        ensure_pm_profile(db, account)
+        link_client_account(db, account)
+        db.commit()
+        db.refresh(account)
 
         # Audit log creation
         write_audit_log(
@@ -209,6 +242,12 @@ class AdminService:
 
         old_role = user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type)
         updated_user = AdminRepository.update_role(db=db, user=user, new_role=new_role)
+        # A new PM needs a project_manager profile to own projects.
+        pm_created = ensure_pm_profile(db, updated_user) is not None
+        client_linked = link_client_account(db, updated_user) is not None
+        if pm_created or client_linked:
+            db.commit()
+            db.refresh(updated_user)
 
         # Audit log role change
         write_audit_log(
@@ -240,6 +279,8 @@ class AdminService:
         # A reset also clears any lockout; persisted by update_password's commit.
         user.failed_login_count = 0
         user.locked_until = None
+        # The admin chose this password, so the user must replace it at next sign-in.
+        user.must_change_password = True
         pwd_hash = hash_password(new_password)
         AdminRepository.update_password(db=db, user=user, password_hash=pwd_hash)
 
@@ -331,7 +372,8 @@ class AdminService:
         )
 
         overall_status = "HEALTHY"
-        status_details = f"Point-In-Time Recovery (PITR) active. Pool status: {checked_out}/{pool_size} active connections."
+        in_use = f"{checked_out} database connection{'s' if checked_out != 1 else ''} in use (pool size {pool_size})."
+        status_details = f"Database reachable. {in_use}"
         if last_failure and (not last_success or last_failure.created_at > last_success.created_at):
             overall_status = "WARNING"
             status_details += f" Warning: Last backup #{last_failure.backup_id} failed."
@@ -342,7 +384,7 @@ class AdminService:
 
         return BackupStatusResponse(
             status=overall_status,
-            database="Supabase PostgreSQL (Enterprise)",
+            database=_database_label(),
             last_verified_at=datetime.now(timezone.utc),
             active_connections=checked_out,
             details=status_details,
@@ -398,6 +440,12 @@ class AdminService:
 
         # Validate that payload.value conforms to param.value_type
         AdminService.validate_parameter_value(param.value_type, payload.value)
+        if key == "max_upload_size_mb":
+            ceiling = settings.max_upload_mb
+            if not 1 <= int(payload.value) <= ceiling:
+                raise InvalidParameterValueError(
+                    f"max_upload_size_mb must be between 1 and {ceiling} (the server's upload ceiling)."
+                )
 
         old_val = param.value
         updated = AdminRepository.update_system_parameter(

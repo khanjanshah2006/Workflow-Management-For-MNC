@@ -46,13 +46,21 @@ export default function BackupsPanel() {
         <div className="adm-panel-head-text">
           <h2 id="adm-backups-title" className="adm-panel-title">Backups</h2>
           <p className="adm-panel-sub">
-            {scheduled ? "Backups run nightly via GitHub Actions. " : s?.mode ? `Mode: ${s.mode}. ` : ""}Every backup is recorded in the audit log.
+            {scheduled
+              ? "Backups run automatically every night at 02:00 UTC (7:30 AM IST) through GitHub Actions. "
+              : s?.mode
+                ? `Mode: ${s.mode}. `
+                : ""}
+            Every backup is recorded here and in the audit log.
           </p>
         </div>
-        <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => run.mutate()} disabled={run.isPending || scheduled}>
-          <WsIcon name="backup" size={14} />
-          {run.isPending ? "Backing up…" : "Run backup now"}
-        </button>
+        {/* In production backups are scheduled, so there is nothing to run by hand. */}
+        {!scheduled && (
+          <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => run.mutate()} disabled={run.isPending}>
+            <WsIcon name="backup" size={14} />
+            {run.isPending ? "Backing up…" : "Run backup now"}
+          </button>
+        )}
       </div>
 
       {run.isSuccess && (

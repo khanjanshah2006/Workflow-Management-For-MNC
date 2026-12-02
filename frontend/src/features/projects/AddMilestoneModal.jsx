@@ -122,7 +122,7 @@ function AddMilestoneDialog({ onClose, project }) {
       >
         <div className="modal-header">
           <div>
-            <div className="modal-eyebrow">MILESTONE ROADMAP · US-08</div>
+            <div className="modal-eyebrow">MILESTONE ROADMAP</div>
             <h2 id="add-milestone-title" className="modal-title">
               Add Project Milestone
             </h2>

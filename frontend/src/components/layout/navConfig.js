@@ -10,6 +10,21 @@ import {
 
 export { ROLES, INTERNAL_ROLES, PLATFORM_ADMINS, IT_STAFF, getHomeRouteForRole };
 
+/** Roles that apply for their own leave (matches the API). */
+export const LEAVE_SELF_SERVICE_ROLES = Object.freeze([
+  ROLES.EMPLOYEE,
+  ROLES.TEAM_LEAD,
+  ROLES.PM,
+  ROLES.HR,
+  ROLES.IT_SUPPORT,
+  ROLES.MNC_EXECUTIVE,
+]);
+
+/** Everyone internal raises IT tickets from "Support"; IT staff work the queue instead. */
+export const SUPPORT_REQUESTER_ROLES = Object.freeze(
+  INTERNAL_ROLES.filter((r) => !IT_STAFF.includes(r))
+);
+
 /**
  * Shared navigation configuration for WorkSphere application.
  *
@@ -62,7 +77,7 @@ export const navConfig = [
     path: "/leave",
     label: "Leave",
     icon: "leave",
-    roles: [ROLES.EMPLOYEE, ROLES.TEAM_LEAD],
+    roles: LEAVE_SELF_SERVICE_ROLES,
   },
   {
     path: "/team-lead/leave",
@@ -93,6 +108,12 @@ export const navConfig = [
     label: "Skill Requests",
     icon: "star",
     roles: [ROLES.HR, ROLES.TEAM_LEAD, ROLES.ADMIN, ROLES.SYSTEM_ADMIN],
+  },
+  {
+    path: "/support",
+    label: "Support",
+    icon: "ticket",
+    roles: SUPPORT_REQUESTER_ROLES,
   },
   {
     path: "/it-support",
@@ -170,4 +191,22 @@ export function filterNavForRole(config, roleOrUser) {
       return normAllowed === normRole;
     });
   });
+}
+
+/**
+ * Whether a role may open a path, judged by the menu: a path under a menu item
+ * the role doesn't have is off limits. Paths not in the menu are allowed (the
+ * route guard still decides). Used to drop a sign-in "return to" page that the
+ * person now signing in can't open (walkthrough bug 40).
+ * @param {string} pathname
+ * @param {string|object} roleOrUser
+ */
+export function canRoleOpenPath(pathname, roleOrUser) {
+  if (!pathname) return false;
+  const matches = navConfig.filter(
+    (item) => item?.path && (pathname === item.path || pathname.startsWith(`${item.path}/`))
+  );
+  if (matches.length === 0) return true;
+  const allowed = filterNavForRole(matches, roleOrUser);
+  return allowed.length > 0;
 }

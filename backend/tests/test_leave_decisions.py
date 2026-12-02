@@ -613,3 +613,18 @@ def test_grouped_conflict_count_covers_each_visible_request(leave_api):
     items = {item["leave_id"]: item for item in response.json()["items"]}
     assert items[first.leave_id]["conflicting_task_count"] == 1
     assert items[second.leave_id]["conflicting_task_count"] == 1
+
+
+def test_leave_summary_reads_like_a_sentence():
+    """Walkthrough bug 48: notifications name the leave type, dates and days."""
+    from datetime import date as _date
+    from types import SimpleNamespace as _NS
+    from app.features.leave.review_service import LeaveReviewService
+
+    lt = _NS(name="Annual Leave")
+    same_month = _NS(start_date=_date(2026, 12, 14), end_date=_date(2026, 12, 16), total_days=3)
+    assert LeaveReviewService._leave_summary(lt, same_month) == "Annual Leave, 14–16 Dec 2026 (3 days)"
+    one_day = _NS(start_date=_date(2026, 12, 14), end_date=_date(2026, 12, 14), total_days=1)
+    assert LeaveReviewService._leave_summary(lt, one_day) == "Annual Leave, 14 Dec 2026 (1 day)"
+    across = _NS(start_date=_date(2026, 12, 30), end_date=_date(2027, 1, 2), total_days=3)
+    assert LeaveReviewService._leave_summary(lt, across) == "Annual Leave, 30 Dec – 2 Jan 2027 (3 days)"

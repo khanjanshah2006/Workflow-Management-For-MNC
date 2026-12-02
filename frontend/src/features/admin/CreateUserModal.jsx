@@ -1,15 +1,8 @@
 import React, { useState } from "react";
+import { ROLE_OPTIONS } from "./roleOptions.js";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
-const AVAILABLE_ROLES = [
-  { value: "EMPLOYEE", label: "Employee" },
-  { value: "PM", label: "Project Manager (PM)" },
-  { value: "ADMIN", label: "System Administrator" },
-  { value: "HR", label: "HR Manager" },
-  { value: "CLIENT", label: "Client" },
-  { value: "IT_SUPPORT", label: "IT Support" },
-  { value: "TEAM_LEAD", label: "Team Lead" },
-];
+const AVAILABLE_ROLES = ROLE_OPTIONS;
 
 export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = false }) => {
   const [email, setEmail] = useState("");

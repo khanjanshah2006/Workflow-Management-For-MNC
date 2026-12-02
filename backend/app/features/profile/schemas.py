@@ -1,7 +1,8 @@
+import re
 from datetime import date, datetime
 from typing import Optional, List
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import field_validator, BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.enums import (
     CommonStatus,
@@ -31,6 +32,13 @@ class ManagerInfo(BaseModel):
     designation: str
 
 
+class TeamInfo(BaseModel):
+    """A team the employee belongs to, with its lead."""
+    team_id: int
+    name: str
+    lead_name: Optional[str] = None
+
+
 class ProfileResponse(BaseModel):
     """Detailed employee profile response."""
     model_config = ConfigDict(from_attributes=True)
@@ -48,11 +56,25 @@ class ProfileResponse(BaseModel):
     manager: Optional[ManagerInfo] = None
     emergency_contact: Optional[str] = None
     bio: Optional[str] = None
+    role: Optional[str] = None
+    teams: list[TeamInfo] = Field(default_factory=list)
 
 
 class ProfileUpdateRequest(BaseModel):
     """Editable profile fields for employee self-service (US-03)."""
     phone: Optional[str] = Field(None, max_length=50, description="Contact phone number")
+
+    @field_validator("phone")
+    @classmethod
+    def _phone_has_digits(cls, value: Optional[str]) -> Optional[str]:
+        """Optional, but when given it must look like a phone number (7-15 digits)."""
+        if value is None or not value.strip():
+            return None
+        cleaned = value.strip()
+        digits = sum(ch.isdigit() for ch in cleaned)
+        if not re.fullmatch(r"\+?[0-9\s\-().]+", cleaned) or not 7 <= digits <= 15:
+            raise ValueError("Enter a phone number with 7 to 15 digits, e.g. +91 98765 43210")
+        return cleaned
     address: Optional[str] = Field(None, max_length=255, description="Residential contact address")
     emergency_contact: Optional[str] = Field(None, max_length=100, description="Emergency contact person and number")
     bio: Optional[str] = Field(None, max_length=500, description="Short personal biography")

@@ -20,6 +20,13 @@ import Icon from "../../components/ui/Icon";
  * - Notification deep links through `?request={id}` URL query parameter
  * - Integrated approval, task reallocation, and rejection modals
  */
+
+function formatLocalDate(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value).split("T")[0];
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
 export default function TeamLeaveTriagePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -42,7 +49,7 @@ export default function TeamLeaveTriagePage() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 4500);
+    const timer = setTimeout(() => setToast(null), 8000);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -339,7 +346,8 @@ export default function TeamLeaveTriagePage() {
 
                         <td>
                           <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
-                            {req.applied_at ? String(req.applied_at).split("T")[0] : "—"}
+                            {/* In the viewer's time zone (the stored value is UTC). */}
+                            {req.applied_at ? formatLocalDate(req.applied_at) : "—"}
                           </span>
                         </td>
 

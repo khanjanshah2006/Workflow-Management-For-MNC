@@ -79,7 +79,7 @@ export default function HrHomePage() {
         <h1 className="hr-home-title">{greeting()}{name ? `, ${name}` : ""}</h1>
         <p className="hr-home-sub">
           {active.isSuccess && depts.isSuccess
-            ? `${active.data} active people across ${departments.length} department${departments.length === 1 ? "" : "s"}.`
+            ? `${active.data} active ${active.data === 1 ? "person" : "people"} across ${departments.length} department${departments.length === 1 ? "" : "s"}.`
             : "People, teams and leave policy for the organisation."}
         </p>
       </header>

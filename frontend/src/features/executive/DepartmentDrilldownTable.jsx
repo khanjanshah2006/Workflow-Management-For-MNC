@@ -263,10 +263,8 @@ export default function DepartmentDrilldownTable({ departments = [] }) {
                       </span>
                     </td>
                     <td className="exec-dept-name">
-                      <strong>{dept.dept_name}</strong>
-                      {dept.dept_id === null && (
-                        <span className="exec-unassigned-tag">Unassigned</span>
-                      )}
+                      {/* The no-department bucket is already named "Unassigned"; say it once. */}
+                      <strong>{dept.dept_id === null ? "No department" : dept.dept_name}</strong>
                     </td>
                     <td>{dept.total_projects}</td>
                     <td>{dept.active_projects}</td>

@@ -323,7 +323,8 @@ export default function LeaveConflictDrawer({
                 onClick={() => onApproveClick(leaveRequest, conflictReport)}
                 data-testid="drawer-approve-button"
               >
-                Approve & Reassign
+                {/* Only mention reassigning when there are tasks to hand over. */}
+                {conflictingTasks.length > 0 ? "Approve & reassign" : "Approve"}
               </button>
             </>
           )}
