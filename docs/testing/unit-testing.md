@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-02  
 **Branch:** `test/unit-testing-coverage-97`  
-**Owner:** Group 1 (Unit Testing + Coverage)
+**Owner:** Group 1 (Unit Testing + Coverage)  
+**Contributors:** Divy Modi (`@DivyModi17`), Harshit (`@Harshit28-04`)
 
 ---
 
