@@ -672,3 +672,10 @@ def test_mfa_setup_hides_current_otp_in_production(client, db, monkeypatch):
     assert res.status_code == 200
     assert res.json()["secret"]
     assert res.json()["current_otp"] is None
+
+
+def test_api_docs_offer_a_bearer_token_box(client):
+    """Walkthrough bug 27: /docs Authorize takes a pasted token (works with MFA)."""
+    schemes = client.get("/openapi.json").json()["components"]["securitySchemes"]
+    assert any(s.get("type") == "http" and s.get("scheme") == "bearer" for s in schemes.values())
+    assert client.get("/api/v1/auth/me").status_code == 401

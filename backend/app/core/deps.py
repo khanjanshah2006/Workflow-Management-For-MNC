@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from jose import JWTError
 
@@ -10,7 +10,26 @@ from app.db.session import get_db
 from app.features.auth.repository import AuthRepository
 from app.models.user_account import UserAccount
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+# "Paste a token" bearer scheme. The old OAuth2 password flow made the API page's
+# Authorize dialog post a username/password form to /auth/login, which takes JSON
+# and needs an MFA code for admins, so nobody could authorize there. Sign in through
+# the app or POST /auth/login (+ /auth/mfa/login), then paste the access_token.
+_bearer = HTTPBearer(
+    auto_error=False,
+    scheme_name="BearerToken",
+    description="Paste an access token from POST /api/v1/auth/login (and /auth/mfa/login for admins).",
+)
+
+
+def oauth2_scheme(credentials: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> str:
+    """Return the bearer token, or 401 when there is none (same as before)."""
+    if credentials is None or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return credentials.credentials
 
 
 def _user_from_token(
