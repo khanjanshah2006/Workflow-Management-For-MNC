@@ -31,6 +31,11 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // A password chosen by an admin or HR must be replaced before anything else.
+  if (user?.must_change_password && location.pathname !== "/account/security") {
+    return <Navigate to="/account/security" replace />;
+  }
+
   // Acceptance Criteria: Check permitted roles
   if (allowedRoles && allowedRoles.length > 0) {
     const currentNorm = normalizeRole(role || user?.user_type || user?.role || "");

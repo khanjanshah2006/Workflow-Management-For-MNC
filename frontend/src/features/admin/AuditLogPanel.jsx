@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAuditLogs, exportAuditLogs } from "../../api/adminOpsApi.js";
 import { WsIcon, EmptyState, ErrorState, SkeletonRows } from "../projects/ws/WsUi.jsx";
+import { actorLabel, changeRows, localDayBounds } from "./auditFormat.js";
 
 const ACTIONS = ["", "CREATE", "UPDATE", "DELETE", "LOGIN", "APPROVE", "EXPORT"];
 const PAGE_SIZE = 20;
@@ -13,10 +14,25 @@ function formatTime(value) {
   return d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
-function shortId(value) {
-  if (!value) return "system";
-  const s = String(value);
-  return s.length > 10 ? `${s.slice(0, 8)}…` : s;
+function ChangeList({ value }) {
+  const rows = changeRows(value);
+  if (!rows.length) return <span>—</span>;
+  return (
+    <dl className="adm-diff-list">
+      {rows.map((row, i) => (
+        <React.Fragment key={`${row.label}-${i}`}>
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </React.Fragment>
+      ))}
+    </dl>
+  );
+}
+
+/** Turns the draft form into API filters; dates mean the admin's local days. */
+function toFilters(draft) {
+  const { start_date: from, end_date: to, ...rest } = draft;
+  return { ...rest, ...localDayBounds(from, to) };
 }
 
 /**
@@ -26,7 +42,17 @@ function shortId(value) {
  */
 export default function AuditLogPanel() {
   const [draft, setDraft] = useState({ q: "", action: "", entity_name: "", entity_ref_id: "", start_date: "", end_date: "" });
-  const [filters, setFilters] = useState(draft);
+  const [filters, setFilters] = useState(() => toFilters(draft));
+
+  // Filters apply as they change (typing waits a moment), so there is no
+  // separate step to remember. "Apply" stays for keyboard users.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setFilters(toFilters(draft));
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(id);
+  }, [draft]);
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState(null);
   const [exportState, setExportState] = useState({ busy: false, error: "" });
@@ -45,7 +71,7 @@ export default function AuditLogPanel() {
 
   const apply = (e) => {
     e.preventDefault();
-    setFilters({ ...draft, end_date: draft.end_date ? `${draft.end_date}T23:59:59` : "" });
+    setFilters(toFilters(draft));
     setPage(1);
   };
 
@@ -79,7 +105,7 @@ export default function AuditLogPanel() {
         <label className="adm-search">
           <WsIcon name="search" size={14} />
           <span className="adm-visually-hidden">Search audit events</span>
-          <input type="search" value={draft.q} onChange={set("q")} placeholder="Search events and changes" />
+          <input type="search" value={draft.q} onChange={set("q")} placeholder="Search action, person, IP, module or change" />
         </label>
         <label className="adm-field">
           <span className="adm-field-label">Action</span>
@@ -134,7 +160,7 @@ export default function AuditLogPanel() {
                   <React.Fragment key={log.log_id}>
                     <tr className={isOpen ? "adm-row--open" : ""}>
                       <td className="adm-mono">{formatTime(log.created_at)}</td>
-                      <td className="adm-mono" title={log.account_id || "system"}>{shortId(log.account_id)}</td>
+                      <td title={log.actor_email || log.account_id || "System"}>{actorLabel(log)}</td>
                       <td><span className="adm-action">{log.action}</span></td>
                       <td>{log.entity_name}</td>
                       <td>
@@ -152,8 +178,8 @@ export default function AuditLogPanel() {
                       <tr className="adm-row--open">
                         <td colSpan={6}>
                           <div className="adm-diff">
-                            <div className="adm-diff-before"><span className="adm-diff-label">Before</span><pre>{log.old_value || "—"}</pre></div>
-                            <div className="adm-diff-after"><span className="adm-diff-label">After</span><pre>{log.new_value || "—"}</pre></div>
+                            <div className="adm-diff-before"><span className="adm-diff-label">Before</span><ChangeList value={log.old_value} /></div>
+                            <div className="adm-diff-after"><span className="adm-diff-label">After</span><ChangeList value={log.new_value} /></div>
                           </div>
                         </td>
                       </tr>

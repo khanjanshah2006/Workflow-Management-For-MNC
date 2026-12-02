@@ -36,6 +36,8 @@ class ProjectResponse(BaseModel):
     status: ProjectStatus
     client_id: int
     pm_id: int
+    client_name: Optional[str] = None
+    pm_name: Optional[str] = None
 
 
 class ProjectStatusUpdate(BaseModel):

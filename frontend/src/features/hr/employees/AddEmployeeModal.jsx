@@ -1,9 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createEmployee } from "../../../api/employeesApi.js";
+import { copyText, selectElementText } from "../../../utils/copyText.js";
 import { WsIcon } from "../../projects/ws/WsUi.jsx";
 
-const EMPTY = { full_name: "", email: "", designation: "", dept_id: "", date_of_joining: "", phone: "" };
+const EMPTY = { full_name: "", email: "", designation: "", dept_id: "", date_of_joining: "", phone: "", user_type: "EMPLOYEE" };
+
+/**
+ * Roles HR can give a new person. Admin and System Admin are never offered
+ * (the server refuses them too); clients are added as client companies.
+ */
+export const HR_ASSIGNABLE_ROLES = Object.freeze([
+  { value: "EMPLOYEE", label: "Employee" },
+  { value: "TEAM_LEAD", label: "Team Lead" },
+  { value: "PM", label: "Project Manager" },
+  { value: "HR", label: "HR Manager" },
+  { value: "IT_SUPPORT", label: "IT Support" },
+  { value: "MNC_EXECUTIVE", label: "Executive" },
+]);
 
 function validate(form) {
   const errors = {};
@@ -22,6 +36,8 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
   const [touched, setTouched] = useState(false);
   const [created, setCreated] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const passwordRef = useRef(null);
   const errors = validate(form);
 
   const mutation = useMutation({
@@ -54,6 +70,7 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
       email: form.email.trim(),
       designation: form.designation.trim(),
       date_of_joining: form.date_of_joining,
+      user_type: form.user_type || "EMPLOYEE",
     };
     if (form.dept_id) payload.dept_id = Number(form.dept_id);
     if (form.phone.trim()) payload.phone = form.phone.trim();
@@ -61,12 +78,11 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
   };
 
   const copyPassword = async () => {
-    try {
-      await navigator.clipboard.writeText(created.initial_password);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+    const ok = await copyText(created.initial_password);
+    setCopied(ok);
+    setCopyFailed(!ok);
+    // If the browser blocks copying, select the password so Ctrl+C works.
+    if (!ok) selectElementText(passwordRef.current);
   };
 
   if (created) {
@@ -83,12 +99,17 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
               temporary password. Share it securely. It won't be shown again.
             </p>
             <div className="hr-password-row">
-              <code className="hr-password">{created.initial_password}</code>
+              <code className="hr-password" ref={passwordRef}>{created.initial_password}</code>
               <button type="button" className="wsk-btn wsk-btn--secondary" onClick={copyPassword}>
                 <WsIcon name={copied ? "check" : "report"} size={14} />
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
+            {copyFailed && (
+              <p className="hr-hint" role="alert">
+                This browser blocked copying. The password is selected: press Ctrl+C (Cmd+C on a Mac).
+              </p>
+            )}
           </div>
           <div className="hr-drawer-footer">
             <span className="hr-footer-note">Changes are logged with your name</span>
@@ -130,6 +151,16 @@ export default function AddEmployeeModal({ departments = [], onClose }) {
               <input id="hr-add-title-input" className={`hr-input ${touched && errors.designation ? "hr-input--error" : ""}`} value={form.designation} onChange={set("designation")} />
               {fieldError("designation")}
             </div>
+            <div className="hr-form-row">
+              <label className="hr-label" htmlFor="hr-add-role">Role</label>
+              <select id="hr-add-role" className="hr-input" value={form.user_type} onChange={set("user_type")}>
+                {HR_ASSIGNABLE_ROLES.map((r) => (
+                  <option key={r.value} value={r.value}>{r.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="hr-form-grid">
             <div className="hr-form-row">
               <label className="hr-label" htmlFor="hr-add-dept">Department</label>
               <select id="hr-add-dept" className="hr-input" value={form.dept_id} onChange={set("dept_id")}>

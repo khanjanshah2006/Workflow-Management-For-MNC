@@ -70,7 +70,7 @@ function StatusConfirmationModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-eyebrow">US-36 STATUS TRANSITION</div>
+            <div className="modal-eyebrow">STATUS TRANSITION</div>
             <h2 id="confirm-status-title" className="modal-title">
               Confirm Status Change
             </h2>
@@ -386,12 +386,12 @@ export default function ProjectDetailPage() {
           <div className="metric-box">
             <span className="metric-box-label">PROJECT MANAGER</span>
             <strong className="metric-box-val">
-              {project.pm_id ? `PM #${project.pm_id}` : "Unassigned"}
+              {project.pm_name || (project.pm_id ? `PM #${project.pm_id}` : "Unassigned")}
             </strong>
           </div>
           <div className="metric-box">
             <span className="metric-box-label">COMMISSIONING CLIENT</span>
-            <strong className="metric-box-val">Client #{project.client_id}</strong>
+            <strong className="metric-box-val">{project.client_name || `Client #${project.client_id}`}</strong>
           </div>
         </div>
       </div>

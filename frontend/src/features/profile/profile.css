@@ -1112,3 +1112,5 @@
   font-style: italic;
   max-width: 260px;
 }
+
+.profile-readonly-note { font: var(--ws-caption); color: var(--ws-text-2); }

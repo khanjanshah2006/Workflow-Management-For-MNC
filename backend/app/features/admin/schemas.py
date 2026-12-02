@@ -12,6 +12,9 @@ class UserAccountResponse(BaseModel):
     email: EmailStr
     user_type: UserType
     is_active: bool
+    is_mfa_enabled: bool = False
+    must_change_password: bool = False
+    full_name: Optional[str] = None
     last_login_at: Optional[datetime] = None
     created_at: datetime
 

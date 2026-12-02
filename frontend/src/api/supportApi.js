@@ -132,7 +132,8 @@ export function normalizeTicket(raw) {
     reporter_id: raw.reporter_id || "",
     reporter_name: raw.reporter_name || raw.reporter?.full_name || (raw.reporter_id ? `Employee #${String(raw.reporter_id).slice(0, 8)}` : "Employee"),
     reporter_email: raw.reporter_email || raw.reporter?.email || "",
-    reporter_department: raw.reporter_department || raw.reporter?.department || "General",
+    // No made-up "General": empty when the reporter has no department.
+    reporter_department: raw.reporter_department || raw.reporter?.department || "",
     assigned_to: raw.assigned_to || null,
     assigned_to_emp_id: raw.assigned_to || raw.assigned_to_emp_id || raw.assignee?.emp_id || null,
     assignee_name: raw.assignee_name || raw.assignee?.full_name || (raw.assigned_to ? "IT Specialist" : null),

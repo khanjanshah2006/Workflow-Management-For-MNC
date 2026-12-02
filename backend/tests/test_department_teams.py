@@ -986,3 +986,17 @@ def test_reactivate_disbanded_team_promotes_lead(client, test_setup, db_session)
     account = db_session.query(UserAccount).filter(UserAccount.account_id == lead_acc_id).first()
     assert account.user_type == UserType.TEAM_LEAD
 
+
+
+def test_renaming_a_team_notifies_its_members(client, db_session, test_setup):
+    """Walkthrough bug 43: members learn the new team name."""
+    dept_id = test_setup["dept1_id"]
+    res = client.post(
+        f"/api/v1/departments/{dept_id}/teams",
+        json={"name": "Platform Squad", "lead_emp_id": test_setup["emp1_id"], "member_emp_ids": []},
+        headers=test_setup["hr_headers"],
+    )
+    team_id = res.json()["team_id"]
+    client.put(f"/api/v1/teams/{team_id}", json={"name": "Bunch of Engineers"}, headers=test_setup["hr_headers"])
+    messages = [n.message for n in db_session.query(Notification).all()]
+    assert any('"Platform Squad" is now called "Bunch of Engineers"' in m for m in messages)

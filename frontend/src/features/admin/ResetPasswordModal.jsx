@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { copyText } from "../../utils/copyText.js";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
 export const ResetPasswordModal = ({
@@ -12,12 +13,15 @@ export const ResetPasswordModal = ({
     return "TempPass#" + Math.floor(100000 + Math.random() * 900000);
   });
   const [isCopied, setIsCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [isResetDone, setIsResetDone] = useState(false);
 
   if (!isOpen || !user) return null;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(newPassword);
+  const handleCopy = async () => {
+    const ok = await copyText(newPassword);
+    setCopyFailed(!ok);
+    if (!ok) return;
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
   };
@@ -109,6 +113,11 @@ export const ResetPasswordModal = ({
                 >
                   {isCopied ? "Copied!" : "Copy"}
                 </button>
+                {copyFailed && (
+                  <span role="alert" style={{ fontSize: "12px", color: "var(--ws-danger-fg)" }}>
+                    Copying is blocked here. Select the password and press Ctrl+C.
+                  </span>
+                )}
               </div>
             </div>
 

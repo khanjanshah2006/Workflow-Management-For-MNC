@@ -1,19 +1,10 @@
 import React from "react";
+import { ROLE_LABELS } from "./roleOptions.js";
 import { normalizeRole } from "../../hooks/useAuth";
 import { formatLockedUntil } from "./lockState";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
-const ROLE_DISPLAY_NAMES = {
-  ADMIN: "System Admin",
-  SYSTEM_ADMIN: "System Admin",
-  PM: "Project Manager",
-  EMPLOYEE: "Employee",
-  HR: "HR",
-  CLIENT: "Client",
-  IT_SUPPORT: "IT Support",
-  TEAM_LEAD: "Team Lead",
-  MNC_EXECUTIVE: "MNC Executive",
-};
+const ROLE_DISPLAY_NAMES = ROLE_LABELS;
 
 export const UserTable = ({
   users = [],
@@ -103,12 +94,15 @@ export const UserTable = ({
                         flexShrink: 0,
                       }}
                     >
-                      {user.email ? user.email.charAt(0).toUpperCase() : "U"}
+                      {(user.full_name || user.email || "U").charAt(0).toUpperCase()}
                     </div>
                     <div>
                       <div style={{ fontWeight: "600", color: "var(--ws-text)", fontSize: "13.5px" }}>
-                        {user.email}
+                        {user.full_name || user.email}
                       </div>
+                      {user.full_name && (
+                        <div style={{ color: "var(--ws-text-2)", fontSize: "12px" }}>{user.email}</div>
+                      )}
                       {isSelf && (
                         <span
                           style={{

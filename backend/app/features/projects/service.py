@@ -11,6 +11,7 @@ from app.models.client import Client
 from app.models.employee import Employee
 from app.models.department import Department
 from app.models.enums import ProjectStatus, TeamStatus, UserType, AuditAction, MilestoneStatus, CommonStatus
+from app.core.pm_profile import ensure_pm_profile
 from app.core import roles
 from app.core.audit import write_audit_log
 from app.core.notification_types import PROJECT_ASSIGNED
@@ -154,6 +155,9 @@ class ProjectService:
         # Otherwise resolve from current_user
         pm = ProjectRepository.get_pm_by_account_id(db, current_user.account_id)
         if not pm:
+            # PMs created before profiles were made automatically get one now.
+            pm = ensure_pm_profile(db, current_user)
+        if not pm:
             raise ProjectManagerNotFoundError(f"Account {current_user.account_id}")
         return pm.pm_id
 
@@ -286,7 +290,13 @@ class ProjectService:
         project = ProjectRepository.get_project_by_id(db, project_id)
         if not project:
             raise ProjectNotFoundError(project_id)
-        return ProjectResponse.model_validate(project)
+        response = ProjectResponse.model_validate(project)
+        # Names for the project header (it used to show "PM #1" and "Client #1").
+        client = ProjectRepository.get_client_by_id(db, project.client_id)
+        pm = ProjectRepository.get_pm_by_id(db, project.pm_id)
+        response.client_name = client.company_name if client else None
+        response.pm_name = pm.full_name if pm else None
+        return response
 
     @staticmethod
     def update_project_status(

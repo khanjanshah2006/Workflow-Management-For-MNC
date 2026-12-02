@@ -36,7 +36,7 @@ import {
   MAX_FILE_SIZE_BYTES,
   openDeliverable,
 } from "../src/api/tasksApi.js";
-import { apiClient } from "../src/api/client.js";
+import { apiClient, setStoredToken } from "../src/api/client.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -889,6 +889,8 @@ describe("9. Task Submission & Deliverable Validation (submitTask & US-11)", () 
       setItem: () => {},
       removeItem: () => {},
     };
+    // The access token lives in memory only (never in localStorage)
+    setStoredToken("jwt-bearer-test-token-789");
 
     globalThis.fetch = async (url, options) => {
       capturedUrl = url;
@@ -1786,6 +1788,8 @@ describe("16. Authenticated Deliverable Downloads & openDeliverable (Issue #162)
       setItem: () => {},
       removeItem: () => {},
     };
+    // The access token lives in memory only (never in localStorage)
+    setStoredToken("jwt-test-bearer-token");
 
     await openDeliverable("/api/v1/tasks/42/submissions/5/file", "fallback.pdf");
 

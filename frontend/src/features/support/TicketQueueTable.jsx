@@ -293,7 +293,7 @@ export default function TicketQueueTable({
                         {ticket.reporter_name || "Employee"}
                       </span>
                       <span className="requester-dept">
-                        {ticket.reporter_department || ticket.reporter_email || "General"}
+                        {ticket.reporter_department || ticket.reporter_email || "No department"}
                       </span>
                     </div>
                   </td>

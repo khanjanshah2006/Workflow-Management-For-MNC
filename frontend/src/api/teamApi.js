@@ -90,6 +90,18 @@ export const teamApi = {
 // ==========================================
 
 /**
+ * Create a department (HR / Admin).
+ * POST /api/v1/departments { name, description? }
+ * @param {{ name: string, description?: string }} payload
+ */
+export async function createDepartment({ name, description }) {
+  return apiClient.post("/api/v1/departments", {
+    name: name.trim(),
+    ...(description && description.trim() ? { description: description.trim() } : {}),
+  });
+}
+
+/**
  * Fetch all departments.
  * GET /api/v1/departments?limit=100
  * @returns {Promise<Array>}

@@ -23,6 +23,7 @@ export default function MySkillRequestsList({
   isError = false,
   error = null,
   onRefresh,
+  onResubmit,
 }) {
   const getActionBadgeClass = (action) => {
     switch (action?.toUpperCase()) {
@@ -116,6 +117,7 @@ export default function MySkillRequestsList({
                 <th>Status</th>
                 <th>Reviewer Remarks</th>
                 <th>Submitted Date</th>
+                {onResubmit && <th><span className="sr-only">Actions</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -163,6 +165,20 @@ export default function MySkillRequestsList({
                         {formatSkillDate(req.created_at)}
                       </span>
                     </td>
+                    {onResubmit && (
+                      <td>
+                        {status === "REJECTED" && action !== SKILL_ACTIONS.REMOVE && (
+                          <button
+                            type="button"
+                            className="btn-secondary skill-resubmit-btn"
+                            onClick={() => onResubmit(req)}
+                            aria-label={`Resubmit ${skillName}`}
+                          >
+                            Resubmit
+                          </button>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 );
               })}

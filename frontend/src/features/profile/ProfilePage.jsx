@@ -10,6 +10,22 @@ import {
 } from "../skills/skillRequestUtils";
 import "./profile.css";
 import Icon from "../../components/ui/Icon";
+import {
+  isMissingEmployeeProfileError,
+  shouldRetryProfileQuery,
+  buildAccountFallbackSummary,
+} from "./profileState";
+
+const ROLE_NAMES = {
+  EMPLOYEE: "Employee",
+  TEAM_LEAD: "Team Lead",
+  PM: "Project Manager",
+  HR: "HR Manager",
+  IT_SUPPORT: "IT Support",
+  MNC_EXECUTIVE: "Executive",
+  ADMIN: "Admin",
+  SYSTEM_ADMIN: "System Admin",
+};
 
 /**
  * Validates telephone number according to international and domestic standards (E.164).
@@ -19,18 +35,15 @@ import Icon from "../../components/ui/Icon";
  * @returns {string|null} Error message or null if valid
  */
 export function validatePhoneNumber(phone) {
-  if (phone === null || phone === undefined) {
-    return "Phone number is required.";
-  }
+  // Phone is optional: people can save a bio or emergency contact without one.
+  if (phone === null || phone === undefined) return null;
   const str = String(phone).trim();
-  if (!str) {
-    return "Phone number is required.";
-  }
+  if (!str) return null;
 
   // Basic format check (only allows digits, +, spaces, hyphens, parentheses, and dots)
   const phonePattern = /^\+?[0-9\s\-().]{7,25}$/;
   if (!phonePattern.test(str)) {
-    return "Please enter a valid phone number (e.g. +1 555-123-4567).";
+    return "Please enter a valid phone number (e.g. +91 98765 43210).";
   }
 
   // Count raw digits (must be 7-15 digits per ITU E.164 standard)
@@ -151,7 +164,7 @@ export default function ProfilePage() {
   } = useQuery({
     queryKey: ["profile", "me"],
     queryFn: profileApi.getMyProfile,
-    retry: 1,
+    retry: shouldRetryProfileQuery,
   });
 
   // Synchronize form data when profile loads or updates (only when not actively editing)
@@ -245,6 +258,22 @@ export default function ProfilePage() {
     }
     return ids;
   }, [skillRequests]);
+
+  // Reopen a rejected proposal with its earlier values (walkthrough bug 55).
+  const handleResubmit = (req) => {
+    const action = String(req.action || "").toUpperCase();
+    const prior = {
+      skill_id: req.skill_id,
+      name: req.skill_name || req.proposed_skill_name,
+      proposed_skill_name: req.proposed_skill_name || req.skill_name || "",
+      proficiency: req.proficiency,
+      years_of_experience: req.years_of_experience,
+      resubmit: true,
+    };
+    setSkillModalMode(action === "UPDATE" ? "UPDATE" : "ADD");
+    setSelectedSkillForModal(prior);
+    setIsSkillModalOpen(true);
+  };
 
   const handleAddSkillClick = () => {
     setSkillModalMode("ADD");
@@ -423,6 +452,10 @@ export default function ProfilePage() {
     );
   }
 
+  const isMissingProfile =
+    !isLoading && ((isError && isMissingEmployeeProfileError(error)) || (!isError && !profile));
+  const accountSummary = buildAccountFallbackSummary(user);
+
   const departmentName =
     (typeof profile?.department === "string" ? profile.department : null) ||
     profile?.department?.name ||
@@ -500,8 +533,8 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Error State with Retry (Non-401 errors) */}
-      {!isLoading && isError && (
+      {/* Error State with Retry (Non-401 / Non-404 errors) */}
+      {!isLoading && isError && !isMissingEmployeeProfileError(error) && (
         <div className="profile-error-banner" role="alert">
           <div className="profile-error-banner-content">
             <span className="profile-error-banner-icon" aria-hidden="true"><Icon name="risk" size={14} /></span>
@@ -522,21 +555,127 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Empty State */}
-      {!isLoading && !isError && !profile && (
-        <div className="placeholder-panel">
-          <div className="placeholder-symbol"><Icon name="person" size={14} /></div>
-          <h2>No Profile Record Found</h2>
-          <p>We could not find an employee profile associated with your account.</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => refetch()}
-            style={{ marginTop: 16 }}
-          >
-            Refresh
-          </button>
-        </div>
+      {/* Account-Only Fallback State (Accounts created without a linked HR Employee row) */}
+      {isMissingProfile && (
+        <>
+          <div className="profile-hero-card">
+            <div className="profile-hero-identity">
+              <div className="profile-avatar-large" aria-hidden="true">
+                {accountSummary.initials}
+              </div>
+              <div className="profile-hero-details">
+                <h2>{accountSummary.displayName}</h2>
+                <div className="profile-hero-sub">
+                  <span>{accountSummary.roleLabel}</span>
+                  <span className="profile-hero-sub-sep" aria-hidden="true">•</span>
+                  <span>{accountSummary.email}</span>
+                </div>
+                <div className="profile-badges-row">
+                  <span
+                    className={`profile-status-badge ${
+                      accountSummary.isActive ? "profile-status-active" : "profile-status-inactive"
+                    }`}
+                  >
+                    <span className="profile-status-dot" aria-hidden="true" />
+                    {accountSummary.isActive ? "ACTIVE" : "INACTIVE"}
+                  </span>
+                  <span className="profile-code-chip" title="No HR employee record linked">
+                    Account Only
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-hero-actions">
+              <Link to="/account/security" className="btn-secondary" style={{ textDecoration: "none" }}>
+                <span aria-hidden="true"><Icon name="shield" size={14} /></span> Security Settings
+              </Link>
+              {accountSummary.isAdmin && (
+                <Link to="/admin/users" className="btn-primary" style={{ textDecoration: "none" }}>
+                  <span aria-hidden="true"><Icon name="key" size={14} /></span> User Admin
+                </Link>
+              )}
+              {accountSummary.isHr && (
+                <Link to="/hr/employees" className="btn-primary" style={{ textDecoration: "none" }}>
+                  <span aria-hidden="true"><Icon name="people" size={14} /></span> Employees
+                </Link>
+              )}
+              {!accountSummary.isAdmin && !accountSummary.isHr && (
+                <Link to="/dashboard" className="btn-primary" style={{ textDecoration: "none" }}>
+                  <span aria-hidden="true"><Icon name="home" size={14} /></span> Dashboard
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="profile-sections-grid">
+            <div className="profile-card">
+              <div className="profile-card-header">
+                <div className="profile-card-title-group">
+                  <h3>
+                    <span aria-hidden="true"><Icon name="shield" size={14} /></span> Account Information
+                  </h3>
+                  <p className="profile-card-subtitle">
+                    Managed by System Administration
+                  </p>
+                </div>
+                <span className="profile-readonly-note">Set by an administrator</span>
+              </div>
+
+              <div className="profile-card-body">
+                <div className="profile-field">
+                  <label className="profile-field-label">Corporate Email</label>
+                  <div className="profile-field-readonly-box">
+                    <span>{accountSummary.email}</span>
+                    <span className="profile-field-readonly-tag">Login ID</span>
+                  </div>
+                </div>
+
+                <div className="profile-field">
+                  <label className="profile-field-label">System Role</label>
+                  <div className="profile-field-readonly-box">
+                    <span>{accountSummary.roleLabel}</span>
+                    <span className="profile-field-readonly-tag">{accountSummary.roleCode}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="profile-card">
+              <div className="profile-card-header">
+                <div className="profile-card-title-group">
+                  <h3>
+                    <span aria-hidden="true"><Icon name="person" size={14} /></span> Employee Record Status
+                  </h3>
+                  <p className="profile-card-subtitle">
+                    HR Directory &amp; Organizational Assignment
+                  </p>
+                </div>
+              </div>
+
+              <div className="profile-card-body">
+                <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.6, color: "var(--ws-text-2)" }}>
+                  This login account is active, but it does not have a linked HR employee profile yet
+                  (for example, accounts provisioned directly through User Administration).
+                </p>
+                <p style={{ margin: 0, fontSize: "13.5px", lineHeight: 1.6, color: "var(--ws-text-2)" }}>
+                  Contact Human Resources if you need an employee code, department assignment, or self-service
+                  skill &amp; contact fields enabled for this account.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    onClick={() => refetch()}
+                    disabled={isFetching}
+                  >
+                    {isFetching ? "Checking..." : "↻ Check Again"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
       )}
 
       {/* Main Profile View & Edit Form */}
@@ -571,19 +710,9 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Edit Profile Toggle Button (Requirement 2) */}
-            <div className="profile-hero-actions">
-              {!isEditing ? (
-                <button
-                  type="button"
-                  id="edit-profile-btn"
-                  className="btn-primary"
-                  onClick={handleStartEdit}
-                  aria-label="Edit personal contact information"
-                >
-                  <span aria-hidden="true"><Icon name="settings" size={14} /></span> Edit Profile
-                </button>
-              ) : (
+            {/* Editing starts from the "Edit" button on the contact card; this only cancels. */}
+            {isEditing && (
+              <div className="profile-hero-actions">
                 <button
                   type="button"
                   className="btn-secondary"
@@ -592,8 +721,8 @@ export default function ProfilePage() {
                 >
                   Cancel Editing
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Form wrapper for editable fields */}
@@ -612,9 +741,7 @@ export default function ProfilePage() {
                       Managed by Human Resources & Administration
                     </p>
                   </div>
-                  <span className="profile-readonly-badge" title="These fields cannot be self-edited">
-                    <span aria-hidden="true"><Icon name="lock" size={14} /></span> Read-only
-                  </span>
+                  <span className="profile-readonly-note">Set by HR</span>
                 </div>
 
                 <div className="profile-card-body">
@@ -629,7 +756,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{profile.emp_code}</span>
-                      <span className="profile-field-readonly-tag">System ID</span>
                     </div>
                   </div>
 
@@ -644,7 +770,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{departmentName}</span>
-                      <span className="profile-field-readonly-tag">Assigned</span>
                     </div>
                   </div>
 
@@ -659,7 +784,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{profile.designation || "—"}</span>
-                      <span className="profile-field-readonly-tag">Official</span>
                     </div>
                   </div>
 
@@ -674,7 +798,30 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{formatJoiningDate(profile.date_of_joining)}</span>
-                      <span className="profile-field-readonly-tag">Employment Start</span>
+                    </div>
+                  </div>
+
+                  {/* Role, teams and who they report to */}
+                  <div className="profile-field">
+                    <span className="profile-field-label">Role</span>
+                    <div className="profile-field-readonly-box" aria-readonly="true">
+                      <span>{ROLE_NAMES[profile.role] || profile.role || "—"}</span>
+                    </div>
+                  </div>
+                  <div className="profile-field">
+                    <span className="profile-field-label">Team</span>
+                    <div className="profile-field-readonly-box" aria-readonly="true">
+                      <span>
+                        {Array.isArray(profile.teams) && profile.teams.length
+                          ? profile.teams.map((t) => t.name).join(", ")
+                          : "Not in a team yet"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="profile-field">
+                    <span className="profile-field-label">Reports to</span>
+                    <div className="profile-field-readonly-box" aria-readonly="true">
+                      <span>{profile.manager?.full_name || "—"}</span>
                     </div>
                   </div>
 
@@ -689,7 +836,6 @@ export default function ProfilePage() {
                       aria-readonly="true"
                     >
                       <span>{profile.email}</span>
-                      <span className="profile-field-readonly-tag">Corporate SSO</span>
                     </div>
                   </div>
                 </div>
@@ -736,7 +882,7 @@ export default function ProfilePage() {
                           name="phone"
                           type="tel"
                           className={`profile-input ${fieldErrors.phone ? "profile-input-error" : ""}`}
-                          placeholder="+1 555-123-4567"
+                          placeholder="+91 98765 43210"
                           value={formData.phone}
                           onChange={handleChange}
                           disabled={updateMutation.isPending}
@@ -752,7 +898,7 @@ export default function ProfilePage() {
                             </span>
                           ) : (
                             <span id="phone-hint-msg" className="profile-field-hint">
-                              Include country code if applicable (e.g. +1 555-123-4567)
+                              Optional. Include the country code, e.g. +91 98765 43210
                             </span>
                           )}
                         </div>
@@ -773,7 +919,6 @@ export default function ProfilePage() {
                             </span>
                           )}
                         </span>
-                        <span className="profile-field-readonly-tag">Primary Voice</span>
                       </div>
                     )}
                   </div>
@@ -792,7 +937,7 @@ export default function ProfilePage() {
                           className={`profile-input ${
                             fieldErrors.emergency_contact ? "profile-input-error" : ""
                           }`}
-                          placeholder="e.g. Jane Doe (Spouse) +1 555-987-6543"
+                          placeholder="e.g. Asha Iyer (Mother) +91 98765 43210"
                           value={formData.emergency_contact}
                           onChange={handleChange}
                           disabled={updateMutation.isPending}
@@ -829,7 +974,6 @@ export default function ProfilePage() {
                             </span>
                           )}
                         </span>
-                        <span className="profile-field-readonly-tag">Emergency</span>
                       </div>
                     )}
                   </div>
@@ -878,7 +1022,7 @@ export default function ProfilePage() {
                           <span>{profile.bio}</span>
                         ) : (
                           <span style={{ color: "var(--ws-text-3)", fontStyle: "italic" }}>
-                            No biography provided yet. Click "Edit Profile" to add one.
+                            No biography provided yet. Click "Edit" to add one.
                           </span>
                         )}
                       </div>
@@ -1073,6 +1217,7 @@ export default function ProfilePage() {
               isError={isErrorSkillRequests}
               error={skillRequestsError}
               onRefresh={refetchSkillRequests}
+              onResubmit={handleResubmit}
             />
           </div>
 

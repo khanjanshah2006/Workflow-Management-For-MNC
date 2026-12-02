@@ -58,28 +58,67 @@ export function getStoredToken() {
       const active = activeTokenGetter();
       if (active) return active;
     } catch {
-      // Fallback to storage/memory
+      // Fallback to memory
     }
   }
-  if (typeof localStorage === "undefined") return inMemoryToken;
+  return inMemoryToken;
+}
+
+/**
+ * Keeps the access token in memory only. It is never written to localStorage or
+ * sessionStorage, so a script injected into the page can't read it from storage.
+ * After a reload the session is restored from the HttpOnly refresh cookie
+ * (see restoreSessionFromCookie).
+ */
+export function setStoredToken(token) {
+  inMemoryToken = token || "";
+}
+
+// Older builds kept the token in localStorage; remove any copy left behind.
+if (typeof localStorage !== "undefined") {
   try {
-    return localStorage.getItem("wms_access_token") || inMemoryToken;
+    localStorage.removeItem("wms_access_token");
   } catch {
-    return inMemoryToken;
+    // Ignore restricted storage
   }
 }
 
-export function setStoredToken(token) {
-  inMemoryToken = token || "";
-  if (typeof localStorage === "undefined") return;
+/**
+ * Silently asks for a new access token using the HttpOnly refresh cookie.
+ * Unlike the 401 retry path it never redirects: it resolves to the token, or
+ * null when there is no valid session (e.g. on a fresh visit or after sign-out).
+ * @returns {Promise<string|null>}
+ */
+export async function restoreSessionFromCookie() {
   try {
-    if (token) {
-      localStorage.setItem("wms_access_token", token);
-    } else {
-      localStorage.removeItem("wms_access_token");
-    }
+    const res = await fetch(`${BASE_URL}/api/v1/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const token = data?.access_token || null;
+    if (token) setStoredToken(token);
+    return token;
   } catch {
-    // Ignore storage quota / restricted environments
+    return null;
+  }
+}
+
+/**
+ * Tells the server to clear the refresh cookie without making the caller wait.
+ * keepalive lets the request finish even if the page navigates away.
+ */
+export function sendLogoutBeacon() {
+  try {
+    fetch(`${BASE_URL}/api/v1/auth/logout`, {
+      method: "POST",
+      credentials: "include",
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Ignore: the local session is already cleared
   }
 }
 

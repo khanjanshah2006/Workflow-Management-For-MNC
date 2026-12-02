@@ -16,6 +16,7 @@ from app.features.auth.schemas import (
     MfaLoginRequest,
     MfaStatusResponse,
     MeResponse,
+    ChangePasswordRequest,
 )
 from app.features.auth.service import AuthService
 from app.models.user_account import UserAccount
@@ -165,6 +166,31 @@ def get_me(
     Returns the authenticated account plus emp_id, team ids, and active elevated roles.
     """
     return AuthService.get_me_info(db=db, user=current_user)
+
+
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_200_OK,
+    summary="Change your own password",
+)
+def change_password(
+    payload: ChangePasswordRequest,
+    request: Request,
+    current_user: UserAccount = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """
+    Replaces the signed-in user's password after checking the current one.
+    Also clears a forced change set by an admin or HR.
+    """
+    AuthService.change_password(
+        db=db,
+        user=current_user,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+        ip_address=request.client.host if request.client else None,
+    )
+    return {"message": "Password changed."}
 
 
 @router.get(

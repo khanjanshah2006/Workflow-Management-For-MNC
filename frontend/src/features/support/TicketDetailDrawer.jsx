@@ -68,11 +68,20 @@ function ActivityTimelineItem({ activity, isReporter }) {
     REOPENED: { icon: "refresh", class: "node-status", label: "Ticket Reopened" },
   };
 
-  const config = nodeIcons[action] || {
+  // A status change names the new state, e.g. "Ticket Resolved (in progress → resolved)".
+  const fmtStatus = (v) => String(v || "").replace(/_/g, " ").toLowerCase();
+  const newStatus = String(activity.new_status || "").toUpperCase();
+  const statusNode = action === "STATUS_CHANGED" && nodeIcons[newStatus] ? nodeIcons[newStatus] : null;
+  const base = statusNode || nodeIcons[action] || {
     icon: "pin",
     class: "node-status",
     label: action.replace("_", " "),
   };
+  const transition =
+    action === "STATUS_CHANGED" && activity.old_status && activity.new_status && activity.old_status !== activity.new_status
+      ? ` (${fmtStatus(activity.old_status)} → ${fmtStatus(activity.new_status)})`
+      : "";
+  const config = { ...base, label: `${base.label}${transition}` };
 
   return (
     <div className="timeline-item">

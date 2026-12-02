@@ -4,6 +4,10 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from sqlalchemy.orm import aliased
+from app.models.team import Team, TeamMember
+from app.models.enums import TeamStatus
+from app.features.profile.schemas import TeamInfo
 from app.core import roles, scope
 from app.core.audit import write_audit_log
 from app.core.notification_types import SKILL_REQUEST_CREATED, SKILL_REQUEST_DECIDED
@@ -67,7 +71,32 @@ class ProfileService:
             manager=manager_info,
             emergency_contact=getattr(employee, "emergency_contact", None),
             bio=getattr(employee, "bio", None),
+            role=cls._role_of(db, employee),
+            teams=cls._teams_of(db, employee),
         )
+
+    @staticmethod
+    def _role_of(db: Session, employee: Employee) -> Optional[str]:
+        if not employee.account_id:
+            return None
+        account = db.get(UserAccount, employee.account_id)
+        if account is None:
+            return None
+        return account.user_type.value if hasattr(account.user_type, "value") else str(account.user_type)
+
+    @staticmethod
+    def _teams_of(db: Session, employee: Employee) -> list[TeamInfo]:
+        """Active teams the employee is in (department or project), with each lead's name."""
+        Lead = aliased(Employee)
+        rows = (
+            db.query(Team.team_id, Team.name, Lead.full_name)
+            .join(TeamMember, TeamMember.team_id == Team.team_id)
+            .outerjoin(Lead, Lead.emp_id == Team.lead_emp_id)
+            .filter(TeamMember.emp_id == employee.emp_id, Team.status == TeamStatus.ACTIVE)
+            .order_by(Team.name)
+            .all()
+        )
+        return [TeamInfo(team_id=t, name=n, lead_name=lead) for t, n, lead in rows]
 
     @classmethod
     def get_my_profile(cls, db: Session, current_user: UserAccount) -> ProfileResponse:

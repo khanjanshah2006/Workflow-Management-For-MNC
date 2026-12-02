@@ -36,6 +36,7 @@ import PMRiskDashboardPage from "./features/project_manager/PMRiskDashboardPage"
 import ExecutiveConsolePage from "./features/executive/ExecutiveConsolePage";
 import SkillRequestQueuePage from "./features/skills/SkillRequestQueuePage";
 import { ROUTES } from "./routes.js";
+import { LEAVE_SELF_SERVICE_ROLES } from "./components/layout/navConfig.js";
 import ClientPortalLayout from "./features/client_portal/ClientPortalLayout";
 import ClientProjectListPage from "./features/client_portal/ClientProjectListPage";
 import ClientProjectDetailPage from "./features/client_portal/ClientProjectDetailPage";
@@ -51,7 +52,11 @@ import {
 } from "./auth/session";
 import "./App.css";
 
-const queryClient = new QueryClient();
+// Data stays fresh for 15 s, so a page that re-mounts while the session settles
+// doesn't fire the same request several times. Saves still invalidate explicitly.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 15 * 1000 } },
+});
 
 function RootRedirect() {
   const { isAuthenticated, role, isLoading } = useAuth();
@@ -338,7 +343,7 @@ function App() {
                 <Route
                   path="/leave"
                   element={
-                    <ProtectedRoute allowedRoles={[ROLES.EMPLOYEE, ROLES.TEAM_LEAD]}>
+                    <ProtectedRoute allowedRoles={LEAVE_SELF_SERVICE_ROLES}>
                       <LeaveDashboardPage />
                     </ProtectedRoute>
                   }

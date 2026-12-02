@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 from uuid import UUID
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import Request, APIRouter, Depends, Query, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -69,6 +69,7 @@ def get_audit_logs(
     description="Stream filtered audit records as a CSV file download.",
 )
 def export_audit_logs(
+    request: Request,
     account_id: Optional[UUID] = Query(None, description="Filter by user account UUID"),
     entity_name: Optional[str] = Query(None, description="Filter by entity name"),
     action: Optional[AuditAction] = Query(None, description="Filter by action"),
@@ -103,11 +104,12 @@ def export_audit_logs(
     # Record sensitive export action in audit log
     write_audit_log(
         db=db,
-        action=AuditAction.UPDATE,
+        action=AuditAction.EXPORT,
         entity_name="AUDIT_LOG",
         entity_ref_id=filename,
         account_id=current_user.account_id,
         new_value={"action": "export_csv", "filters": filters.model_dump(mode="json", exclude_none=True)},
+        ip_address=request.client.host if request.client else None,
     )
 
     return StreamingResponse(
