@@ -110,7 +110,7 @@ export default function PmHomePage() {
       {projectsQuery.isLoading && <SkeletonRows rows={4} label="Loading projects" />}
       {projectsQuery.isSuccess && projects.length === 0 && (
         <EmptyState icon="planned" title="No projects yet" actions={
-          <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => navigate("/projects")}>Create a project</button>
+          <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => navigate("/projects?create=1")}>Create a project</button>
         }>
           Projects you manage appear here with their progress and risk.
         </EmptyState>

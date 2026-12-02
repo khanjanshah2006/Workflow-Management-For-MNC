@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.session import SessionLocal, get_db
 from app.features.auth.router import router as auth_router
-from app.features.clients.router import router as clients_router
+from app.features.clients.router import router as clients_router, pm_router as project_managers_router
 from app.features.departments.router import router as department_router, team_router
 from app.features.audit import audit_router
 from app.features.profile import profile_router, skill_requests_router
@@ -72,6 +72,7 @@ app.include_router(profile_router)
 app.include_router(skill_requests_router)
 app.include_router(project_router)
 app.include_router(clients_router)
+app.include_router(project_managers_router)
 app.include_router(employee_router)
 app.include_router(admin_router)
 app.include_router(notification_router)

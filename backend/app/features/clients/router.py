@@ -108,3 +108,33 @@ def create_client(
     db.commit()
     db.refresh(client)
     return _to_response(client)
+
+
+# ---------------------------------------------------------------------------
+# Project managers, for the "Project manager" picker in Create Project.
+# ---------------------------------------------------------------------------
+from app.models.project_manager import ProjectManager  # noqa: E402
+
+pm_router = APIRouter(prefix="/api/v1/project-managers", tags=["Clients"])
+
+
+class ProjectManagerOption(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    pm_id: int
+    full_name: str
+    email: str
+
+
+@pm_router.get("", response_model=List[ProjectManagerOption], summary="List project managers")
+def list_project_managers(
+    db: Session = Depends(get_db),
+    _: UserAccount = Depends(require_role([roles.ADMIN, roles.PM])),
+) -> List[ProjectManagerOption]:
+    rows = (
+        db.query(ProjectManager)
+        .filter(ProjectManager.status == CommonStatus.ACTIVE)
+        .order_by(func.lower(ProjectManager.full_name))
+        .all()
+    )
+    return [ProjectManagerOption.model_validate(r) for r in rows]

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createProject } from "../../api/projectsApi";
+import { createClient, listClients, listProjectManagers } from "../../api/clientsApi";
 import { isAdmin } from "../../auth/session";
 
 import { WsIcon } from "./ws/WsUi.jsx";
@@ -34,6 +35,47 @@ function CreateProjectDialog({ onClose, currentUser }) {
 
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
+
+  // Pick the client (and, for admins, the PM) by name instead of typing an ID.
+  const clientsQuery = useQuery({ queryKey: ["clients"], queryFn: listClients });
+  const pmsQuery = useQuery({
+    queryKey: ["project-managers"],
+    queryFn: listProjectManagers,
+    enabled: isUserAdmin,
+  });
+  const clients = Array.isArray(clientsQuery.data) ? clientsQuery.data : [];
+  const managers = Array.isArray(pmsQuery.data) ? pmsQuery.data : [];
+
+  const emptyClient = { company_name: "", contact_person: "", email: "", phone: "" };
+  const [addingClient, setAddingClient] = useState(false);
+  const [newClient, setNewClient] = useState(emptyClient);
+  const [newClientError, setNewClientError] = useState("");
+  const addClient = useMutation({
+    mutationFn: createClient,
+    onSuccess: (client) => {
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
+      setFormData((prev) => ({ ...prev, client_id: String(client.client_id) }));
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next.client_id;
+        return next;
+      });
+      setAddingClient(false);
+      setNewClient(emptyClient);
+      setNewClientError("");
+    },
+    onError: (err) => setNewClientError(err?.message || "The client wasn't added. Try again."),
+  });
+
+  function submitNewClient() {
+    const { company_name, contact_person, email } = newClient;
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+    if (company_name.trim().length < 2 || contact_person.trim().length < 2 || !emailOk) {
+      setNewClientError("Enter the company name, a contact person and a valid email.");
+      return;
+    }
+    addClient.mutate(newClient);
+  }
 
   const mutation = useMutation({
     mutationFn: createProject,
@@ -141,26 +183,13 @@ function CreateProjectDialog({ onClose, currentUser }) {
       errors.end_date = "Target end date must be after the start date.";
     }
 
-    // Client ID validation (required positive integer)
-    if (!formData.client_id || String(formData.client_id).trim() === "") {
-      errors.client_id = "Client ID is required.";
-    } else {
-      const parsedClient = Number(formData.client_id);
-      if (!Number.isInteger(parsedClient) || parsedClient <= 0) {
-        errors.client_id = "Client ID must be a positive integer.";
-      }
+    if (!formData.client_id) {
+      errors.client_id = "Choose the client, or add a new one.";
     }
 
-    // Project Manager ID validation (Admin only - hidden for PM)
-    if (isUserAdmin) {
-      if (!formData.pm_id || String(formData.pm_id).trim() === "") {
-        errors.pm_id = "Project Manager ID is required for administrators.";
-      } else {
-        const parsedPm = Number(formData.pm_id);
-        if (!Number.isInteger(parsedPm) || parsedPm <= 0) {
-          errors.pm_id = "Project Manager ID must be a positive integer.";
-        }
-      }
+    // Project manager (Admin only - a PM owns the projects they create)
+    if (isUserAdmin && !formData.pm_id) {
+      errors.pm_id = "Choose the project manager.";
     }
 
     return errors;
@@ -378,62 +407,109 @@ function CreateProjectDialog({ onClose, currentUser }) {
               </div>
             </div>
 
-            {/* Client ID & (Admin only) PM ID */}
+            {/* Client & (Admin only) project manager */}
             <div className={isUserAdmin ? "form-grid" : "form-group"}>
               <div className="form-group">
                 <label className="form-label" htmlFor="client_id">
-                  Client ID <span className="form-required-mark">*</span>
+                  Client <span className="form-required-mark">*</span>
                 </label>
-                <input
+                <select
                   id="client_id"
                   name="client_id"
-                  type="number"
-                  min="1"
-                  step="1"
-                  placeholder="e.g. 1"
                   value={formData.client_id}
                   onChange={handleChange}
-                  disabled={mutation.isPending}
+                  disabled={mutation.isPending || clientsQuery.isLoading}
                   className={`form-input ${fieldErrors.client_id ? "form-input-error" : ""}`}
                   aria-invalid={Boolean(fieldErrors.client_id)}
-                  aria-describedby={fieldErrors.client_id ? "client_id-error" : undefined}
+                  aria-describedby={fieldErrors.client_id ? "client_id-error" : "client_id-hint"}
                   required
-                />
+                >
+                  <option value="">
+                    {clientsQuery.isLoading ? "Loading clients…" : clients.length ? "Choose a client" : "No clients yet"}
+                  </option>
+                  {clients.map((c) => (
+                    <option key={c.client_id} value={c.client_id}>
+                      {c.company_name}
+                    </option>
+                  ))}
+                </select>
                 {fieldErrors.client_id ? (
                   <span id="client_id-error" className="form-field-error">
                     {fieldErrors.client_id}
                   </span>
                 ) : (
-                  <span className="form-field-hint">Numeric identifier of commissioning client</span>
+                  <span id="client_id-hint" className="form-field-hint">
+                    The company this project is for.
+                  </span>
+                )}
+                <button type="button" className="form-inline-link" onClick={() => setAddingClient((v) => !v)}>
+                  {addingClient ? "Cancel new client" : "+ Add client"}
+                </button>
+                {addingClient && (
+                  <div className="form-inline-panel" role="group" aria-label="New client">
+                    {[
+                      ["company_name", "Company name"],
+                      ["contact_person", "Contact person"],
+                      ["email", "Contact email"],
+                      ["phone", "Phone (optional)"],
+                    ].map(([key, label]) => (
+                      <label key={key} className="form-group">
+                        <span className="form-label">{label}</span>
+                        <input
+                          className="form-input"
+                          type={key === "email" ? "email" : "text"}
+                          value={newClient[key]}
+                          onChange={(e) => setNewClient((prev) => ({ ...prev, [key]: e.target.value }))}
+                          disabled={addClient.isPending}
+                        />
+                      </label>
+                    ))}
+                    {newClientError && (
+                      <span className="form-field-error" role="alert">{newClientError}</span>
+                    )}
+                    <button
+                      type="button"
+                      className="wsk-btn wsk-btn--secondary"
+                      onClick={submitNewClient}
+                      disabled={addClient.isPending}
+                    >
+                      {addClient.isPending ? "Adding…" : "Add client"}
+                    </button>
+                  </div>
                 )}
               </div>
 
               {isUserAdmin && (
                 <div className="form-group">
                   <label className="form-label" htmlFor="pm_id">
-                    Project Manager ID <span className="form-required-mark">*</span>
+                    Project manager <span className="form-required-mark">*</span>
                   </label>
-                  <input
+                  <select
                     id="pm_id"
                     name="pm_id"
-                    type="number"
-                    min="1"
-                    step="1"
-                    placeholder="e.g. 2"
                     value={formData.pm_id}
                     onChange={handleChange}
-                    disabled={mutation.isPending}
+                    disabled={mutation.isPending || pmsQuery.isLoading}
                     className={`form-input ${fieldErrors.pm_id ? "form-input-error" : ""}`}
                     aria-invalid={Boolean(fieldErrors.pm_id)}
                     aria-describedby={fieldErrors.pm_id ? "pm_id-error" : undefined}
                     required
-                  />
+                  >
+                    <option value="">
+                      {managers.length ? "Choose a project manager" : "No project managers yet"}
+                    </option>
+                    {managers.map((m) => (
+                      <option key={m.pm_id} value={m.pm_id}>
+                        {m.full_name} ({m.email})
+                      </option>
+                    ))}
+                  </select>
                   {fieldErrors.pm_id ? (
                     <span id="pm_id-error" className="form-field-error">
                       {fieldErrors.pm_id}
                     </span>
                   ) : (
-                    <span className="form-field-hint">Required for System Administrator assignment</span>
+                    <span className="form-field-hint">The PM who will own this project</span>
                   )}
                 </div>
               )}

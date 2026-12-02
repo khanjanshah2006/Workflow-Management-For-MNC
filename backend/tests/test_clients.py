@@ -96,3 +96,19 @@ def test_client_links_to_existing_portal_account_and_admin_created_login(factory
     assert str(globex.account_id) == created.json()["account_id"]
     assert str(db.query(Client).filter(Client.company_name == "Acme Corp").first().account_id) == str(portal.account_id)
     db.close()
+
+
+def test_project_manager_list_for_admin_picker(factory):
+    from app.models.project_manager import ProjectManager
+    from datetime import date
+    c = TestClient(app)
+    admin = _acc(factory, "admin9@test.com", UserType.ADMIN)
+    emp = _acc(factory, "emp9@test.com", UserType.EMPLOYEE)
+    db = factory()
+    db.add(ProjectManager(emp_code="EMP-9", full_name="Arjun Rao", email="pmarjun@test.com", date_of_joining=date(2026, 12, 2)))
+    db.commit()
+    db.close()
+    res = c.get("/api/v1/project-managers", headers=_h(admin))
+    assert res.status_code == 200
+    assert [(r["full_name"], r["email"]) for r in res.json()] == [("Arjun Rao", "pmarjun@test.com")]
+    assert c.get("/api/v1/project-managers", headers=_h(emp)).status_code == 403

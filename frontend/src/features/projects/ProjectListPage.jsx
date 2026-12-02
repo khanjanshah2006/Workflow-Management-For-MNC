@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { listProjects } from "../../api/projectsApi";
 import { useSession, canCreateProject } from "../../auth/session";
@@ -75,7 +75,9 @@ export default function ProjectListPage() {
   const [page, setPage] = useState(0);
 
   // Modal state
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  // /projects?create=1 (e.g. "Create a project" on the PM home) opens the form at once.
+  const [searchParams] = useSearchParams();
+  const [isModalOpen, setIsModalOpen] = useState(() => searchParams.get("create") === "1");
 
   const canCreate = canCreateProject(currentUser);
 
@@ -464,7 +466,7 @@ export default function ProjectListPage() {
 
       {/* Create Project Modal */}
       <CreateProjectModal
-        isOpen={isModalOpen}
+        isOpen={isModalOpen && canCreate}
         onClose={() => setIsModalOpen(false)}
         currentUser={currentUser}
       />
