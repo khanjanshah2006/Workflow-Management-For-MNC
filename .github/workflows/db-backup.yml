@@ -67,3 +67,30 @@ jobs:
           name: ${{ env.BACKUP_FILE }}
           path: "*.dump.gpg"
           retention-days: 7
+
+      - name: Report backup to WorkSphere
+        # Records the run in the app (Admin's backup status and the audit log).
+        # Skipped quietly when JOB_TOKEN or API_BASE_URL isn't set.
+        if: always() && steps.cfg.outputs.configured == 'true'
+        env:
+          JOB_TOKEN: ${{ secrets.JOB_TOKEN }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$JOB_TOKEN" ] || [ -z "$API_BASE_URL" ]; then
+            echo "::notice::JOB_TOKEN or API_BASE_URL not set, not reporting the backup"
+            exit 0
+          fi
+          if [ "$JOB_STATUS" = "success" ] && [ -n "$BACKUP_FILE" ] && [ -f "$BACKUP_FILE" ]; then
+            STATUS=COMPLETED
+            SIZE=$(stat -c %s "$BACKUP_FILE")
+          else
+            STATUS=FAILED
+            SIZE=null
+          fi
+          BODY=$(printf '{"status":"%s","file_name":"%s","file_size_bytes":%s,"run_url":"%s"}' \
+            "$STATUS" "${BACKUP_FILE:-}" "$SIZE" "$RUN_URL")
+          curl -fsS --max-time 90 -X POST "$API_BASE_URL/api/v1/internal/jobs/backup-report" \
+            -H "Content-Type: application/json" -H "X-Job-Token: $JOB_TOKEN" -d "$BODY" \
+            || echo "::warning::Could not report the backup to the API"

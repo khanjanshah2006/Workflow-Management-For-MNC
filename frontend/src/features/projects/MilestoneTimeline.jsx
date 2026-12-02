@@ -57,7 +57,7 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
       {/* Section Header */}
       <div className="milestone-section-header">
         <div className="milestone-header-left">
-          <div className="section-eyebrow">US-08 ROADMAP</div>
+          <div className="section-eyebrow">ROADMAP</div>
           <h2 className="milestone-section-title">Milestones & Key Checkpoints</h2>
           <p className="milestone-section-subtitle">
             Chronological delivery timeline and progress tracking toward project completion.

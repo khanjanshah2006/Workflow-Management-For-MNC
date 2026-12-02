@@ -235,7 +235,7 @@ export function UserManagementPage() {
         {/* Header & Sub-navigation Tabs */}
         <header className="security-header-row">
           <div className="security-header-info">
-            <span className="page-eyebrow">SYSTEM ADMINISTRATION &bull; US-43, US-44, US-48</span>
+            <span className="page-eyebrow">SYSTEM ADMINISTRATION</span>
             <h1 id="user-mgmt-heading">User Administration & Accounts</h1>
             <p className="page-description">
               Search, provision accounts, modify role assignments, toggle active status, and reset employee credentials.

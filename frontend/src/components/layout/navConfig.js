@@ -10,6 +10,21 @@ import {
 
 export { ROLES, INTERNAL_ROLES, PLATFORM_ADMINS, IT_STAFF, getHomeRouteForRole };
 
+/** Roles that apply for their own leave (matches the API). */
+export const LEAVE_SELF_SERVICE_ROLES = Object.freeze([
+  ROLES.EMPLOYEE,
+  ROLES.TEAM_LEAD,
+  ROLES.PM,
+  ROLES.HR,
+  ROLES.IT_SUPPORT,
+  ROLES.MNC_EXECUTIVE,
+]);
+
+/** Everyone internal raises IT tickets from "Support"; IT staff work the queue instead. */
+export const SUPPORT_REQUESTER_ROLES = Object.freeze(
+  INTERNAL_ROLES.filter((r) => !IT_STAFF.includes(r))
+);
+
 /**
  * Shared navigation configuration for WorkSphere application.
  *
@@ -62,7 +77,7 @@ export const navConfig = [
     path: "/leave",
     label: "Leave",
     icon: "leave",
-    roles: [ROLES.EMPLOYEE, ROLES.TEAM_LEAD],
+    roles: LEAVE_SELF_SERVICE_ROLES,
   },
   {
     path: "/team-lead/leave",
@@ -93,6 +108,12 @@ export const navConfig = [
     label: "Skill Requests",
     icon: "star",
     roles: [ROLES.HR, ROLES.TEAM_LEAD, ROLES.ADMIN, ROLES.SYSTEM_ADMIN],
+  },
+  {
+    path: "/support",
+    label: "Support",
+    icon: "ticket",
+    roles: SUPPORT_REQUESTER_ROLES,
   },
   {
     path: "/it-support",

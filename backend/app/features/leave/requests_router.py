@@ -21,6 +21,12 @@ from app.models.employee import Employee
 from app.models.enums import LeaveStatus, UserType
 from app.models.user_account import UserAccount
 
+
+# Everyone who works here can apply for and track their own leave, not only
+# employees and team leads (PMs, HR, IT staff and executives take leave too).
+# Reviewers can never decide their own request (see LeaveReviewService).
+LEAVE_SELF_SERVICE_ROLES = ["EMPLOYEE", "TEAM_LEAD", "PM", "HR", "IT_SUPPORT", "MNC_EXECUTIVE"]
+
 router = APIRouter()
 
 
@@ -43,10 +49,10 @@ def submit_leave_request(
 ) -> LeaveRequestOut:
     """
     Submit a leave request.
-    Allowed roles: EMPLOYEE, TEAM_LEAD.
+    Allowed roles: everyone with an employee record (see LEAVE_SELF_SERVICE_ROLES).
     Requires an active employee profile.
     """
-    require_role(current_user, allowed=["EMPLOYEE", "TEAM_LEAD"], db=db)
+    require_role(current_user, allowed=LEAVE_SELF_SERVICE_ROLES, db=db)
     return LeaveService.submit_leave_request(
         db=db,
         current_user=current_user,
@@ -71,9 +77,9 @@ def get_my_leave_requests(
 ) -> PaginatedLeaveRequestsOut:
     """
     Retrieve leave history for the authenticated employee.
-    Allowed roles: EMPLOYEE, TEAM_LEAD.
+    Allowed roles: everyone with an employee record (see LEAVE_SELF_SERVICE_ROLES).
     """
-    require_role(current_user, allowed=["EMPLOYEE", "TEAM_LEAD"], db=db)
+    require_role(current_user, allowed=LEAVE_SELF_SERVICE_ROLES, db=db)
     return LeaveService.list_my_leave_history(
         db=db,
         current_user=current_user,
@@ -97,9 +103,9 @@ def cancel_leave_request(
 ) -> LeaveRequestOut:
     """
     Cancel an existing PENDING leave request owned by the authenticated employee.
-    Allowed roles: EMPLOYEE, TEAM_LEAD.
+    Allowed roles: everyone with an employee record (see LEAVE_SELF_SERVICE_ROLES).
     """
-    require_role(current_user, allowed=["EMPLOYEE", "TEAM_LEAD"], db=db)
+    require_role(current_user, allowed=LEAVE_SELF_SERVICE_ROLES, db=db)
     return LeaveService.cancel_leave_request(
         db=db,
         current_user=current_user,
@@ -121,9 +127,9 @@ def get_my_leave_balance(
 ) -> EmployeeLeaveBalanceResponse:
     """
     Return year-wise leave balances for the authenticated employee.
-    Allowed roles: EMPLOYEE, TEAM_LEAD.
+    Allowed roles: everyone with an employee record (see LEAVE_SELF_SERVICE_ROLES).
     """
-    require_role(current_user, allowed=["EMPLOYEE", "TEAM_LEAD"], db=db)
+    require_role(current_user, allowed=LEAVE_SELF_SERVICE_ROLES, db=db)
     emp = scope.resolve_employee(db, current_user)
     if emp is None:
         raise HTTPException(

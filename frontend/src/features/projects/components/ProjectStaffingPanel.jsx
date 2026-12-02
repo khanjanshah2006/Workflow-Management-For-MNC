@@ -144,7 +144,6 @@ export default function ProjectStaffingPanel({ projectId }) {
     <div className="staffing-panel-card">
       <div className="staffing-header">
         <div className="staffing-title-area">
-          <div className="staffing-badge">US-07</div>
           <h2 className="staffing-title">Project Staffing & Team Management</h2>
           <p className="staffing-subtitle">
             Allocate eligible employees to project roster and monitor team workload.

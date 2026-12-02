@@ -198,7 +198,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
       >
         <div className="modal-header">
           <div>
-            <div className="modal-eyebrow">US-45 · ELEVATED PRIVILEGE CONTROL</div>
+            <div className="modal-eyebrow">ELEVATED PRIVILEGE CONTROL</div>
             <h2 id="elevated-modal-title" className="modal-title">
               Grant Elevated Access
             </h2>

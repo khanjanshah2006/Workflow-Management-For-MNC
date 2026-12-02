@@ -70,7 +70,7 @@ function StatusConfirmationModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-eyebrow">US-36 STATUS TRANSITION</div>
+            <div className="modal-eyebrow">STATUS TRANSITION</div>
             <h2 id="confirm-status-title" className="modal-title">
               Confirm Status Change
             </h2>

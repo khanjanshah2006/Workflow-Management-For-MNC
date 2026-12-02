@@ -70,6 +70,16 @@ def _employee_names(db: Session, account_ids) -> dict:
     rows = db.query(Employee.account_id, Employee.full_name).filter(Employee.account_id.in_(account_ids)).all()
     return {account_id: full_name for account_id, full_name in rows}
 
+
+def _database_label() -> str:
+    """Which database the app is using, without claiming a plan or features we can't see."""
+    url = (settings.database_url or "").lower()
+    if url.startswith("sqlite"):
+        return "SQLite (local)"
+    if "supabase" in url:
+        return "PostgreSQL (Supabase)"
+    return "PostgreSQL"
+
 class UserNotFoundError(Exception):
     pass
 
@@ -362,7 +372,8 @@ class AdminService:
         )
 
         overall_status = "HEALTHY"
-        status_details = f"Point-In-Time Recovery (PITR) active. Pool status: {checked_out}/{pool_size} active connections."
+        in_use = f"{checked_out} database connection{'s' if checked_out != 1 else ''} in use (pool size {pool_size})."
+        status_details = f"Database reachable. {in_use}"
         if last_failure and (not last_success or last_failure.created_at > last_success.created_at):
             overall_status = "WARNING"
             status_details += f" Warning: Last backup #{last_failure.backup_id} failed."
@@ -373,7 +384,7 @@ class AdminService:
 
         return BackupStatusResponse(
             status=overall_status,
-            database="Supabase PostgreSQL (Enterprise)",
+            database=_database_label(),
             last_verified_at=datetime.now(timezone.utc),
             active_connections=checked_out,
             details=status_details,
@@ -429,6 +440,12 @@ class AdminService:
 
         # Validate that payload.value conforms to param.value_type
         AdminService.validate_parameter_value(param.value_type, payload.value)
+        if key == "max_upload_size_mb":
+            ceiling = settings.max_upload_mb
+            if not 1 <= int(payload.value) <= ceiling:
+                raise InvalidParameterValueError(
+                    f"max_upload_size_mb must be between 1 and {ceiling} (the server's upload ceiling)."
+                )
 
         old_val = param.value
         updated = AdminRepository.update_system_parameter(

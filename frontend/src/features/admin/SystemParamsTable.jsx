@@ -51,7 +51,8 @@ export function validateParameterValue(valueType, value) {
 export default function SystemParamsTable() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const isSystemAdmin = normalizeRole(user?.role || user?.user_type) === "SYSTEM_ADMIN";
+  // The API lets both platform admin roles edit parameters (PUT /admin/system-params/{key}).
+  const isSystemAdmin = ["ADMIN", "SYSTEM_ADMIN"].includes(normalizeRole(user?.role || user?.user_type));
 
   const [editingKey, setEditingKey] = useState(null);
   const [editValue, setEditValue] = useState("");
@@ -109,7 +110,7 @@ export default function SystemParamsTable() {
 
   const handleSaveEdit = (param) => {
     if (!isSystemAdmin) {
-      setFieldError("Permission denied. Only SYSTEM_ADMIN can update system parameters.");
+      setFieldError("Permission denied. Only Admins can update system parameters.");
       return;
     }
 

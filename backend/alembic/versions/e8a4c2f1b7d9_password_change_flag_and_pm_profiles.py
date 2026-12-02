@@ -5,8 +5,11 @@
 - Backfills a project_manager row for every PM account that has none, so a PM
   created through User Admin can create projects. Uses the linked employee
   record when there is one.
+- max_upload_size_mb said 25 while uploads were capped at 5 MB. Uploads now
+  follow the parameter (capped by MAX_UPLOAD_MB), so the untouched seed value
+  25 is set to 5 to keep today's limit.
 
-Both steps check what already exists, so the upgrade is safe to re-run.
+Every step checks what already exists, so the upgrade is safe to re-run.
 
 Revision ID: e8a4c2f1b7d9
 Revises: 7e3574f83412
@@ -65,6 +68,13 @@ def upgrade() -> None:
                   SELECT 1 FROM project_manager pm WHERE pm.email = ua.email
               )
             """
+        )
+    )
+
+    op.execute(
+        sa.text(
+            "UPDATE system_parameter SET value = '5' "
+            "WHERE key = 'max_upload_size_mb' AND value = '25'"
         )
     )
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import NotificationBell from "../common/NotificationBell";
 import Icon, { LogoMark } from "../ui/Icon";
@@ -6,6 +6,7 @@ import { useTheme } from "../ui/useTheme";
 import { useAuth } from "../../context/AuthContext";
 import { navConfig, filterNavForRole } from "./navConfig";
 import { ROUTES } from "../../routes";
+import PageSearch from "./PageSearch";
 
 const ROLE_LABELS = {
   EMPLOYEE: "Employee",
@@ -19,6 +20,19 @@ const ROLE_LABELS = {
   CLIENT: "Client",
 };
 
+const SIDEBAR_WIDTH_KEY = "ws-sidebar-width";
+const SIDEBAR_MIN = 200;
+const SIDEBAR_MAX = 360;
+
+function readSidebarWidth() {
+  try {
+    const n = Number(localStorage.getItem(SIDEBAR_WIDTH_KEY));
+    return n >= SIDEBAR_MIN && n <= SIDEBAR_MAX ? n : null;
+  } catch {
+    return null;
+  }
+}
+
 function initialsOf(user) {
   const name = user?.full_name || user?.email || "";
   const parts = name.split(/[\s@.]+/).filter(Boolean);
@@ -28,6 +42,37 @@ function initialsOf(user) {
 export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Drag the sidebar's right edge to resize it; the width is remembered per browser.
+  const [sidebarWidth, setSidebarWidth] = useState(readSidebarWidth);
+  const dragging = useRef(false);
+
+  const startResize = (e) => {
+    e.preventDefault();
+    dragging.current = true;
+    const onMove = (ev) => {
+      if (!dragging.current) return;
+      setSidebarWidth(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, ev.clientX)));
+    };
+    const onUp = () => {
+      dragging.current = false;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  const nudgeWidth = (delta) =>
+    setSidebarWidth((w) => Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, (w || 232) + delta)));
+
+  useEffect(() => {
+    if (sidebarWidth == null) return;
+    try {
+      localStorage.setItem(SIDEBAR_WIDTH_KEY, String(sidebarWidth));
+    } catch {
+      // Storage may be blocked; the width just won't be remembered.
+    }
+  }, [sidebarWidth]);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, role, logout } = useAuth();
@@ -72,6 +117,17 @@ export default function AppLayout() {
   const displayName = user?.full_name || user?.email || "Signed in";
   const roleLabel = ROLE_LABELS[role] || role || "User";
 
+  // Browser tab shows the page name, e.g. "User Admin · WorkSphere".
+  useEffect(() => {
+    document.title = currentPage && currentPage !== "Home" ? `${currentPage} · WorkSphere` : "WorkSphere";
+  }, [currentPage]);
+
+  const searchablePages = [
+    ...activeNavigation.map(({ path, label }) => ({ path, label })),
+    { path: ROUTES.ACCOUNT_SECURITY, label: "Account Security" },
+    { path: "/notifications", label: "Notifications" },
+  ];
+
   return (
     <div
       className={`app-shell ${collapsed ? "sidebar-collapsed" : ""} ${
@@ -86,7 +142,10 @@ export default function AppLayout() {
         />
       )}
 
-      <aside className="sidebar">
+      <aside
+        className="sidebar"
+        style={sidebarWidth && !collapsed ? { "--sidebar-w": `${sidebarWidth}px` } : undefined}
+      >
         <div className="brand">
           <LogoMark size={22} />
           <span className="brand-name">WorkSphere</span>
@@ -120,13 +179,19 @@ export default function AppLayout() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="sidebar-user">
+          <Link
+            to="/profile"
+            className="sidebar-user"
+            title={`${user?.email || displayName} · ${roleLabel} · Open my profile`}
+            aria-label={`My profile: ${displayName}, ${roleLabel}`}
+            onClick={() => setMobileOpen(false)}
+          >
             <span className="user-avatar" aria-hidden="true">{initialsOf(user)}</span>
             <span className="sidebar-user-text">
               <span className="sidebar-user-name">{displayName}</span>
               <span className="sidebar-user-role">{roleLabel}</span>
             </span>
-          </div>
+          </Link>
           <div className="sidebar-actions">
             <Link
               to={ROUTES.ACCOUNT_SECURITY}
@@ -143,6 +208,24 @@ export default function AppLayout() {
             </button>
           </div>
         </div>
+        {!collapsed && (
+          <div
+            className="sidebar-resizer"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize sidebar (drag, or use the arrow keys)"
+            aria-valuemin={SIDEBAR_MIN}
+            aria-valuemax={SIDEBAR_MAX}
+            aria-valuenow={sidebarWidth || 232}
+            tabIndex={0}
+            onPointerDown={startResize}
+            onDoubleClick={() => setSidebarWidth(null)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") nudgeWidth(-16);
+              if (e.key === "ArrowRight") nudgeWidth(16);
+            }}
+          />
+        )}
       </aside>
 
       <div className="main-column">
@@ -160,11 +243,7 @@ export default function AppLayout() {
           </div>
 
           <div className="topbar-right">
-            <div className="topbar-search" role="search" aria-label="Search (coming soon)">
-              <Icon name="search" size={14} />
-              <span>Search tasks, people, projects</span>
-              <kbd>Ctrl K</kbd>
-            </div>
+            <PageSearch pages={searchablePages} />
             <button
               type="button"
               className="icon-button theme-toggle"
