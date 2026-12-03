@@ -38,6 +38,8 @@ from app.features.projects.service import (
     EmployeeNotFoundError,
     EmployeeNotAssignedToProjectError,
     EmployeeAlreadyAssignedError,
+    AssignmentNotFoundError,
+    AssignmentAlreadyReleasedError,
     TeamNotFoundError,
     TeamMemberAlreadyExistsError,
     InvalidDateRangeError,
@@ -105,7 +107,7 @@ def list_projects(
     skip: int = Query(0, ge=0, description="Offset for pagination"),
     limit: int = Query(20, ge=1, le=100, description="Max projects per page"),
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> List[ProjectResponse]:
     try:
         projects, total_count = ProjectService.list_projects(
@@ -126,7 +128,7 @@ def list_projects(
 def get_project(
     project_id: int,
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> ProjectResponse:
     try:
         return ProjectService.get_project(db=db, project_id=project_id, current_user=current_user)
@@ -209,6 +211,36 @@ def assign_employee_to_project(
     except UnauthorizedProjectAccessError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except EmployeeAlreadyAssignedError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.put(
+    "/{project_id}/assignments/{assignment_id}/release",
+    response_model=ProjectAssignmentResponse,
+    summary="Release an employee from a project roster (US-07)",
+    description="Ends the assignment (released_on = today). Restricted to the project's PM and Admins.",
+)
+def release_project_assignment(
+    project_id: int,
+    assignment_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(pm_or_admin_guard),
+) -> ProjectAssignmentResponse:
+    client_ip = request.client.host if request.client else None
+    try:
+        return ProjectService.release_assignment(
+            db=db,
+            project_id=project_id,
+            assignment_id=assignment_id,
+            current_user=current_user,
+            ip_address=client_ip,
+        )
+    except (ProjectNotFoundError, AssignmentNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except AssignmentAlreadyReleasedError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 
@@ -341,12 +373,12 @@ def add_team_member(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except TeamNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except EmployeeNotAssignedToProjectError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except TeamMemberAlreadyExistsError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    except UnauthorizedProjectAccessError as exc:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get(
@@ -365,6 +397,37 @@ def list_team_members(
         return ProjectService.list_team_members(
             db=db, project_id=project_id, team_id=team_id, current_user=current_user
         )
+    except TeamNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+
+
+@router.delete(
+    "/{project_id}/teams/{team_id}/members/{emp_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Remove a member from a project team (US-07 / D-20)",
+)
+def remove_team_member(
+    project_id: int,
+    team_id: int,
+    emp_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(pm_or_admin_guard),
+) -> None:
+    client_ip = request.client.host if request.client else None
+    try:
+        ProjectService.remove_team_member(
+            db=db,
+            project_id=project_id,
+            team_id=team_id,
+            emp_id=emp_id,
+            current_user=current_user,
+            ip_address=client_ip,
+        )
+    except ProjectNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except TeamNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except UnauthorizedProjectAccessError as exc:

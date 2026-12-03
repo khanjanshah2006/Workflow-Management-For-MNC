@@ -100,9 +100,6 @@ export default function LeaveConflictDrawer({
                 <span style={{ fontSize: "16px", fontWeight: "700", color: "var(--ws-text)" }}>
                   {applicantName}
                 </span>
-                <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>
-                  Emp ID #{conflictReport?.employee_id || leaveRequest?.employee_id || leaveRequest?.emp_id}
-                </span>
               </div>
               <div style={{ marginLeft: "auto" }}>
                 <span

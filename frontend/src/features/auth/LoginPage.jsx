@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { canRoleOpenPath } from "../../components/layout/navConfig";
+import { canRoleOpenPath, safeReturnPath } from "../../components/layout/navConfig";
 import PasswordInput from "../../components/common/PasswordInput";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -12,6 +12,7 @@ import {
   SIGN_IN_TIMED_OUT_MESSAGE,
 } from "../../auth/loginFlow";
 import AuthFrame from "./AuthFrame";
+import { localizeUtcInText } from "../../utils/dateTime";
 import Icon from "../../components/ui/Icon";
 import "./LoginPage.css";
 
@@ -43,6 +44,10 @@ export const LoginPage = () => {
   const lockSecondsLeft = Math.max(0, Math.ceil((lockCooldownUntil - now) / 1000));
   const throttleSecondsLeft = Math.max(0, Math.ceil((throttledUntil - now) / 1000));
   const isCoolingDown = lockSecondsLeft > 0 || throttleSecondsLeft > 0;
+
+  useEffect(() => {
+    document.title = "Sign in · WorkSphere";
+  }, []);
 
   useEffect(() => {
     if (!isCoolingDown) return undefined;
@@ -90,22 +95,28 @@ export const LoginPage = () => {
         password,
       });
 
-      const requestedFrom = location.state?.from?.pathname;
+      // The page asked for: router state, or ?next= in the URL (G-53).
+      const fromState = location.state?.from;
+      const requestedFrom = safeReturnPath(
+        fromState?.pathname
+          ? `${fromState.pathname}${fromState.search || ""}`
+          : searchParams.get("next")
+      );
 
       if (result.type !== "authenticated") {
         // MFA challenge or forced enrolment: the mfa_token is held in memory by AuthContext
         navigate(result.route, {
           replace: true,
-          state: requestedFrom ? { from: location.state.from } : undefined,
+          state: requestedFrom ? { from: { pathname: requestedFrom } } : undefined,
         });
         return;
       }
 
       setLockMessage(null);
       // Only return to the requested page if this person may open it; a page
-      // left over from someone else's session would just show "403".
+      // left over from someone else's session would just show "403" (G-57).
       const targetPath =
-        requestedFrom && requestedFrom !== "/login" && canRoleOpenPath(requestedFrom, result.user)
+        requestedFrom && canRoleOpenPath(requestedFrom.split("?")[0], result.user)
           ? requestedFrom
           : getHomeRouteForRole(result.user);
 
@@ -168,7 +179,7 @@ export const LoginPage = () => {
         {lockMessage && (
           <div className="login-error-banner login-lock-banner" role="alert" data-testid="login-lock-banner">
             <Icon name="lock" size={16} />
-            <span>{lockMessage}</span>
+            <span>{localizeUtcInText(lockMessage)}</span>
           </div>
         )}
 

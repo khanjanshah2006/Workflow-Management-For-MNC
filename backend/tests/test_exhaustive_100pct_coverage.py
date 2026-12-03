@@ -726,13 +726,14 @@ def test_final_branch_sweeps(db, monkeypatch):
     with pytest.raises(HTTPException):
         TaskSubmissionService.download_submission_file(db, t_sub.task_id, sub.submission_id, outsider_acc)
 
-    # A PM with no ProjectManager profile owns no project, so can't review (E-13).
+    # Unlinked PM without ProjectManager profile must be denied with 403 (WB-DEF-01)
     pm_no_prof = UserAccount(email=f"pmnp-{uuid4().hex[:6]}@t.com", password_hash="x", user_type=UserType.PM, is_active=True)
     db.add(pm_no_prof)
     db.commit()
-    with pytest.raises(HTTPException) as no_profile:
+    with pytest.raises(HTTPException) as exc_pm_np:
         TaskReviewService.review_task(db, t_sub.task_id, TaskReviewDecisionSchema(decision=ReviewDecision.APPROVE), pm_no_prof)
-    assert no_profile.value.status_code == 403
+    assert exc_pm_np.value.status_code == 403
+    TaskReviewService.review_task(db, t_sub.task_id, TaskReviewDecisionSchema(decision=ReviewDecision.APPROVE), pm_acc)
 
     # _notify_team_lead when creator notification raises -> lines 729-731
     t_orphan_sub = Task(project_id=proj.project_id, team_id=tm.team_id, assigned_to=e2.emp_id, created_by=e1.emp_id, title="Orp", priority=PriorityLevel.LOW, status=TaskStatus.IN_PROGRESS)

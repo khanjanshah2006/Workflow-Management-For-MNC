@@ -78,7 +78,6 @@ export default function PolicyListTable({
                 <td className="lp-cell-policy-name">
                   <div className="lp-policy-name-wrapper">
                     <span className="lp-policy-title">{policy.name}</span>
-                    <span className="lp-policy-id-tag">ID #{policy.leave_type_id}</span>
                   </div>
                 </td>
                 <td className="lp-cell-quota">

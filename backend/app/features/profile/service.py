@@ -73,6 +73,7 @@ class ProfileService:
             emergency_contact=employee.emergency_contact,
             bio=employee.bio,
             role=cls._role_of(db, employee),
+            workload_visible=bool(getattr(employee, "workload_visible", True)),
             teams=cls._teams_of(db, employee),
         )
 
@@ -148,6 +149,9 @@ class ProfileService:
             new_values["emergency_contact"] = payload.emergency_contact
         if payload.bio is not None:
             new_values["bio"] = payload.bio
+        if payload.workload_visible is not None:
+            old_values["workload_visible"] = bool(getattr(employee, "workload_visible", True))
+            new_values["workload_visible"] = payload.workload_visible
 
         # Persist permitted update
         updated_employee = ProfileRepository.update_employee_contact(
@@ -158,6 +162,11 @@ class ProfileService:
             emergency_contact=payload.emergency_contact,
             bio=payload.bio,
         )
+
+        if payload.workload_visible is not None:
+            employee.workload_visible = payload.workload_visible
+            db.commit()
+            db.refresh(updated_employee)
 
         # Audit log recording state changes
         write_audit_log(

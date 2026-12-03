@@ -1567,3 +1567,21 @@
 .support-dashboard-page button:focus-visible, .reporter-support-page button:focus-visible, .ticket-drawer button:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 @keyframes it-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes it-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Phone widths: cards and tables stay inside the screen (G-35) */
+.support-metrics-strip { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.support-metrics-strip-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .support-metrics-strip-3 { grid-template-columns: minmax(0, 1fr); }
+}
+.table-responsive-wrapper { max-width: 100%; overflow-x: auto; }
+
+/* Ticket number and date stay on their own lines, not one word per line (G-54) */
+.td-ticket { min-width: 120px; }
+.td-ticket .ticket-number-badge { white-space: nowrap; }
+
+/* Dialog footers sit flush with the form, not as a separate strip below it, and
+   the ticket summary puts subject and details on their own lines (R2-20, R2-22, R2-23). */
+.modal-form .modal-footer { margin-top: 0; background: transparent; border-radius: 0 0 var(--ws-radius-l) var(--ws-radius-l); }
+.ticket-summary-box { display: flex; flex-direction: column; gap: 4px; }
+.ticket-summary-box .summary-subject { font-weight: 600; }

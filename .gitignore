@@ -45,7 +45,6 @@ htmlcov/
 .nox/
 coverage.xml
 *.cover
-docs/testing/nfr/results/
 
 # --- Node.js & Frontend ---
 node_modules/
@@ -88,3 +87,8 @@ alembic.log
 uploads/
 *.dump
 *.dump.gpg
+*.bak
+*.bak-*
+
+# --- Local tool settings ---
+.claude/settings.local.json

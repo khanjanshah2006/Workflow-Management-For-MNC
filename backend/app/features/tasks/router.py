@@ -272,7 +272,7 @@ def check_overdue_tasks(
 )
 def get_task_detail(
     id: int,
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
     db: Session = Depends(get_db),
 ) -> TaskDetailResponse:
     return TaskService.get_task(db=db, task_id=id, actor=current_user)
@@ -468,6 +468,47 @@ async def submit_task(
     return submission
 
 
+@router.post(
+    "/{id}/resubmit",
+    response_model=TaskResubmitResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Resubmit revised task with optional file upload (US-13 / D-15)",
+)
+async def resubmit_task_with_file(
+    id: int,
+    request: Request,
+    current_user: UserAccount = Depends(_check_resubmit_access),
+    db: Session = Depends(get_db),
+) -> TaskResubmitResponse:
+    from app.core.files import store_upload, validate_upload_size
+
+    content_type = request.headers.get("content-type", "")
+    remarks_str = ""
+    attachment_url = None
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        remarks_str = str(form.get("remarks") or "")
+        attachment_url = form.get("attachment_url") or None
+        raw_file = form.get("file")
+        if isinstance(raw_file, UploadFile) or hasattr(raw_file, "filename"):
+            file_bytes = await raw_file.read()
+            validate_upload_size(len(file_bytes))
+            attachment_url = store_upload(
+                db=db,
+                data=file_bytes,
+                original_filename=getattr(raw_file, "filename", "resubmission.pdf") or "resubmission.pdf",
+                content_type=getattr(raw_file, "content_type", None),
+                uploaded_by=current_user.account_id,
+            )
+    else:
+        body = await request.json()
+        remarks_str = body.get("remarks", "")
+        attachment_url = body.get("attachment_url")
+
+    payload = TaskResubmitSchema(remarks=remarks_str, attachment_url=attachment_url)
+    return TaskService.resubmit_task(db=db, task_id=id, payload=payload, current_user=current_user)
+
+
 @router.put(
     "/{id}/resubmit",
     response_model=TaskResubmitResponse,
@@ -502,7 +543,7 @@ def resubmit_task(
 )
 def get_task_submissions(
     id: int,
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
     db: Session = Depends(get_db),
 ) -> List[TaskSubmissionResponse]:
     return TaskSubmissionService.get_task_submissions(
@@ -606,7 +647,7 @@ def get_project_tasks(
     status_filter: Optional[TaskStatus] = Query(None, alias="status"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
     db: Session = Depends(get_db),
 ) -> PaginatedTasksResponse:
     items, total = TaskService.list_project_tasks(

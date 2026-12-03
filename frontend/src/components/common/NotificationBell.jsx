@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi } from "../../api/notificationsApi";
+import { localizeUtcInText } from "../../utils/dateTime";
 import { useAuth } from "../../context/AuthContext";
 import { ROUTES } from "../../routes";
 import Icon from "../ui/Icon";
@@ -260,7 +261,7 @@ export default function NotificationBell() {
                         {!item.is_read && <span className="unread-dot" aria-label="Unread" />}
                       </div>
                       <div className="notification-item-title">{item.title}</div>
-                      <p>{item.message}</p>
+                      <p>{localizeUtcInText(item.message)}</p>
                       <span className="notification-timestamp">
                         {formatTimestamp(item.created_at)}
                       </span>

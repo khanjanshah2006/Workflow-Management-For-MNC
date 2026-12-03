@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, Date, ForeignKey, Enum
+from sqlalchemy import Boolean, Column, Integer, String, Date, ForeignKey, Enum
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.sql import expression
 from app.db.base import Base
 from app.models.enums import CommonStatus
 
@@ -22,3 +23,4 @@ class Employee(Base):
     address = Column(String(255), nullable=True)
     emergency_contact = Column(String(100), nullable=True)
     bio = Column(String(500), nullable=True)
+    workload_visible = Column(Boolean, default=True, server_default=expression.true(), nullable=False)

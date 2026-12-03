@@ -82,6 +82,7 @@ class ProjectAssignmentResponse(BaseModel):
     role_in_project: str
     assigned_on: date
     released_on: Optional[date] = None
+    employee_name: Optional[str] = None
 
 
 # ==========================================

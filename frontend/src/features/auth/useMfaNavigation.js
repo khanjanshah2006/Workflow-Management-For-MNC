@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { clearPendingMfa, getPendingMfa, isPendingMfaExpired } from "../../auth/pendingMfa";
 import { getHomeRouteForRole } from "../../auth/session";
 import { ROUTES } from "../../routes";
+import { canRoleOpenPath, safeReturnPath } from "../../components/layout/navConfig";
 
 /**
  * Shared navigation for the public MFA screens (/login/mfa and /login/mfa-setup).
@@ -37,9 +38,10 @@ export function useMfaNavigation(step) {
 
   const finish = useCallback(
     (user) => {
-      const requestedFrom = location.state?.from?.pathname;
+      const requestedFrom = safeReturnPath(location.state?.from?.pathname);
+      // Same rule as the sign-in page: only a page this person may open (G-57).
       const target =
-        requestedFrom && !requestedFrom.startsWith(ROUTES.LOGIN)
+        requestedFrom && canRoleOpenPath(requestedFrom.split("?")[0], user)
           ? requestedFrom
           : getHomeRouteForRole(user);
       navigate(target, { replace: true });

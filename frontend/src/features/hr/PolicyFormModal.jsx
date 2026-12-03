@@ -26,6 +26,7 @@ export default function PolicyFormModal({
     name: "",
     yearly_quota: "",
     is_paid: true,
+    region: "",
     description: "",
   });
 
@@ -39,6 +40,7 @@ export default function PolicyFormModal({
           name: policy.name || "",
           yearly_quota: policy.yearly_quota !== undefined ? String(policy.yearly_quota) : "",
           is_paid: policy.is_paid !== undefined ? Boolean(policy.is_paid) : true,
+          region: policy.region || "",
           description: policy.description || "",
         });
       } else {
@@ -46,6 +48,7 @@ export default function PolicyFormModal({
           name: "",
           yearly_quota: "",
           is_paid: true,
+          region: "",
           description: "",
         });
       }
@@ -110,6 +113,7 @@ export default function PolicyFormModal({
       name: formData.name.trim(),
       yearly_quota: parseInt(formData.yearly_quota, 10),
       is_paid: Boolean(formData.is_paid),
+      region: (formData.region || "").trim() || null,
       description: formData.description.trim() || null,
     };
 
@@ -238,6 +242,23 @@ export default function PolicyFormModal({
                     : "Absence is recorded without wage compensation."}
                 </span>
               </div>
+            </div>
+
+            {/* Region / Office */}
+            <div className="lp-form-group">
+              <label htmlFor="policy-region" className="lp-form-label">
+                Region / Office <span className="lp-optional-tag">(Optional)</span>
+              </label>
+              <input
+                id="policy-region"
+                type="text"
+                className="lp-form-input"
+                placeholder="e.g., Global, India, EMEA, US"
+                value={formData.region || ""}
+                onChange={(e) => handleChange("region", e.target.value)}
+                maxLength={100}
+                disabled={isLoading}
+              />
             </div>
 
             {/* Description */}

@@ -2,6 +2,7 @@ from datetime import date, datetime, timezone
 from typing import Optional, List, Tuple
 from uuid import UUID
 from sqlalchemy import func
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.models.task import Task
 from app.models.enums import TaskStatus
@@ -98,6 +99,16 @@ class EmployeeNotAssignedToProjectError(ProjectServiceError):
 class EmployeeAlreadyAssignedError(ProjectServiceError):
     def __init__(self, emp_id: int, project_id: int):
         super().__init__(f"Employee {emp_id} already holds an active assignment for project {project_id}")
+
+
+class AssignmentNotFoundError(ProjectServiceError):
+    def __init__(self, assignment_id: int):
+        super().__init__(f"Assignment {assignment_id} not found on this project")
+
+
+class AssignmentAlreadyReleasedError(ProjectServiceError):
+    def __init__(self, assignment_id: int):
+        super().__init__(f"Assignment {assignment_id} has already been released")
 
 
 class TeamNotFoundError(ProjectServiceError):
@@ -309,7 +320,25 @@ class ProjectService:
         projects, total = ProjectRepository.list_projects(
             db=db, skip=skip, limit=limit, pm_id=pm_id, emp_id=emp_id, client_id=client_id
         )
-        return [ProjectResponse.model_validate(p) for p in projects], total
+        return ProjectService._with_names(db, projects), total
+
+    @staticmethod
+    def _with_names(db: Session, projects) -> List[ProjectResponse]:
+        """Project rows with client and PM names, so lists don't show "Client #1 / PM #1" (R2-32)."""
+        clients, pms = {}, {}
+        rows = []
+        for p in projects:
+            response = ProjectResponse.model_validate(p)
+            if p.client_id not in clients:
+                client = ProjectRepository.get_client_by_id(db, p.client_id)
+                clients[p.client_id] = client.company_name if client else None
+            if p.pm_id not in pms:
+                pm = ProjectRepository.get_pm_by_id(db, p.pm_id)
+                pms[p.pm_id] = pm.full_name if pm else None
+            response.client_name = clients[p.client_id]
+            response.pm_name = pms[p.pm_id]
+            rows.append(response)
+        return rows
 
     @staticmethod
     def get_project(
@@ -439,6 +468,43 @@ class ProjectService:
         db.commit()
         db.refresh(assignment)
 
+        return ProjectAssignmentResponse.model_validate(assignment)
+
+    @staticmethod
+    def release_assignment(
+        db: Session,
+        project_id: int,
+        assignment_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> ProjectAssignmentResponse:
+        """Take an employee off a project roster: sets released_on = today (US-07)."""
+        project = ProjectRepository.get_project_by_id(db, project_id)
+        if not project:
+            raise ProjectNotFoundError(project_id)
+
+        ProjectService._verify_pm_ownership(db, project, current_user)
+
+        assignment = db.get(ProjectAssignment, assignment_id)
+        if assignment is None or assignment.project_id != project_id:
+            raise AssignmentNotFoundError(assignment_id)
+        if assignment.released_on is not None:
+            raise AssignmentAlreadyReleasedError(assignment_id)
+
+        released_on = max(date.today(), assignment.assigned_on)
+        assignment.released_on = released_on
+        write_audit_log(
+            db=db,
+            action=AuditAction.UPDATE,
+            entity_name="PROJECT_ASSIGNMENT",
+            entity_ref_id=str(assignment.assignment_id),
+            account_id=current_user.account_id,
+            old_value={"released_on": None},
+            new_value={"project_id": project_id, "emp_id": assignment.emp_id, "released_on": released_on.isoformat()},
+            ip_address=ip_address,
+        )
+        db.commit()
+        db.refresh(assignment)
         return ProjectAssignmentResponse.model_validate(assignment)
 
     @staticmethod
@@ -676,6 +742,47 @@ class ProjectService:
                 ProjectService._verify_internal_access(db, project, current_user)
         members = ProjectRepository.list_team_members(db, team_id)
         return [TeamMemberResponse.model_validate(m) for m in members]
+
+    @staticmethod
+    def remove_team_member(
+        db: Session,
+        project_id: int,
+        team_id: int,
+        emp_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> None:
+        """Remove an employee from a project team (US-07 / D-20)."""
+        project = ProjectRepository.get_project_by_id(db, project_id)
+        if not project:
+            raise ProjectNotFoundError(project_id)
+
+        role = current_user.user_type.value if hasattr(current_user.user_type, "value") else str(current_user.user_type)
+        if role == "PM":
+            pm = ProjectRepository.get_pm_by_account_id(db, current_user.account_id)
+            if not pm or project.pm_id != pm.pm_id:
+                raise UnauthorizedProjectAccessError("Only the assigned PM or Admin can remove members from this project team.")
+
+        team = ProjectRepository.get_team_by_id(db, team_id)
+        if not team or team.project_id != project_id:
+            raise TeamNotFoundError(team_id)
+
+        member = ProjectRepository.get_team_member(db, team_id, emp_id)
+        if not member:
+            raise HTTPException(status_code=404, detail=f"Employee {emp_id} is not a member of team {team_id}.")
+
+        db.delete(member)
+        write_audit_log(
+            db=db,
+            action=AuditAction.DELETE,
+            entity_name="TEAM_MEMBER",
+            entity_ref_id=str(member.team_member_id),
+            account_id=current_user.account_id,
+            old_value={"team_id": team_id, "emp_id": emp_id},
+            ip_address=ip_address,
+            commit=False,
+        )
+        db.commit()
 
     # ------------------------------------------
     # Milestone Operations (US-08)

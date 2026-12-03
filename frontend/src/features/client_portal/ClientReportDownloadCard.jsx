@@ -12,6 +12,8 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
   const toast = useToast();
   const [isExporting, setIsExporting] = useState(false);
 
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
+
   const handleExport = async () => {
     if (!projectId) return;
     setIsExporting(true);
@@ -33,14 +35,16 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
 
   const handleExportCsv = async () => {
     if (!projectId) return;
-    setIsExporting(true);
+    setIsExportingCsv(true);
     try {
       const result = await exportClientReportCsv(projectId);
-      toast.success(`Spreadsheet downloaded: ${result?.filename || `Project_Report_${projectId}.csv`}`);
+      toast.success(
+        `Spreadsheet downloaded: ${result?.filename || `Project_Report_${projectId}.csv`}`
+      );
     } catch (err) {
-      toast.error(err?.response?.data?.detail || err?.message || "Failed to download the spreadsheet.");
+      toast.error(err?.message || "Failed to export CSV spreadsheet.");
     } finally {
-      setIsExporting(false);
+      setIsExportingCsv(false);
     }
   };
 
@@ -69,12 +73,12 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
           </div>
         </div>
 
-        <div>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <button
             type="button"
             className="btn-primary"
             onClick={handleExport}
-            disabled={isExporting}
+            disabled={isExporting || isExportingCsv}
             data-testid="export-pdf-report-btn"
             style={{ padding: "10px 18px", fontSize: "14px" }}
           >
@@ -84,11 +88,11 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
             type="button"
             className="btn-secondary"
             onClick={handleExportCsv}
-            disabled={isExporting}
+            disabled={isExporting || isExportingCsv}
             data-testid="export-csv-report-btn"
-            style={{ padding: "10px 18px", fontSize: "14px", marginLeft: "8px" }}
+            style={{ padding: "10px 18px", fontSize: "14px" }}
           >
-            Export as spreadsheet (CSV)
+            {isExportingCsv ? "Generating CSV..." : "Export Spreadsheet (CSV)"}
           </button>
         </div>
       </div>

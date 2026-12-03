@@ -5,6 +5,7 @@ import { getProjects, getMilestones } from "../../api/projectsApi";
 import { teamApi } from "../../api/teamApi";
 import { useAuth } from "../../context/AuthContext";
 import Icon from "../../components/ui/Icon";
+import { useVisibleTeams } from "../team/useVisibleTeams";
 
 /**
  * CreateTaskModal Component (US-09)
@@ -24,6 +25,7 @@ export default function CreateTaskModal({
 }) {
   const { user } = useAuth();
   const ledTeamIds = user?.led_team_ids || [];
+  const { teams: teamOptions, isLoading: isLoadingTeams } = useVisibleTeams(user, isOpen);
   const initialTeamId = defaultTeamId
     ? String(defaultTeamId)
     : (ledTeamIds.length > 0 ? String(ledTeamIds[0]) : (user?.team_id ? String(user.team_id) : ""));
@@ -268,20 +270,28 @@ export default function CreateTaskModal({
             <div className="form-row form-grid-2">
               <div className="form-group">
                 <label htmlFor="task-team" className="form-label">
-                  Team ID <span className="field-required">*</span>
+                  Team <span className="field-required">*</span>
                 </label>
-                <input
+                {/* Pick the team by name, never a raw number (R2-5). */}
+                <select
                   id="task-team"
                   name="team_id"
-                  type="number"
-                  min="1"
                   className="form-control"
-                  placeholder="e.g. 1"
                   value={formData.team_id}
                   onChange={handleChange}
                   required
-                  disabled={createMutation.isPending}
-                />
+                  disabled={createMutation.isPending || isLoadingTeams}
+                >
+                  {!formData.team_id && <option value="">{isLoadingTeams ? "Loading teams…" : "Select a team"}</option>}
+                  {formData.team_id && !teamOptions.some((t) => String(t.team_id) === String(formData.team_id)) && (
+                    <option value={formData.team_id}>Current team</option>
+                  )}
+                  {teamOptions.map((t) => (
+                    <option key={t.team_id} value={String(t.team_id)}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="form-group">

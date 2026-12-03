@@ -28,6 +28,7 @@ export default function TeamFormModal({
   onClose,
   onSuccess,
   deptId,
+  departmentName = "",
   editingTeam = null,
 }) {
   const queryClient = useQueryClient();
@@ -241,7 +242,11 @@ export default function TeamFormModal({
     <div className="dt-modal-overlay" role="dialog" aria-modal="true">
       <div className="dt-modal">
         <div className="dt-modal-header">
-          <h2>{editingTeam ? "Edit Team" : "Create New Team"}</h2>
+          <div>
+            <h2>{editingTeam ? "Edit Team" : "Create New Team"}</h2>
+            {/* Say which department the team belongs to (G-15). */}
+            {departmentName && <p className="dt-modal-subtitle">Department: {departmentName}</p>}
+          </div>
           <button
             type="button"
             className="dt-modal-close"

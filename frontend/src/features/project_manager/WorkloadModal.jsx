@@ -113,8 +113,8 @@ export default function WorkloadModal({ isOpen = false, projectId = null, onClos
                       </div>
                       <span className="pm-stat-divider">·</span>
                       <div className="pm-workload-stat">
-                        <span className="pm-stat-label">Across</span>
-                        <span className="pm-stat-count-sm">{member.active_projects_count}</span>
+                        <span className="pm-stat-label">Across</span>{" "}
+                        <span className="pm-stat-count-sm">{member.active_projects_count}</span>{" "}
                         <span className="pm-stat-label">
                           {member.active_projects_count === 1 ? "active project" : "active projects"}
                         </span>

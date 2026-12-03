@@ -2,11 +2,11 @@ import logging
 import os
 import re
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Any, List, Optional, Tuple
 from uuid import UUID
 from fastapi import HTTPException, Response, UploadFile, status
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core import access, roles
@@ -32,8 +32,9 @@ from app.features.tasks.schemas import (
     TaskReviewResponse,
 )
 from app.models.audit_log import AuditAction
+from app.models.elevated_access_grant import ElevatedAccessGrant
 from app.models.employee import Employee
-from app.models.enums import MilestoneStatus, PriorityLevel, ProjectStatus, TaskStatus, UserType
+from app.models.enums import MilestoneStatus, PriorityLevel, ProjectStatus, TaskStatus, TeamStatus, UserType
 from app.models.milestone import ProjectMilestone
 from app.models.project import Project
 from app.models.project_manager import ProjectManager
@@ -428,6 +429,10 @@ class TaskService:
                     assignee_name=employee.full_name if employee else None,
                     submission_remarks=submission.remarks if submission else None,
                     deliverable_file_url=submission.file_url if submission else None,
+                    deliverable_file_name=submission.file_name if submission else None,
+                    project_name=task.project_name,
+                    rejection_count=task.rejection_count or 0,
+                    rejection_feedback=task.rejection_feedback,
                     submission_timestamp=submission.submitted_at if submission else None,
                     created_at=task.created_at,
                     due_date=task.due_date,
@@ -533,7 +538,7 @@ class TaskService:
                     type="TASK_RESUBMITTED",
                     title="Task Resubmitted",
                     message=f"Task #{task.task_id} '{task.title}' has been resubmitted for review.",
-                    link=f"/api/v1/tasks/{task.task_id}",
+                    link="/team-lead/tasks?tab=review",
                 )
         except Exception as exc:
             logger.warning(f"Could not dispatch TASK_RESUBMITTED notification: {exc}")
@@ -828,7 +833,7 @@ class TaskSubmissionService:
                     type="TASK_SUBMITTED",
                     title="Task Submitted for Review",
                     message=f"Task #{task.task_id} '{task.title}' has been submitted for review by {submitter.full_name}.",
-                    link=f"/api/v1/tasks/{task.task_id}/submissions",
+                    link="/team-lead/tasks?tab=review",
                 )
             except Exception:
                 pass
@@ -1242,20 +1247,37 @@ class TaskReviewService:
             current_user.user_type.value if hasattr(current_user.user_type, "value") else current_user.user_type
         ).upper()
 
+        now_utc = datetime.now(timezone.utc)
+        active_grants = (
+            db.query(ElevatedAccessGrant)
+            .filter(
+                ElevatedAccessGrant.user_id == current_user.account_id,
+                ElevatedAccessGrant.revoked_at.is_(None),
+                ElevatedAccessGrant.expires_at > now_utc,
+            )
+            .all()
+        )
+        effective_roles = {user_type_str} | {
+            grant.granted_role.strip().upper()
+            for grant in active_grants
+            if grant.granted_role
+        }
+
         is_authorized = False
-        if user_type_str in ("ADMIN", "SYSTEM_ADMIN"):
+        if "ADMIN" in effective_roles or "SYSTEM_ADMIN" in effective_roles:
             is_authorized = True
-        elif user_type_str == roles.PM:
+        elif roles.PM in effective_roles:
             pm = db.query(ProjectManager).filter(ProjectManager.account_id == current_user.account_id).first()
             project = db.query(Project).filter(Project.project_id == task.project_id).first()
             if pm and project and project.pm_id == pm.pm_id:
                 is_authorized = True
-            else:
+            elif not (effective_roles & {"TEAM_LEAD", "EMPLOYEE"}):
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Forbidden: Only the Project Manager assigned to this project can review this task.",
                 )
-        elif user_type_str in ("TEAM_LEAD", "EMPLOYEE"):
+
+        if not is_authorized and (effective_roles & {"TEAM_LEAD", "EMPLOYEE"}):
             emp = db.query(Employee).filter(Employee.account_id == current_user.account_id).first()
             if not emp:
                 raise HTTPException(
@@ -1263,33 +1285,55 @@ class TaskReviewService:
                     detail="Forbidden: Employee profile not found.",
                 )
 
-            # Check if user is the Team Lead of the assigned employee's team
+            # Check if user is the active Team Lead of the assigned employee's team (scoped to team/project or department team)
             is_lead_of_assigned_team = False
             if task.assigned_to:
+                scope_filter = (
+                    Team.team_id == task.team_id
+                    if getattr(task, "team_id", None) is not None
+                    else or_(Team.project_id.is_(None), Team.project_id == task.project_id)
+                )
                 is_lead_of_assigned_team = (
                     db.query(Team)
                     .join(TeamMember, TeamMember.team_id == Team.team_id)
-                    .filter(TeamMember.emp_id == task.assigned_to, Team.lead_emp_id == emp.emp_id)
+                    .filter(
+                        TeamMember.emp_id == task.assigned_to,
+                        Team.lead_emp_id == emp.emp_id,
+                        Team.status == TeamStatus.ACTIVE,
+                        scope_filter,
+                    )
                     .first()
                     is not None
                 )
 
-            # If task.team_id is explicitly set
+            # If task.team_id is explicitly set, check active lead of that team
             is_lead_of_task_team = False
             if getattr(task, "team_id", None):
                 is_lead_of_task_team = (
                     db.query(Team)
-                    .filter(Team.team_id == task.team_id, Team.lead_emp_id == emp.emp_id)
+                    .filter(
+                        Team.team_id == task.team_id,
+                        Team.lead_emp_id == emp.emp_id,
+                        Team.status == TeamStatus.ACTIVE,
+                    )
                     .first()
                     is not None
                 )
 
-            # If employee not mapped in TeamMember, fallback to team on the project
+            # If employee not mapped in TeamMember, fallback to active team on the project
             lead_for_project_team = False
-            if not is_lead_of_assigned_team and not is_lead_of_task_team and not db.query(TeamMember).filter(TeamMember.emp_id == task.assigned_to).first():
+            if (
+                not is_lead_of_assigned_team
+                and not is_lead_of_task_team
+                and not db.query(TeamMember).filter(TeamMember.emp_id == task.assigned_to).first()
+            ):
                 lead_for_project_team = (
                     db.query(Team)
-                    .filter(Team.project_id == task.project_id, Team.lead_emp_id == emp.emp_id)
+                    .filter(
+                        Team.project_id == task.project_id,
+                        Team.lead_emp_id == emp.emp_id,
+                        Team.status == TeamStatus.ACTIVE,
+                    )
                     .first()
                     is not None
                 )

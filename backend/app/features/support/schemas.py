@@ -49,6 +49,9 @@ class SupportTicketResponse(BaseModel):
     escalation_reason: Optional[str] = None
     reporter_id: Optional[Any] = None
     assigned_to: Optional[Any] = None
+    # Names set by enrich_ticket_names, so an escalated ticket keeps showing people (R2-24).
+    reporter_name: Optional[str] = None
+    assignee_name: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
     activities: List[TicketActivityResponse] = []

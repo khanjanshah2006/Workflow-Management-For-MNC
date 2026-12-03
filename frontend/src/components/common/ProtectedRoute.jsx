@@ -1,8 +1,47 @@
 import React from "react";
-import { Navigate, useLocation, Outlet } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, Outlet } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { normalizeRole } from "../../auth/session";
+import { normalizeRole, getHomeRouteForRole } from "../../auth/session";
+import { ROLE_LABELS } from "../layout/navConfig";
 import Icon from "../ui/Icon";
+
+/**
+ * "No access" page. It can be shown outside the app shell (e.g. a client page
+ * opened by staff), so it carries its own way out: home and sign out (G-58), and
+ * names the role in words (G-59).
+ */
+export function NoAccessPage({ role }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const norm = normalizeRole(role || "");
+  const roleName = ROLE_LABELS[norm] || "your role";
+  const signOut = async () => {
+    navigate("/login", { replace: true });
+    await logout();
+  };
+  return (
+    <section className="page no-access-page">
+      <div className="page-eyebrow">ACCESS</div>
+      <h1>403 — You can't open this page</h1>
+      <p className="page-description">
+        This page isn't available to the {roleName} role.
+      </p>
+      <div className="placeholder-panel">
+        <div className="placeholder-symbol"><Icon name="lock" size={14} /></div>
+        <h2>Not part of your workspace</h2>
+        <p>If you think you need it, ask your manager or administrator.</p>
+        <div className="no-access-actions">
+          <Link className="btn btn-primary" to={getHomeRouteForRole(norm) || "/"}>
+            Go to my home page
+          </Link>
+          <button type="button" className="btn btn-secondary" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /**
  * Route protection wrapper.
@@ -28,7 +67,12 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
 
   // Acceptance Criteria: Redirect to /login if unauthenticated
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    // The page asked for travels in the URL too (?next=), so it survives a reload
+    // of the sign-in page and the user lands back on it (G-53).
+    const next = `${location.pathname}${location.search}`;
+    return (
+      <Navigate to={`/login?next=${encodeURIComponent(next)}`} state={{ from: location }} replace />
+    );
   }
 
   // A password chosen by an admin or HR must be replaced before anything else.
@@ -45,20 +89,7 @@ export const ProtectedRoute = ({ children, allowedRoles = [] }) => {
     });
 
     if (!isAuthorized) {
-      return (
-        <section className="page">
-          <div className="page-eyebrow">ACCESS CONTROL</div>
-          <h1>403 — Unauthorized Access</h1>
-          <p className="page-description">
-            Your current assigned role ({role || "User"}) does not have permissions to access this view.
-          </p>
-          <div className="placeholder-panel">
-            <div className="placeholder-symbol"><Icon name="lock" size={14} /></div>
-            <h2>Restricted View</h2>
-            <p>Please contact your System Administrator to request elevated authorization.</p>
-          </div>
-        </section>
-      );
+      return <NoAccessPage role={role || user?.user_type} />;
     }
   }
 

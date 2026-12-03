@@ -138,9 +138,14 @@ class AuthService:
                 commit=False,
             )
             db.commit()
+            detail_msg = (
+                "Invalid email or password. Account is now locked due to too many failed attempts."
+                if new_value.get("account_locked")
+                else "Invalid email or password"
+            )
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid email or password",
+                detail=detail_msg,
                 headers={"WWW-Authenticate": "Bearer"},
             )
 

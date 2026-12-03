@@ -81,10 +81,10 @@ export default function AdminHomePage() {
       </header>
 
       <div className="adm-home-kpis">
-        <KpiTile label="Active accounts" value={count(activeUsers)} context={`${inactiveUsers.isSuccess ? inactiveUsers.data?.total ?? 0 : "…"} deactivated`} onClick={() => navigate("/admin/users")} />
-        <KpiTile label="Elevated grants" value={grants.isLoading ? "…" : grants.isError ? "—" : grantCount} context="End automatically at expiry" onClick={() => navigate("/admin/security")} />
-        <KpiTile label="Last backup" value={backup.isLoading ? "…" : backup.isError ? "—" : formatTime(backup.data?.last_successful_backup)} context={backup.data?.recent_failures_count ? `${backup.data.recent_failures_count} recent failures` : "No recent failures"} onClick={() => navigate("/admin/security")} />
-        <KpiTile label="Backup health" value={backup.isLoading ? "…" : backup.data?.status || "—"} context={backup.data?.details || "From the backup status check"} onClick={() => navigate("/admin/security")} />
+        <KpiTile label="Active accounts" value={count(activeUsers)} context={inactiveUsers.isError || activeUsers.isError ? "Couldn't load" : `${inactiveUsers.isSuccess ? inactiveUsers.data?.total ?? 0 : "…"} deactivated`} onClick={() => navigate("/admin/users")} />
+        <KpiTile label="Elevated grants" value={grants.isLoading ? "…" : grants.isError ? "—" : grantCount} context={grants.isError ? "Couldn't load" : "End automatically at expiry"} onClick={() => navigate("/admin/security")} />
+        <KpiTile label="Last backup" value={backup.isLoading ? "…" : backup.isError ? "—" : formatTime(backup.data?.last_successful_backup)} context={backup.isError ? "Couldn't load" : backup.isLoading ? "" : backup.data?.recent_failures_count ? `${backup.data.recent_failures_count} recent failures` : "No recent failures"} onClick={() => navigate("/admin/security")} />
+        <KpiTile label="Backup health" value={backup.isLoading ? "…" : backup.data?.status || "—"} context={backup.isError ? "Couldn't load" : backup.data?.details || "From the backup status check"} onClick={() => navigate("/admin/security")} />
       </div>
 
       <AnomalyAlertsBanner />

@@ -436,16 +436,28 @@ def get_team_tasks(
     current_user: UserAccount,
 ) -> list[Any]:
     """
-    Stub endpoint returning [] until S3 tasks land.
+    Return tasks assigned to team_id (FR-TL02).
     - 404 if team does not exist.
     - 403 if user is not authorized.
     """
+    from sqlalchemy import inspect as sa_inspect
+    from app.models.task import Task
+    from app.features.tasks.schemas import TaskSummaryResponse
+
     team = repository.get_team_by_id(db, team_id)
     if team is None:
         raise TeamNotFoundError(team_id)
 
     _assert_team_access(db, team, current_user)
-    return []
+    if not sa_inspect(db.get_bind()).has_table(Task.__tablename__):
+        return []
+    tasks = (
+        db.query(Task)
+        .filter(Task.team_id == team_id)
+        .order_by(Task.due_date.asc().nullslast(), Task.task_id.desc())
+        .all()
+    )
+    return [TaskSummaryResponse.model_validate(t).model_dump(mode="json") for t in tasks]
 
 
 # ==========================================

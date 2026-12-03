@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getClientDeliverables } from "../../api/clientPortalApi";
-import { downloadAuthenticatedFile } from "../../api/download.js";
+import { downloadAuthenticatedFile, getClientDeliverables } from "../../api/clientPortalApi";
 import { deliverableStatusTone, formatDate } from "./clientPortalUtils";
 import SignoffModal from "./SignoffModal";
 

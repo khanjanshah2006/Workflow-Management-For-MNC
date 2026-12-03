@@ -120,6 +120,15 @@ export async function assignEmployee(projectId, payload) {
 }
 
 /**
+ * Take an employee off the project roster (US-07, R2-29).
+ * @param {number|string} projectId
+ * @param {number|string} assignmentId
+ */
+export async function releaseAssignment(projectId, assignmentId) {
+  return apiClient.put(`/api/v1/projects/${projectId}/assignments/${assignmentId}/release`);
+}
+
+/**
  * List milestones for a project ordered chronologically (US-08).
  * @param {number|string} projectId
  * @returns {Promise<Array<Object>>}
@@ -192,6 +201,20 @@ export async function getProjectTeamWorkload(projectId) {
   return apiClient.get(`/api/v1/projects/${projectId}/team-workload`);
 }
 
+export async function updateMilestone(projectId, milestoneId, payload) {
+  return apiClient.put(`/api/v1/projects/${projectId}/milestones/${milestoneId}`, payload);
+}
+
+export async function removeProjectTeamMember(projectId, teamId, empId) {
+  return apiClient.delete(`/api/v1/projects/${projectId}/teams/${teamId}/members/${empId}`);
+}
+
+export async function updateClientVisibility(projectId, isVisible) {
+  return apiClient.put(`/api/v1/projects/${projectId}/client-visibility`, {
+    is_team_visible_to_client: Boolean(isVisible),
+  });
+}
+
 export const projectsApi = {
   getProjects,
   listProjects,
@@ -200,9 +223,13 @@ export const projectsApi = {
   getProjectAssignments,
   getEligibleEmployees,
   assignEmployee,
+  releaseAssignment,
+  removeProjectTeamMember,
   getMilestones,
   createMilestone,
+  updateMilestone,
   updateProjectStatus,
+  updateClientVisibility,
   getProjectDashboard,
   getProjectRisks,
   getProjectTeamWorkload,

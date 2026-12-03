@@ -35,7 +35,9 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
   const queryClient = useQueryClient();
   const userSelectRef = useRef(null);
   const { user } = useAuth();
-  const isSystemAdmin = normalizeRole(user?.role || user?.user_type) === "SYSTEM_ADMIN";
+  const currentRole = normalizeRole(user?.role || user?.user_type);
+  const isSystemAdmin = currentRole === "SYSTEM_ADMIN";
+  const isPlatformAdmin = currentRole === "ADMIN" || isSystemAdmin;
 
   const [formData, setFormData] = useState({
     user_id: "",
@@ -394,7 +396,7 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             <button
               type="submit"
               className="btn-primary"
-              disabled={grantMutation.isPending || !isSystemAdmin}
+              disabled={grantMutation.isPending || !isPlatformAdmin}
             >
               {grantMutation.isPending ? "Granting Privilege..." : "Grant Elevated Access"}
             </button>

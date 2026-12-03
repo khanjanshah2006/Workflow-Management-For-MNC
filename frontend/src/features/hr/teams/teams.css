@@ -774,3 +774,5 @@
 }
 .dt-new-dept-error { margin: 0; color: var(--ws-danger-fg); font: var(--ws-caption); }
 .dt-new-dept-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+.dt-modal-subtitle { margin: 2px 0 0; font-size: 12px; color: var(--ws-text-2); }

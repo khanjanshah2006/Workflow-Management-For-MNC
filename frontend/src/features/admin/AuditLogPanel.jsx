@@ -94,13 +94,17 @@ export default function AuditLogPanel() {
           <h2 id="adm-audit-title" className="adm-panel-title">Audit log</h2>
           <p className="adm-panel-sub">Sign-ins, permission changes and record changes. Read-only for everyone.</p>
         </div>
-        <button type="button" className="wsk-btn wsk-btn--secondary" onClick={onExport} disabled={exportState.busy || forbidden}>
-          <WsIcon name="download" size={14} />
-          {exportState.busy ? "Exporting…" : total ? `Export ${total} events as CSV` : "Export as CSV"}
-        </button>
+        {/* No export or filters for an account that can't read the log (G-31). */}
+        {!forbidden && (
+          <button type="button" className="wsk-btn wsk-btn--secondary" onClick={onExport} disabled={exportState.busy}>
+            <WsIcon name="download" size={14} />
+            {exportState.busy ? "Exporting…" : total ? `Export ${total} events as CSV` : "Export as CSV"}
+          </button>
+        )}
       </div>
       {exportState.error && <p className="adm-inline-error" role="alert">{exportState.error}</p>}
 
+      {!forbidden && (
       <form className="adm-audit-filters" onSubmit={apply} role="search">
         <label className="adm-search">
           <WsIcon name="search" size={14} />
@@ -131,6 +135,7 @@ export default function AuditLogPanel() {
         </label>
         <button type="submit" className="wsk-btn wsk-btn--primary">Apply filters</button>
       </form>
+      )}
 
       {forbidden ? (
         <p className="adm-note" role="status">

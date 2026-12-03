@@ -400,7 +400,7 @@ export default function ProfilePage() {
       <section className="page profile-page-container">
         <div className="profile-header-row">
           <div className="profile-header-info">
-            <div className="page-eyebrow">WORKSPACE / EMPLOYEE SELF-SERVICE</div>
+            <div className="page-eyebrow">MY ACCOUNT</div>
             <h1>Employee Profile</h1>
           </div>
         </div>
@@ -425,7 +425,7 @@ export default function ProfilePage() {
       <section className="page profile-page-container">
         <div className="profile-header-row">
           <div className="profile-header-info">
-            <div className="page-eyebrow">WORKSPACE / EMPLOYEE SELF-SERVICE</div>
+            <div className="page-eyebrow">MY ACCOUNT</div>
             <h1>Employee Profile</h1>
             <p className="page-description">
               View your organizational profile and manage your personal contact information.
@@ -495,7 +495,7 @@ export default function ProfilePage() {
       {/* Page Header */}
       <div className="profile-header-row">
         <div className="profile-header-info">
-          <div className="page-eyebrow">WORKSPACE / EMPLOYEE SELF-SERVICE</div>
+          <div className="page-eyebrow">MY ACCOUNT</div>
           <h1>My Profile</h1>
           <p className="page-description">
             Review organizational assignment details and maintain your self-service contact records.
@@ -753,7 +753,6 @@ export default function ProfilePage() {
                     <div
                       id="read-emp-code"
                       className="profile-field-readonly-box profile-field-code"
-                      aria-readonly="true"
                     >
                       <span>{profile.emp_code}</span>
                     </div>
@@ -767,7 +766,6 @@ export default function ProfilePage() {
                     <div
                       id="read-dept"
                       className="profile-field-readonly-box"
-                      aria-readonly="true"
                     >
                       <span>{departmentName}</span>
                     </div>
@@ -781,7 +779,6 @@ export default function ProfilePage() {
                     <div
                       id="read-designation"
                       className="profile-field-readonly-box"
-                      aria-readonly="true"
                     >
                       <span>{profile.designation || "—"}</span>
                     </div>
@@ -795,7 +792,6 @@ export default function ProfilePage() {
                     <div
                       id="read-doj"
                       className="profile-field-readonly-box"
-                      aria-readonly="true"
                     >
                       <span>{formatJoiningDate(profile.date_of_joining)}</span>
                     </div>
@@ -804,13 +800,13 @@ export default function ProfilePage() {
                   {/* Role, teams and who they report to */}
                   <div className="profile-field">
                     <span className="profile-field-label">Role</span>
-                    <div className="profile-field-readonly-box" aria-readonly="true">
+                    <div className="profile-field-readonly-box">
                       <span>{ROLE_NAMES[profile.role] || profile.role || "—"}</span>
                     </div>
                   </div>
                   <div className="profile-field">
                     <span className="profile-field-label">Team</span>
-                    <div className="profile-field-readonly-box" aria-readonly="true">
+                    <div className="profile-field-readonly-box">
                       <span>
                         {Array.isArray(profile.teams) && profile.teams.length
                           ? profile.teams.map((t) => t.name).join(", ")
@@ -820,7 +816,7 @@ export default function ProfilePage() {
                   </div>
                   <div className="profile-field">
                     <span className="profile-field-label">Reports to</span>
-                    <div className="profile-field-readonly-box" aria-readonly="true">
+                    <div className="profile-field-readonly-box">
                       <span>{profile.manager?.full_name || "—"}</span>
                     </div>
                   </div>
@@ -833,7 +829,6 @@ export default function ProfilePage() {
                     <div
                       id="read-email"
                       className="profile-field-readonly-box"
-                      aria-readonly="true"
                     >
                       <span>{profile.email}</span>
                     </div>

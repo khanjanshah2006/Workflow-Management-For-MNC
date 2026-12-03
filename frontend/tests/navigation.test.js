@@ -154,7 +154,7 @@ describe("1. Role-Aware Navigation Filtering (filterNavForRole)", () => {
     const pmPaths = pmNav.map((i) => i.path);
     assert.equal(pmPaths.includes("/projects"), true);
     assert.equal(pmPaths.includes("/pm/risk-dashboard"), true);
-    assert.equal(pmPaths.includes("/team-lead/tasks"), true);
+    assert.equal(pmPaths.includes("/team-lead/tasks"), false);
     assert.equal(pmPaths.includes("/admin/users"), false);
     assert.equal(pmPaths.includes("/admin/security"), false);
 
@@ -170,6 +170,11 @@ describe("1. Role-Aware Navigation Filtering (filterNavForRole)", () => {
     const itNav = filterNavForRole(navConfig, "IT_SUPPORT");
     const itPaths = itNav.map((i) => i.path);
     assert.equal(itPaths.includes("/it-support"), true);
+    // No dead or duplicate tabs: one home page, no roster, no task board (R2-64..R2-66)
+    assert.equal(itPaths.includes("/dashboard"), false);
+    assert.equal(itPaths.includes("/team"), false);
+    assert.equal(itPaths.includes("/tasks"), false);
+    assert.equal(itPaths.includes("/leave"), true);
     assert.equal(itPaths.includes("/projects"), false);
     assert.equal(itPaths.includes("/admin/users"), false);
 
@@ -195,6 +200,9 @@ describe("1. Role-Aware Navigation Filtering (filterNavForRole)", () => {
     const execNav = filterNavForRole(navConfig, "MNC_EXECUTIVE");
     const execPaths = execNav.map((i) => i.path);
     assert.equal(execPaths.includes("/executive/console"), true);
+    assert.equal(execPaths.includes("/dashboard"), false);
+    assert.equal(execPaths.includes("/team"), false);
+    assert.equal(execPaths.includes("/tasks"), false);
     assert.equal(execPaths.includes("/projects"), false);
     assert.equal(execPaths.includes("/admin/users"), false);
 

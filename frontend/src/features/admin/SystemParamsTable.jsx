@@ -42,6 +42,18 @@ export function validateParameterValue(valueType, value) {
   return null;
 }
 
+/** "LEAVE_REASSIGN_MAX_ACTIVE_TASKS" / "max_upload_size_mb" -> "Leave reassign max active tasks" / "Max upload size (MB)". */
+function paramLabel(key) {
+  const words = String(key || "").toLowerCase().split(/[_\s]+/).filter(Boolean);
+  const text = words.join(" ").replace(/\bmb\b/, "(MB)");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Drops developer story references such as "(US-38)" from a description. */
+function cleanDescription(text) {
+  return String(text || "").replace(/\s*\((?:US|S\d*)-?\d+[^)]*\)/g, "").trim();
+}
+
 /**
  * SystemParamsTable Component (US-46 / Issue #81)
  *
@@ -89,8 +101,9 @@ export default function SystemParamsTable() {
     },
     onError: (err) => {
       const msg = err?.message || "Failed to update system parameter.";
+      // Shown once, under the field being edited; the top banner is for successes.
       setFieldError(msg);
-      setFeedback({ type: "error", text: msg });
+      setFeedback(null);
     },
   });
 
@@ -106,6 +119,8 @@ export default function SystemParamsTable() {
     setEditingKey(null);
     setEditValue("");
     setFieldError("");
+    // A failed save's banner goes away with the edit it belonged to (G-6).
+    setFeedback((f) => (f?.type === "error" ? null : f));
   };
 
   const handleSaveEdit = (param) => {
@@ -232,10 +247,13 @@ export default function SystemParamsTable() {
                   <tr key={param.key}>
                     {/* Parameter Identity */}
                     <td>
-                      <div className="param-key">{param.key}</div>
+                      {/* One readable naming style for every key, the raw key below in small
+                          print, and no story ids in the text (G-2). */}
+                      <div className="param-key">{paramLabel(param.key)}</div>
+                      <div className="param-desc"><code>{param.key}</code></div>
                       {param.description && (
-                        <div className="param-desc" title={param.description}>
-                          {param.description}
+                        <div className="param-desc" title={cleanDescription(param.description)}>
+                          {cleanDescription(param.description)}
                         </div>
                       )}
                     </td>

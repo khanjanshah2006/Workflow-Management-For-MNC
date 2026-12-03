@@ -148,8 +148,7 @@ cp .env.example .env
 
 ### 4.6 Read these files before your first task
 1. `README.md`: what we are building
-2. `AGENTS.md`: coding and AI rules
-3. This document
+2. This document
 
 ---
 
@@ -333,7 +332,7 @@ Keep PRs small: **ideally under ~300 changed lines**. If your PR is huge, split 
 - [ ] Input validation and error handling present?
 - [ ] No secrets, `.env`, or hardcoded URLs/keys?
 - [ ] No unrelated changes or files from other modules?
-- [ ] Follows `AGENTS.md` naming and structure?
+- [ ] Follows the existing naming and folder structure?
 - [ ] No unnecessary new dependencies?
 - [ ] Endpoints tested (Postman evidence) and UI checked?
 - [ ] No leftover debug prints / `console.log` / commented-out code?
@@ -414,7 +413,7 @@ Some files are touched by many people and cause the most conflicts.
 | `backend/app/main.py` (router registration) | Team Lead | Small PR, merged quickly |
 | Frontend routing / `App.tsx` | Team Lead | Announce in Slack first |
 | Database schema / migrations | Database owner | See [Section 11](#11-database-supabase-rules) |
-| `.github/`, `AGENTS.md`, `.gitignore` | Team Lead | Changes via PR only, reviewed by Team Lead |
+| `.github/`, `.gitignore` | Team Lead | Changes via PR only, reviewed by Team Lead |
 | `README.md`, `docs/` | QA/Docs owner | Anyone can propose via PR |
 
 **Procedure for editing a shared file:**
@@ -462,9 +461,8 @@ We share one Supabase project. Uncontrolled changes here can break everyone's wo
 AI helps you write code faster, but **you are responsible for every line you commit**.
 
 ### 13.1 Setup
-- Open the **repository root folder** in Antigravity so it loads `AGENTS.md`.
+- Open the **repository root folder** in Antigravity.
 - Use the same runtime versions as the team (Python, Node).
-- Do not edit `AGENTS.md` yourself; propose changes through a PR or to the Team Lead.
 
 ### 13.2 How to prompt
 1. **One task per prompt.** Not "build the whole module".
@@ -472,7 +470,7 @@ AI helps you write code faster, but **you are responsible for every line you com
 3. **State the boundaries:** *"Do not modify any other module, `requirements.txt`, or shared config."*
 4. **Paste the acceptance criteria** from the Issue.
 5. Pull `develop` first so the AI sees existing code and reuses it instead of duplicating.
-6. Ask it to follow `AGENTS.md` naming and structure.
+6. Ask it to follow the existing naming and folder structure.
 
 ### 13.3 Before committing AI code
 - Read and understand every changed file. Run `git status` and `git diff`.
