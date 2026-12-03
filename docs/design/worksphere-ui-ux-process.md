@@ -34,7 +34,7 @@ The HR and Project Manager files need careful names. Their document titles say H
 
 After the rough Stitch design was made, the user made the Figma design from that rough direction. Figma was the intermediate editable design step. It did not come after the Claude Artifact.
 
-The Figma work was used to organize the visual language, screen layout and reusable design parts before the later Claude refinement. A native Figma file or public Figma link is not currently stored in this repository, so this documentation does not mark the Figma deliverable as present.
+The Figma work was used to organize the visual language, screen layout and reusable design parts before the later Claude refinement. The design is available here: [Rough Design — Figma](https://www.figma.com/design/KkzxGixvaHp2yplb2i55QY/Rough-Design-?node-id=0-1&t=FCtDJxONez7WwHgF-1).
 
 ### 4. Claude was used to enhance the design
 
@@ -86,9 +86,8 @@ These details are taken from the shared HTML configuration in the Stitch export.
 
 ## What is still missing from the repository
 
-- The native Figma file or a verified Figma link.
 - A verified link or export for the final Claude Artifact.
 - A user guide.
 - A demo video.
 
-The process documentation is complete enough to explain the design history, but these missing deliverables should stay marked as missing until their actual files or links are added.
+The process documentation and Figma reference are available. The remaining deliverables should stay marked as missing until their actual files or links are added.

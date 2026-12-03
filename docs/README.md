@@ -32,7 +32,7 @@
 
 ## Artifacts
 
-The current deliverable status, including the UI/UX process notes and the still-missing Figma, user guide and demo links, is tracked in [artifacts/](artifacts/README.md).
+The current deliverable status, including the verified Figma link and reconstructed Claude prompts, is tracked in [artifacts/](artifacts/README.md).
 
 ## Reference
 
