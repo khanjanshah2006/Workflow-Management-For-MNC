@@ -1,6 +1,4 @@
-# Object Design Document
-
-**WorkSphere — Workflow Management for MNC**
+# WorkSphere — Object Design Document
 
 **Class, object and component design for the implemented system (Sprints 1–5)**
 
@@ -24,9 +22,9 @@ The document covers everything built in Sprints 1 to 5: the 14 backend feature p
 
 | Document | Content used here |
 |---|---|
-| Functional and Non-Functional Requirements v2.0 | Requirement ids (FR, NFR, DR) quoted in every module. |
-| User Stories v2.0 | Story ids US-01 to US-50 and their acceptance criteria. |
-| Use Cases v1.0 | UC-01 to UC-16, used for the collaboration scenarios and the traceability in section 9. |
+| Functional and Non-Functional Requirements | Requirement ids (FR, NFR, DR) quoted in every module. |
+| User Stories | Story ids US-01 to US-50 and their acceptance criteria. |
+| Use Cases | UC-01 to UC-16, used for the collaboration scenarios and the traceability in section 9. |
 | System Design (Sprints 1–5) | Architecture, layers, security pipeline, 30-table schema and deployment. This document refines it to class level. |
 | Source code | `backend/app/features/*`, `backend/app/core`, `backend/app/models`, `frontend/src`. Signatures and routes in this document were read from the code. |
 
