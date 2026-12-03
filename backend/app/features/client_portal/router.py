@@ -158,6 +158,26 @@ def update_project_client_visibility(
 # Project Deliverables & Signoff (US-22)
 # ==========================================
 
+@project_deliverables_router.get(
+    "/{project_id}/deliverables",
+    response_model=List[DeliverableOut],
+    status_code=status.HTTP_200_OK,
+    summary="List deliverables for a project (US-22)",
+    description=(
+        "Allows assigned Project Managers or Admins to list deliverables "
+        "on /api/v1/projects/{project_id}/deliverables."
+    ),
+)
+def list_deliverables_under_project(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(pm_or_admin_guard),
+) -> List[DeliverableOut]:
+    return ClientPortalService.list_project_deliverables(
+        db=db, project_id=project_id, current_user=current_user
+    )
+
+
 @project_deliverables_router.post(
     "/{project_id}/deliverables",
     response_model=DeliverableOut,

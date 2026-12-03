@@ -100,7 +100,7 @@ def list_projects(
     skip: int = Query(0, ge=0, description="Offset for pagination"),
     limit: int = Query(20, ge=1, le=100, description="Max projects per page"),
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> List[ProjectResponse]:
     projects, total_count = ProjectService.list_projects(
         db=db, current_user=current_user, skip=skip, limit=limit
@@ -118,7 +118,7 @@ def list_projects(
 def get_project(
     project_id: int,
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> ProjectResponse:
     try:
         return ProjectService.get_project(db=db, project_id=project_id)
