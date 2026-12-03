@@ -57,7 +57,7 @@ export const adminApi = {
       total: response?.total ?? (response?.items?.length || 0),
       page: response?.page || params.page || 1,
       limit: response?.limit || params.limit || 20,
-      pages: response?.pages || 1,
+      pages: response?.pages ?? response?.total_pages ?? 1,
     };
   },
 

@@ -135,6 +135,12 @@ class AuthService:
                 commit=False,
             )
             db.commit()
+            if new_value.get("account_locked") and account and account.locked_until:
+                locked_until = _as_utc(account.locked_until)
+                raise HTTPException(
+                    status_code=status.HTTP_423_LOCKED,
+                    detail=f"Account locked. Try again after {locked_until:%H:%M} UTC or contact an administrator.",
+                )
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid email or password",
@@ -405,6 +411,12 @@ class AuthService:
                 commit=False,
             )
             db.commit()
+            if new_value.get("account_locked") and account.locked_until:
+                locked_until = _as_utc(account.locked_until)
+                raise HTTPException(
+                    status_code=status.HTTP_423_LOCKED,
+                    detail=f"Account locked. Try again after {locked_until:%H:%M} UTC or contact an administrator.",
+                )
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid 6-digit MFA code",

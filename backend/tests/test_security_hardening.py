@@ -124,7 +124,10 @@ def test_lockout_after_threshold_returns_423(client, db):
 
     for attempt in range(1, threshold + 1):
         res = login(client, account.email, "WrongPass!")
-        assert res.status_code == 401, attempt
+        expected = 423 if attempt == threshold else 401
+        assert res.status_code == expected, attempt
+        if attempt == threshold:
+            assert "Account locked. Try again after " in res.json()["detail"]
 
     db.refresh(account)
     assert account.failed_login_count == threshold
@@ -193,8 +196,9 @@ def test_lockout_notifies_admins_and_appears_in_alerts(client, db):
     target = make_account(db)
     db.commit()
 
-    for _ in range(settings.failed_login_threshold):
-        assert login(client, target.email, "WrongPass!").status_code == 401
+    for attempt in range(1, settings.failed_login_threshold + 1):
+        expected = 423 if attempt == settings.failed_login_threshold else 401
+        assert login(client, target.email, "WrongPass!").status_code == expected
 
     def alerts_for(recipient: UserAccount) -> int:
         return (
@@ -240,8 +244,9 @@ def test_unlock_and_reset_password_clear_lock(client, db):
     target = make_account(db)
 
     def lock_target():
-        for _ in range(settings.failed_login_threshold):
-            assert login(client, target.email, "WrongPass!").status_code == 401
+        for attempt in range(1, settings.failed_login_threshold + 1):
+            expected = 423 if attempt == settings.failed_login_threshold else 401
+            assert login(client, target.email, "WrongPass!").status_code == expected
         db.expire_all()
         assert target.locked_until is not None
 
@@ -485,8 +490,9 @@ def wrong_code(secret: str) -> str:
 
 
 def lock_by_password(client, account: UserAccount):
-    for _ in range(settings.failed_login_threshold):
-        assert login(client, account.email, "WrongPass!").status_code == 401
+    for attempt in range(1, settings.failed_login_threshold + 1):
+        expected = 423 if attempt == settings.failed_login_threshold else 401
+        assert login(client, account.email, "WrongPass!").status_code == expected
 
 
 def test_mfa_login_refused_while_locked(client, db):
@@ -510,7 +516,8 @@ def test_wrong_totp_codes_count_toward_lockout(client, db):
 
     for attempt in range(1, settings.failed_login_threshold + 1):
         res = client.post("/api/v1/auth/mfa/login", json={"mfa_token": mfa_token, "code": wrong_code(secret)})
-        assert res.status_code == 401, attempt
+        expected = 423 if attempt == settings.failed_login_threshold else 401
+        assert res.status_code == expected, attempt
 
     db.expire_all()
     assert account.failed_login_count == settings.failed_login_threshold

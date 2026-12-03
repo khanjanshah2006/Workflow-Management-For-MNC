@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
 import { useAuth, normalizeRole } from "../../hooks/useAuth";
+import { PLATFORM_ADMINS } from "../../auth/session";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
 const SUPPORTED_ELEVATED_ROLES = [
@@ -31,11 +32,12 @@ function getFutureDateTimeLocal(hours = 24) {
  * Inner dialog component for granting elevated access.
  * Mounts when isOpen is true, guaranteeing fresh state per invocation.
  */
-function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
+function ElevatedAccessDialog({ onClose, onGrantSuccess, onSuccess }) {
   const queryClient = useQueryClient();
   const userSelectRef = useRef(null);
   const { user } = useAuth();
-  const isSystemAdmin = normalizeRole(user?.role || user?.user_type) === "SYSTEM_ADMIN";
+  const actorRole = normalizeRole(user?.role || user?.user_type);
+  const isPlatformAdmin = PLATFORM_ADMINS.includes(actorRole);
 
   const [formData, setFormData] = useState({
     user_id: "",
@@ -82,8 +84,9 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
     onSuccess: (data) => {
       // Invalidate active grants query
       queryClient.invalidateQueries({ queryKey: ["admin", "elevated-access", "active"] });
-      if (onGrantSuccess) {
-        onGrantSuccess(data);
+      const successCb = onGrantSuccess || onSuccess;
+      if (successCb) {
+        successCb(data);
       }
       onClose();
     },
@@ -162,8 +165,13 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
     e.preventDefault();
     if (grantMutation.isPending) return;
 
-    if (!isSystemAdmin) {
-      setGeneralError("Permission denied. Only SYSTEM_ADMIN users can grant elevated access.");
+    if (!isPlatformAdmin) {
+      setGeneralError("Permission denied. Only ADMIN or SYSTEM_ADMIN users can grant elevated access.");
+      return;
+    }
+
+    if (formData.granted_role.trim().toUpperCase() === "ADMIN" && actorRole !== "ADMIN") {
+      setGeneralError("Only ADMIN accounts may assign the ADMIN role.");
       return;
     }
 
@@ -272,8 +280,12 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
                 required
               >
                 {SUPPORTED_ELEVATED_ROLES.map((r) => (
-                  <option key={r.value} value={r.value}>
-                    {r.label}
+                  <option
+                    key={r.value}
+                    value={r.value}
+                    disabled={r.value === "ADMIN" && actorRole !== "ADMIN"}
+                  >
+                    {r.label}{r.value === "ADMIN" && actorRole !== "ADMIN" ? " (ADMIN only)" : ""}
                   </option>
                 ))}
               </select>
@@ -390,11 +402,16 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
             <button
               type="submit"
               className="btn-primary"
-              disabled={grantMutation.isPending || !isSystemAdmin}
+              disabled={grantMutation.isPending || !isPlatformAdmin}
             >
               {grantMutation.isPending ? "Granting Privilege..." : "Grant Elevated Access"}
             </button>
           </div>
+          {!isPlatformAdmin && (
+            <p className="inline-error-msg" style={{ marginTop: 8, textAlign: "right" }} role="alert">
+              Only ADMIN or SYSTEM_ADMIN accounts may issue elevated grants.
+            </p>
+          )}
         </form>
       </div>
     </div>
@@ -405,8 +422,8 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
  * Modal Wrapper Component for Granting Elevated Access (US-45).
  * Only renders the inner dialog when isOpen is true.
  */
-export default function ElevatedAccessModal({ isOpen, onClose, onGrantSuccess }) {
+export default function ElevatedAccessModal({ isOpen, onClose, onGrantSuccess, onSuccess }) {
   if (!isOpen) return null;
-  return <ElevatedAccessDialog onClose={onClose} onGrantSuccess={onGrantSuccess} />;
+  return <ElevatedAccessDialog onClose={onClose} onGrantSuccess={onGrantSuccess} onSuccess={onSuccess} />;
 }
 

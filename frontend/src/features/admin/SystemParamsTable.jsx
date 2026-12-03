@@ -10,7 +10,7 @@ import { WsIcon } from "../projects/ws/WsUi.jsx";
  * @param {string} value - String value to validate
  * @returns {string|null} Error message or null if valid
  */
-export function validateParameterValue(valueType, value) {
+export function validateParameterValue(valueType, value, key = "") {
   if (value === undefined || value === null || String(value).trim() === "") {
     return "Parameter value is required.";
   }
@@ -21,6 +21,20 @@ export function validateParameterValue(valueType, value) {
   if (vType === "integer") {
     if (!/^-?\d+$/.test(trimmed)) {
       return "Value must be a valid integer.";
+    }
+    const num = Number(trimmed);
+    const normKey = String(key || "").trim().toLowerCase();
+    if (normKey === "session_timeout_minutes" && (num < 1 || num > 1440)) {
+      return "Session timeout must be a positive number between 1 and 1440 minutes.";
+    }
+    if (
+      (normKey === "failed_login_alert_threshold" || normKey === "failed_login_threshold") &&
+      (num < 1 || num > 100)
+    ) {
+      return "Failed-login alert threshold must be between 1 and 100 attempts.";
+    }
+    if (normKey === "max_upload_size_mb" && num < 1) {
+      return "Maximum upload size must be at least 1 MB.";
     }
   } else if (vType === "boolean") {
     const lower = trimmed.toLowerCase();
@@ -114,8 +128,8 @@ export default function SystemParamsTable() {
       return;
     }
 
-    // Validate value based on actual parameter data type before sending PUT request
-    const validationError = validateParameterValue(param.value_type, editValue);
+    // Validate value based on actual parameter data type and key bounds before sending PUT request
+    const validationError = validateParameterValue(param.value_type, editValue, param.key);
     if (validationError) {
       setFieldError(validationError);
       return;

@@ -20,6 +20,7 @@ from app.models.employee import Employee
 from app.core.pm_profile import ensure_pm_profile
 from app.core.client_link import link_client_account
 from app.core import roles
+from app.core.scope import get_int_param
 from app.core.audit import write_audit_log
 from app.core.security import hash_password
 from app.core.config import settings
@@ -440,7 +441,17 @@ class AdminService:
 
         # Validate that payload.value conforms to param.value_type
         AdminService.validate_parameter_value(param.value_type, payload.value)
-        if key == "max_upload_size_mb":
+        if key == "session_timeout_minutes":
+            if not 1 <= int(payload.value) <= 1440:
+                raise InvalidParameterValueError(
+                    "session_timeout_minutes must be a positive integer between 1 and 1440."
+                )
+        elif key in ("failed_login_alert_threshold", "failed_login_threshold"):
+            if not 1 <= int(payload.value) <= 100:
+                raise InvalidParameterValueError(
+                    f"{key} must be a positive integer between 1 and 100."
+                )
+        elif key == "max_upload_size_mb":
             ceiling = settings.max_upload_mb
             if not 1 <= int(payload.value) <= ceiling:
                 raise InvalidParameterValueError(
@@ -598,11 +609,6 @@ class AdminService:
 
 
     def trigger_backup(db: Session, actor, ip_address: str | None = None):
-        if settings.is_production or settings.env == "production":
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Backups run nightly via GitHub Actions",
-            )
         log = AdminRepository.create_backup_log(db, actor.account_id)
         backup_dir = Path(settings.backup_dir).expanduser().resolve()
         filename = f"database_backup_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_{log.backup_id}.dump"
@@ -633,46 +639,63 @@ class AdminService:
                 if pg_dump:
                     pg_dump = str(pg_dump).strip().strip('"').strip("'")
                 if not pg_dump or not Path(pg_dump).is_file():
-                    if configured_dump:
+                    if settings.is_production or settings.env == "production":
+                        # Render's Python runtime may not bundle pg_dump; fall back to a logical JSON snapshot
+                        from app.db.base import Base
+                        snapshot = {
+                            "created_at": datetime.now(timezone.utc).isoformat(),
+                            "backup_id": log.backup_id,
+                            "tables": {},
+                        }
+                        for table in Base.metadata.sorted_tables:
+                            rows_data = db.execute(table.select()).mappings().all()
+                            snapshot["tables"][table.name] = [
+                                {k: (v.isoformat() if hasattr(v, "isoformat") else str(v) if isinstance(v, UUID) else None if isinstance(v, (bytes, bytearray)) else v) for k, v in dict(r).items()}
+                                for r in rows_data
+                            ]
+                        target.write_text(json.dumps(snapshot, default=str), encoding="utf-8")
+                        pg_dump = None
+                    elif configured_dump:
                         raise FileNotFoundError(f"Configured PG_DUMP_PATH is invalid: '{pg_dump}'")
-                    raise FileNotFoundError("pg_dump is not installed or not found on system PATH")
+                    else:
+                        raise FileNotFoundError("pg_dump is not installed or not found on system PATH")
+                if pg_dump:
+                    command = [
+                        pg_dump, "--no-password", "--format=custom",
+                        "--file", str(target),
+                        "--host", str(url.host or "localhost"),
+                        "--port", str(url.port or 5432),
+                        "--username", str(url.username or "postgres"),
+                        "--dbname", str(url.database or "postgres"),
+                    ]
+                    env = os.environ.copy()
+                    # Ensure the pg_dump binary directory is in PATH so dependent DLLs (libpq, openssl) load cleanly
+                    dump_bin_dir = str(Path(pg_dump).parent)
+                    current_path = env.get("PATH", "")
+                    if dump_bin_dir not in current_path:
+                        env["PATH"] = f"{dump_bin_dir}{os.pathsep}{current_path}"
 
-                command = [
-                    pg_dump, "--no-password", "--format=custom",
-                    "--file", str(target),
-                    "--host", str(url.host or "localhost"),
-                    "--port", str(url.port or 5432),
-                    "--username", str(url.username or "postgres"),
-                    "--dbname", str(url.database or "postgres"),
-                ]
-                env = os.environ.copy()
-                # Ensure the pg_dump binary directory is in PATH so dependent DLLs (libpq, openssl) load cleanly
-                dump_bin_dir = str(Path(pg_dump).parent)
-                current_path = env.get("PATH", "")
-                if dump_bin_dir not in current_path:
-                    env["PATH"] = f"{dump_bin_dir}{os.pathsep}{current_path}"
+                    if url.password:
+                        env["PGPASSWORD"] = unquote(url.password)
 
-                if url.password:
-                    env["PGPASSWORD"] = unquote(url.password)
+                    sslmode = url.query.get("sslmode")
+                    if sslmode:
+                        env["PGSSLMODE"] = str(sslmode)
+                    elif url.host and url.host not in ("localhost", "127.0.0.1"):
+                        env["PGSSLMODE"] = "require"
 
-                sslmode = url.query.get("sslmode")
-                if sslmode:
-                    env["PGSSLMODE"] = str(sslmode)
-                elif url.host and url.host not in ("localhost", "127.0.0.1"):
-                    env["PGSSLMODE"] = "require"
-
-                completed = subprocess.run(
-                    command, env=env, capture_output=True, text=True,
-                    timeout=timeout, check=False,
-                )
-                if completed.returncode != 0:
-                    err_msg = completed.stderr.strip() if completed.stderr else f"Exit code {completed.returncode}"
-                    logger.error(
-                        "pg_dump failed (exit code %s): %s",
-                        completed.returncode,
-                        err_msg[-2000:],
+                    completed = subprocess.run(
+                        command, env=env, capture_output=True, text=True,
+                        timeout=timeout, check=False,
                     )
-                    raise RuntimeError(f"pg_dump execution failed (exit code {completed.returncode}): {err_msg[-500:]}")
+                    if completed.returncode != 0:
+                        err_msg = completed.stderr.strip() if completed.stderr else f"Exit code {completed.returncode}"
+                        logger.error(
+                            "pg_dump failed (exit code %s): %s",
+                            completed.returncode,
+                            err_msg[-2000:],
+                        )
+                        raise RuntimeError(f"pg_dump execution failed (exit code {completed.returncode}): {err_msg[-500:]}")
 
             if not target.is_file() or target.stat().st_size == 0:
                 raise RuntimeError("Backup command did not produce a non-empty file")
@@ -717,7 +740,11 @@ class AdminService:
     def get_anomaly_alerts(db: Session):
         now = datetime.now(timezone.utc)
         failed_window = settings.failed_login_window_minutes
-        threshold = settings.failed_login_threshold
+        threshold = get_int_param(
+            db,
+            "failed_login_alert_threshold",
+            get_int_param(db, "failed_login_threshold", settings.failed_login_threshold),
+        )
         rows = AdminRepository.audit_rows_since(db, now - timedelta(minutes=failed_window))
 
         ip_groups = defaultdict(list)

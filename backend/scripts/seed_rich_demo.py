@@ -209,6 +209,8 @@ SYSTEM_PARAMETERS = (
     ("session_timeout_minutes", "60", "integer", "User session idle timeout in minutes"),
     ("max_upload_size_mb", "25", "integer", "Maximum file attachment size in megabytes"),
     ("allow_client_signup", "false", "boolean", "Whether public clients can register accounts"),
+    ("failed_login_alert_threshold", "5", "integer",
+     "Failed login attempts within the sliding window before raising an intrusion alert (US-49)."),
     ("REPEATED_REJECTION_THRESHOLD", "2", "integer",
      "Rejection count at which a task is flagged as repeatedly rejected (US-38)."),
     ("LEAVE_REASSIGN_MAX_ACTIVE_TASKS", "5", "integer",

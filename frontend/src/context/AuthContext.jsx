@@ -96,8 +96,40 @@ export const AuthProvider = ({ children }) => {
     };
 
     initAuth();
+
+    // Prevent bfcache or Back navigation after sign-out from displaying cached authenticated pages (D-12).
+    const handlePageShow = (event) => {
+      if (event?.persisted && !getStoredToken()) {
+        clearSession();
+        setStoredToken("");
+        clearCachedData();
+        setUser(null);
+        setToken(null);
+        if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+          window.location.replace("/login");
+        }
+      }
+    };
+    const handleStorage = (event) => {
+      if (event?.key === "wms_user" && !event.newValue) {
+        clearSession();
+        setStoredToken("");
+        clearCachedData();
+        setUser(null);
+        setToken(null);
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("pageshow", handlePageShow);
+      window.addEventListener("storage", handleStorage);
+    }
+
     return () => {
       isMounted = false;
+      if (typeof window !== "undefined") {
+        window.removeEventListener("pageshow", handlePageShow);
+        window.removeEventListener("storage", handleStorage);
+      }
     };
   }, []);
 
