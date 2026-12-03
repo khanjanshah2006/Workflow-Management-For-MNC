@@ -1,0 +1,5 @@
+[tool.mutmut]
+source_paths = ["app"]
+also_copy = ["tests", "scripts"]
+pytest_add_cli_args_test_selection = ["tests"]
+pytest_add_cli_args = ["-q"]
