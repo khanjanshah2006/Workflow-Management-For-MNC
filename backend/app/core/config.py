@@ -101,8 +101,9 @@ class Settings:
             k for k in ("JWT_SECRET_KEY", "DATABASE_URL", "CORS_ORIGINS") if (e.get(k) or "").strip()
         )
         cors = _csv(e.get("CORS_ORIGINS"))
+        env_name = (e.get("ENV") or "development").strip().lower()
         return cls(
-            env=(e.get("ENV") or "development").strip().lower(),
+            env=env_name,
             testing=_bool(e.get("TESTING"), False),
             jwt_secret_key=e.get("JWT_SECRET_KEY") or DEFAULT_JWT_SECRET,
             jwt_algorithm=e.get("JWT_ALGORITHM") or "HS256",
@@ -113,7 +114,7 @@ class Settings:
             cors_origins=cors or list(DEFAULT_CORS_ORIGINS),
             cookie_secure=_bool(e.get("COOKIE_SECURE"), False),
             cookie_samesite=(e.get("COOKIE_SAMESITE") or "lax").strip().lower(),
-            enable_docs=_bool(e.get("ENABLE_DOCS"), True),
+            enable_docs=_bool(e.get("ENABLE_DOCS"), env_name != "production"),
             max_upload_mb=_int(e.get("MAX_UPLOAD_MB"), 5),
             log_level=(e.get("LOG_LEVEL") or "INFO").strip().upper(),
             database_url_raw=(e.get("DATABASE_URL") or "").strip(),

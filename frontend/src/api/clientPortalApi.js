@@ -1,6 +1,8 @@
 import { apiClient } from "./client.js";
 import { downloadAuthenticatedFile } from "./download.js";
 
+export { downloadAuthenticatedFile };
+
 /**
  * Client Portal API Service (US-20, US-21, US-22, US-41)
  * Provides methods for client-scoped project summaries, milestones,
@@ -59,10 +61,19 @@ export async function exportClientReportPdf(projectId) {
   );
 }
 
+export async function exportClientReportCsv(projectId) {
+  return downloadAuthenticatedFile(
+    `/api/v1/client/projects/${projectId}/report/export?format=csv`,
+    `Project_Report_${projectId}.csv`
+  );
+}
+
 export const clientPortalApi = {
   getClientProjects,
   getClientMilestones,
   getClientDeliverables,
   submitDeliverableFeedback,
   exportClientReportPdf,
+  exportClientReportCsv,
+  downloadAuthenticatedFile,
 };

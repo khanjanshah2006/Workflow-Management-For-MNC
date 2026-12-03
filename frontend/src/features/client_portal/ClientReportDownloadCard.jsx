@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { exportClientReportPdf } from "../../api/clientPortalApi";
+import { exportClientReportCsv, exportClientReportPdf } from "../../api/clientPortalApi";
 import { useToast } from "../../components/common/Toast";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
@@ -11,6 +11,8 @@ import { WsIcon } from "../projects/ws/WsUi.jsx";
 export default function ClientReportDownloadCard({ projectId, projectCode, projectName }) {
   const toast = useToast();
   const [isExporting, setIsExporting] = useState(false);
+
+  const [isExportingCsv, setIsExportingCsv] = useState(false);
 
   const handleExport = async () => {
     if (!projectId) return;
@@ -28,6 +30,21 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
       toast.error(msg);
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    if (!projectId) return;
+    setIsExportingCsv(true);
+    try {
+      const result = await exportClientReportCsv(projectId);
+      toast.success(
+        `Spreadsheet downloaded: ${result?.filename || `Project_Report_${projectId}.csv`}`
+      );
+    } catch (err) {
+      toast.error(err?.message || "Failed to export CSV spreadsheet.");
+    } finally {
+      setIsExportingCsv(false);
     }
   };
 
@@ -56,16 +73,26 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
           </div>
         </div>
 
-        <div>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
           <button
             type="button"
             className="btn-primary"
             onClick={handleExport}
-            disabled={isExporting}
+            disabled={isExporting || isExportingCsv}
             data-testid="export-pdf-report-btn"
             style={{ padding: "10px 18px", fontSize: "14px" }}
           >
             {isExporting ? "Generating PDF..." : "Export Progress Report (PDF)"}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleExportCsv}
+            disabled={isExporting || isExportingCsv}
+            data-testid="export-csv-report-btn"
+            style={{ padding: "10px 18px", fontSize: "14px" }}
+          >
+            {isExportingCsv ? "Generating CSV..." : "Export Spreadsheet (CSV)"}
           </button>
         </div>
       </div>

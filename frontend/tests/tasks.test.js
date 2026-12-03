@@ -468,8 +468,8 @@ describe("5. Pagination Fetching Integration (getMyTasks & fetchAllMyTasks)", ()
 });
 
 describe("6. Mock Fixtures Shape Verification", () => {
-  const mockTasksPath = path.resolve(__dirname, "../src/features/tasks/mockTasksData.json");
-  const mockDetailPath = path.resolve(__dirname, "../src/features/tasks/mockTaskDetail.json");
+  const mockTasksPath = path.resolve(__dirname, "./fixtures/mockTasksData.json");
+  const mockDetailPath = path.resolve(__dirname, "./fixtures/mockTaskDetail.json");
 
   test("mockTasksData.json strictly matches PaginatedTasksResponse schema", () => {
     assert.equal(fs.existsSync(mockTasksPath), true, "mockTasksData.json must exist");

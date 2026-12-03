@@ -20,7 +20,7 @@ import {
   filterNavForRole,
 } from "../src/components/layout/navConfig.js";
 
-import mockTriageData from "../src/features/team_lead/mockLeaveTriageData.json" with { type: "json" };
+import mockTriageData from "./fixtures/mockLeaveTriageData.json" with { type: "json" };
 
 describe("1. Rejection Remarks Validation (validateRejectionRemarks)", () => {
   test("rejects null, undefined, or empty string", () => {

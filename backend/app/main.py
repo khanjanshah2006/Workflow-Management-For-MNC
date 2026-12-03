@@ -63,6 +63,16 @@ app.add_middleware(
     expose_headers=["Content-Disposition", "X-Total-Count"],
 )
 
+
+@app.middleware("http")
+async def add_security_headers(request, call_next):
+    """Attach baseline defensive HTTP security headers on all API responses."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
+
 # Register feature routers
 app.include_router(auth_router)
 app.include_router(department_router)

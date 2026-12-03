@@ -176,11 +176,51 @@ class OverdueService:
             newly_flagged += 1
 
         today = today or date.today()
+        # D-10: Send 24-hour deadline reminders for tasks due today or tomorrow.
+        from datetime import timedelta
+        from app.models.notification import Notification
+        tomorrow = today + timedelta(days=1)
+        due_soon_rows = db.execute(
+            select(Task, UserAccount.account_id)
+            .join(Project, Project.project_id == Task.project_id)
+            .join(Employee, Employee.emp_id == Task.assigned_to)
+            .join(UserAccount, UserAccount.account_id == Employee.account_id)
+            .where(
+                Task.due_date.is_not(None),
+                Task.due_date >= today,
+                Task.due_date <= tomorrow,
+                Task.status != TaskStatus.DONE,
+                Project.status != ProjectStatus.CANCELLED,
+            )
+        ).all()
+        reminders_sent = 0
+        for task, assignee_account_id in due_soon_rows:
+            link = f"/tasks/{task.task_id}"
+            already_reminded = db.execute(
+                select(Notification.id).where(
+                    Notification.account_id == assignee_account_id,
+                    Notification.type == notification_types.TASK_DEADLINE_APPROACHING,
+                    Notification.link == link,
+                )
+            ).first()
+            if already_reminded:
+                continue
+            NotificationService.create_notification(
+                db=db,
+                user_id=assignee_account_id,
+                type=notification_types.TASK_DEADLINE_APPROACHING,
+                title="Deadline Approaching (24h)",
+                message=f"Task #{task.task_id} '{task.title}' is due on {task.due_date.isoformat()}.",
+                link=link,
+            )
+            reminders_sent += 1
+
         result = {
             "evaluated_tasks": len(rows),
             "newly_flagged_overdue": newly_flagged,
             "already_flagged": already_flagged,
-            "notifications_sent": notifications_sent,
+            "notifications_sent": notifications_sent + reminders_sent,
+            "reminders_sent": reminders_sent,
         }
         write_audit_log(
             db=db,

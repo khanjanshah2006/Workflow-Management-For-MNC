@@ -34,7 +34,7 @@ def list_departments(
     skip: int = Query(0, ge=0, description="Number of departments to skip"),
     limit: int = Query(20, ge=1, le=100, description="Max number of departments to return"),
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> list[DepartmentResponse]:
     departments, total_count = service.list_departments(db, skip=skip, limit=limit)
     response.headers["X-Total-Count"] = str(total_count)
@@ -50,7 +50,7 @@ def list_departments(
 def get_department(
     dept_id: int,
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> DepartmentResponse:
     try:
         dept = service.get_department(db, dept_id)

@@ -609,6 +609,18 @@ class TaskService:
         )
         TaskRepository.create_task(db, task)
 
+        if task.assigned_to is not None:
+            assignee = TaskRepository.get_employee_by_id(db, task.assigned_to)
+            if assignee and assignee.account_id:
+                NotificationService.create_notification(
+                    db=db,
+                    user_id=assignee.account_id,
+                    type=TASK_ASSIGNED,
+                    title="Task assigned",
+                    message=f"You have been assigned to task #{task.task_id} '{task.title}'.",
+                    link=f"/tasks/{task.task_id}",
+                )
+
         write_audit_log(
             db=db,
             action=AuditAction.CREATE,
