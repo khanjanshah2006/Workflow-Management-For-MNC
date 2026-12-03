@@ -69,8 +69,9 @@ class ProfileService:
             status=employee.status,
             department=dept_info,
             manager=manager_info,
-            emergency_contact=getattr(employee, "emergency_contact", None),
-            bio=getattr(employee, "bio", None),
+            address=employee.address,
+            emergency_contact=employee.emergency_contact,
+            bio=employee.bio,
             role=cls._role_of(db, employee),
             teams=cls._teams_of(db, employee),
         )
@@ -132,6 +133,9 @@ class ProfileService:
         # Capture old values for audit logging
         old_values = {
             "phone": employee.phone,
+            "address": employee.address,
+            "emergency_contact": employee.emergency_contact,
+            "bio": employee.bio,
         }
 
         # New values submitted
@@ -150,12 +154,10 @@ class ProfileService:
             db=db,
             employee=employee,
             phone=payload.phone,
+            address=payload.address,
+            emergency_contact=payload.emergency_contact,
+            bio=payload.bio,
         )
-
-        if payload.emergency_contact is not None:
-            setattr(updated_employee, "emergency_contact", payload.emergency_contact)
-        if payload.bio is not None:
-            setattr(updated_employee, "bio", payload.bio)
 
         # Audit log recording state changes
         write_audit_log(

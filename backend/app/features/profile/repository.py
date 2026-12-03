@@ -76,10 +76,19 @@ class ProfileRepository:
         db: Session,
         employee: Employee,
         phone: Optional[str] = None,
+        address: Optional[str] = None,
+        emergency_contact: Optional[str] = None,
+        bio: Optional[str] = None,
     ) -> Employee:
-        """Update employee contact fields in the database."""
+        """Update the self-service profile fields; None leaves a field as it is."""
         if phone is not None:
             employee.phone = phone
+        if address is not None:
+            employee.address = address.strip() or None
+        if emergency_contact is not None:
+            employee.emergency_contact = emergency_contact.strip() or None
+        if bio is not None:
+            employee.bio = bio.strip() or None
 
         db.commit()
         db.refresh(employee)

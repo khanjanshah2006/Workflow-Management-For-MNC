@@ -402,6 +402,9 @@ def _company_and_utc_time(moment: datetime) -> str:
     return f"{local_str} ({utc_str})"
 
 
+NO_DEPARTMENT_LABEL = "No department"
+
+
 def department_headcounts(db: Session) -> Dict[str, int]:
     """Active employees per department, every department included (0 when empty)."""
     from app.models.employee import Employee
@@ -417,6 +420,16 @@ def department_headcounts(db: Session) -> Dict[str, int]:
     )
     for name, n in rows:
         counts[name] = int(n)
+    # Staff with no department (e.g. the CEO) were left out, so the PDF said 6
+    # where the console said 7 (R2-14). Count them on their own row.
+    unassigned = (
+        db.query(func.count(Employee.emp_id))
+        .filter(Employee.status == _Status.ACTIVE, Employee.dept_id.is_(None))
+        .scalar()
+        or 0
+    )
+    if unassigned:
+        counts[NO_DEPARTMENT_LABEL] = counts.get(NO_DEPARTMENT_LABEL, 0) + int(unassigned)
     return counts
 
 

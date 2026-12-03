@@ -517,7 +517,7 @@ def test_team_workload_aggregates_across_projects_without_detail_leak(setup):
     assert rows["John Matrix"] == {
         "emp_id": matrix.emp_id, "full_name": "John Matrix", "role_in_project": "Backend Dev",
         "open_tasks_in_project": 2, "open_tasks_all_projects": 3,
-        "active_projects_count": 2, "utilization_pct": 50.0,
+        "active_projects_count": 2, "utilization_pct": 37.5,  # 3 open tasks of 8 (G-26)
     }
     assert rows["Sarah Connor"]["open_tasks_in_project"] == 0
     assert "Secret other-project task" not in res.text

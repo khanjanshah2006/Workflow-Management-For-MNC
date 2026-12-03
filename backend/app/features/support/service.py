@@ -493,14 +493,15 @@ def assign_ticket(
         new_status=ticket.status,
     )
 
-    # Notify assignee
-    NotificationService.create_notification(
-        db=db,
-        user_id=payload.assignee_account_id,
-        type="TICKET_ASSIGNED",
-        title=f"Support Ticket {ticket.ticket_number} Assigned",
-        message=f"You have been assigned support ticket {ticket.ticket_number}: {ticket.subject}",
-    )
+    # Notify the assignee, unless they took the ticket themselves (R2-18).
+    if payload.assignee_account_id != getattr(current_user, "account_id", None):
+        NotificationService.create_notification(
+            db=db,
+            user_id=payload.assignee_account_id,
+            type="TICKET_ASSIGNED",
+            title=f"Support Ticket {ticket.ticket_number} Assigned",
+            message=f"You have been assigned support ticket {ticket.ticket_number}: {ticket.subject}",
+        )
 
     # Write audit log
     write_audit_log(
