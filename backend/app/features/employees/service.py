@@ -17,6 +17,7 @@ from app.features.employees.schemas import (
     EmployeeCreate,
     EmployeeUpdate,
     EmployeeStatusUpdate,
+    EmployeeUpdate,
     EmployeeSummaryResponse,
     EmployeeDetailResponse,
     DepartmentSummary,
@@ -53,7 +54,10 @@ class DepartmentNotFoundError(EmployeeServiceError):
 def _generate_default_password(length: int = 10) -> str:
     """Generate a random temporary password (e.g. Temp@x9Kq2!)."""
     alphabet = string.ascii_letters + string.digits + "!@#$%"
-    return "Temp@" + "".join(secrets.choice(alphabet) for _ in range(length))
+    # Always include a digit so the result meets the password policy.
+    body = [secrets.choice(alphabet) for _ in range(length - 1)] + [secrets.choice(string.digits)]
+    secrets.SystemRandom().shuffle(body)
+    return "Temp@" + "".join(body)
 
 
 class EmployeeService:
@@ -242,6 +246,48 @@ class EmployeeService:
             date_of_joining=employee.date_of_joining,
             initial_password=None,
         )
+
+    @staticmethod
+    def update_employee(
+        db: Session,
+        emp_id: int,
+        payload: EmployeeUpdate,
+        actor_account_id: Optional[UUID] = None,
+        ip_address: Optional[str] = None,
+    ) -> EmployeeDetailResponse:
+        """HR edit of name, phone, title and department (G-13), audited field by field."""
+        employee = EmployeeRepository.get_by_id(db, emp_id)
+        if not employee:
+            raise EmployeeNotFoundError(emp_id)
+
+        changes = payload.model_dump(exclude_unset=True)
+        if "dept_id" in changes:
+            if changes["dept_id"] in (None, 0):
+                changes["dept_id"] = None
+            elif not EmployeeRepository.get_department_by_id(db, changes["dept_id"]):
+                raise DepartmentNotFoundError(changes["dept_id"])
+        if changes.get("full_name") is None:
+            changes.pop("full_name", None)
+        if changes.get("designation") is None:
+            changes.pop("designation", None)
+
+        old_value = {key: getattr(employee, key) for key in changes}
+        for key, value in changes.items():
+            setattr(employee, key, value)
+        db.commit()
+        db.refresh(employee)
+
+        write_audit_log(
+            db=db,
+            action=AuditAction.UPDATE,
+            entity_name="EMPLOYEE",
+            entity_ref_id=str(employee.emp_id),
+            account_id=actor_account_id,
+            old_value=old_value,
+            new_value=changes,
+            ip_address=ip_address,
+        )
+        return EmployeeService.get_employee(db, emp_id)
 
     @staticmethod
     def update_employee_status(

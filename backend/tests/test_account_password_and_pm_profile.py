@@ -91,7 +91,40 @@ def test_user_changes_own_password_and_clears_forced_flag(client, factory):
     assert verify_password("BrandNewPass456!", stored.password_hash)
     assert stored.must_change_password is False
     db.close()
-    assert client.get("/api/v1/auth/me", headers=_headers(acc)).json()["must_change_password"] is False
+    # The old token is revoked by the change (E-4); the response carries a new one.
+    assert client.get("/api/v1/auth/me", headers=_headers(acc)).status_code == 401
+    fresh = {"Authorization": f"Bearer {res.json()['access_token']}"}
+    assert client.get("/api/v1/auth/me", headers=fresh).json()["must_change_password"] is False
+
+
+def test_forced_change_blocks_other_apis_until_password_changed(client, factory):
+    """E-5: a user with must_change_password can only use the auth endpoints."""
+    acc = _account(factory, "forced@test.com", UserType.EMPLOYEE, must_change=True)
+    blocked = client.get("/api/v1/notifications/my", headers=_headers(acc))
+    assert blocked.status_code == 403
+    assert blocked.headers.get("X-Error-Code") == "PASSWORD_CHANGE_REQUIRED"
+    assert client.get("/api/v1/auth/me", headers=_headers(acc)).status_code == 200
+
+
+def test_password_policy_rejects_common_and_overlong_passwords(client, factory):
+    """E-3 / E-7: common, letter-only and over-72-byte passwords are refused."""
+    acc = _account(factory, "policy@test.com", UserType.EMPLOYEE)
+    for bad in ("password", "password1", "abcdefgh", "a1" * 40):
+        res = client.post(
+            "/api/v1/auth/change-password",
+            json={"current_password": PASSWORD, "new_password": bad},
+            headers=_headers(acc),
+        )
+        assert res.status_code == 422, bad
+
+
+def test_logout_revokes_the_access_token(client, factory):
+    """E-4: after logout the same access token no longer works."""
+    acc = _account(factory, "logout@test.com", UserType.EMPLOYEE)
+    h = _headers(acc)
+    assert client.get("/api/v1/auth/me", headers=h).status_code == 200
+    assert client.post("/api/v1/auth/logout", headers=h).status_code == 200
+    assert client.get("/api/v1/auth/me", headers=h).status_code == 401
 
 
 def test_change_password_rejects_wrong_current_same_and_short(client, factory):

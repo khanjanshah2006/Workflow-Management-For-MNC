@@ -453,7 +453,14 @@ def matrix_seed(session_factory):
 # (method, path template, roles that succeed, success status)
 MATRIX = [
     ("GET", "/api/v1/teams/{team_id}/members",
-     {UserType.HR, UserType.ADMIN, UserType.PM, UserType.TEAM_LEAD}, 200),
+     {UserType.HR, UserType.ADMIN, UserType.SYSTEM_ADMIN, UserType.PM, UserType.TEAM_LEAD}, 200),
+    ("GET", "/api/v1/tasks/{task_id}",
+     {UserType.EMPLOYEE, UserType.TEAM_LEAD, UserType.PM, UserType.ADMIN, UserType.SYSTEM_ADMIN}, 200),
+    ("GET", "/api/v1/tasks/{task_id}/submissions",
+     {UserType.EMPLOYEE, UserType.TEAM_LEAD, UserType.PM, UserType.ADMIN, UserType.SYSTEM_ADMIN}, 200),
+    ("GET", "/api/v1/employees",
+     {UserType.HR, UserType.ADMIN, UserType.SYSTEM_ADMIN, UserType.PM, UserType.MNC_EXECUTIVE, UserType.TEAM_LEAD}, 200),
+    ("GET", "/api/v1/departments", INTERNAL_ROLES, 200),
     ("GET", "/api/v1/tasks/{task_id}/comments",
      {UserType.EMPLOYEE, UserType.TEAM_LEAD, UserType.PM, UserType.ADMIN, UserType.SYSTEM_ADMIN}, 200),
     ("GET", "/api/v1/profile/me", INTERNAL_ROLES, 200),

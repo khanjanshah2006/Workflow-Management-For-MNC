@@ -9,6 +9,16 @@ from app.models.user_account import UserAccount
 from app.models.enums import CommonStatus
 
 
+# Open tasks one person can carry at 100% utilization (G-26). Utilization used
+# to be 25% per active project, so 0 and 11 open tasks both showed 25%.
+OPEN_TASK_CAPACITY = 8
+
+
+def utilization_from_open_tasks(open_tasks: int) -> float:
+    """Open tasks as a percentage of OPEN_TASK_CAPACITY (over 100 means overloaded)."""
+    return float(round((open_tasks or 0) / OPEN_TASK_CAPACITY * 100, 1))
+
+
 class EmployeeRepository:
     """Database repository for Employee and related UserAccount queries."""
 
@@ -95,7 +105,10 @@ class EmployeeRepository:
             )
 
         # Apply department filter
-        if dept_id is not None:
+        if dept_id == 0:
+            # R2-16: 0 means "no department".
+            query = query.filter(Employee.dept_id.is_(None))
+        elif dept_id is not None:
             query = query.filter(Employee.dept_id == dept_id)
 
         # Apply status filter
@@ -151,7 +164,7 @@ class EmployeeRepository:
         Compute aggregate cross-project workload metrics for an employee (US-39):
         - active_projects_count: count of active assignments (released_on IS NULL)
         - open_tasks_count: count of non-completed tasks (status != DONE)
-        - utilization_pct: calculated allocation percentage (25.0% per active project)
+        - utilization_pct: open tasks as a share of the open-task capacity (see utilization_from_open_tasks)
         """
         from app.models.project import ProjectAssignment
         from app.models.task import Task
@@ -177,7 +190,7 @@ class EmployeeRepository:
             or 0
         )
 
-        utilization_pct = round(active_projects_count * 25.0, 2)
+        utilization_pct = utilization_from_open_tasks(open_tasks_count)
 
         return {
             "employee_id": emp_id,
@@ -233,7 +246,7 @@ class EmployeeRepository:
                 "employee_id": eid,
                 "active_projects_count": act_proj,
                 "open_tasks_count": op_tasks,
-                "utilization_pct": float(round(act_proj * 25.0, 2)),
+                "utilization_pct": utilization_from_open_tasks(op_tasks),
             }
         return result
 

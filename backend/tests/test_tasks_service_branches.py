@@ -5,6 +5,8 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+
+from app.features.tasks.service import TaskAssignmentForbiddenError
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -161,9 +163,11 @@ def test_task_authority_grants_and_filename_checks(env):
     db.add(task)
     db.commit()
 
-    # Granted employee with active PM grant + employee leading another team on project both pass
-    TaskService.check_can_manage_task(db, env["granted_acc"], task)
+    # An employee leading another team on the project passes. A temporary PM
+    # grant no longer lets someone manage tasks on projects they don't own (E-13).
     TaskService.check_can_manage_task(db, env["emp_lead_acc"], task)
+    with pytest.raises(TaskAssignmentForbiddenError):
+        TaskService.check_can_manage_task(db, env["granted_acc"], task)
 
     assert TaskSubmissionService.is_allowed_filename("bundle.tar.gz") is True
     assert TaskSubmissionService.is_allowed_filename("script.exe") is False

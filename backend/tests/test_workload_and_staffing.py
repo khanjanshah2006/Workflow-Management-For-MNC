@@ -466,26 +466,27 @@ def test_eligible_employee_response_schema():
 def test_service_get_employee_workload_emp1(db_session, seed_data):
     """
     Emp 1: 2 active projects, 0 open tasks.
-    Expected: active_projects_count=2, open_tasks_count=0, utilization_pct=50.0.
+    Expected: active_projects_count=2, open_tasks_count=0, utilization_pct=0.0
+    (utilization follows open tasks, not projects: G-26).
     Matches exact prompt sample.
     """
     workload = EmployeeService.get_employee_workload(db=db_session, emp_id=1)
     assert workload.employee_id == 1
     assert workload.active_projects_count == 2
     assert workload.open_tasks_count == 0
-    assert workload.utilization_pct == 50.0
+    assert workload.utilization_pct == 0.0
 
 
 def test_service_get_employee_workload_emp2(db_session, seed_data):
     """
     Emp 2: 1 active project, 3 open tasks (1 TODO, 1 IN_PROGRESS, 1 BLOCKED; 1 DONE excluded).
-    Expected: active_projects_count=1, open_tasks_count=3, utilization_pct=25.0.
+    Expected: active_projects_count=1, open_tasks_count=3, utilization_pct=37.5 (3 of 8).
     """
     workload = EmployeeService.get_employee_workload(db=db_session, emp_id=2)
     assert workload.employee_id == 2
     assert workload.active_projects_count == 1
     assert workload.open_tasks_count == 3
-    assert workload.utilization_pct == 25.0
+    assert workload.utilization_pct == 37.5
 
 
 def test_service_get_employee_workload_emp3(db_session, seed_data):
@@ -529,7 +530,7 @@ def test_service_get_eligible_employees_for_project1(db_session, seed_data):
     emp2_res = next(e for e in eligible if e.emp_id == 2)
     assert emp2_res.active_projects_count == 1
     assert emp2_res.open_tasks_count == 3
-    assert emp2_res.utilization_pct == 25.0
+    assert emp2_res.utilization_pct == 37.5  # 3 open tasks of 8 (G-26)
     assert emp2_res.department_name == "Engineering"
 
 
@@ -578,7 +579,7 @@ def test_api_get_workload_200_pm(app_client, seed_data):
     assert data["employee_id"] == 1
     assert data["active_projects_count"] == 2
     assert data["open_tasks_count"] == 0
-    assert data["utilization_pct"] == 50.0
+    assert data["utilization_pct"] == 0.0  # no open tasks (G-26)
 
 
 def test_api_get_workload_200_admin(app_client, seed_data):
@@ -592,7 +593,7 @@ def test_api_get_workload_200_admin(app_client, seed_data):
     assert data["employee_id"] == 2
     assert data["active_projects_count"] == 1
     assert data["open_tasks_count"] == 3
-    assert data["utilization_pct"] == 25.0
+    assert data["utilization_pct"] == 37.5  # 3 open tasks of 8 (G-26)
 
 
 def test_api_get_workload_200_self(app_client, seed_data):
@@ -664,7 +665,7 @@ def test_api_get_eligible_employees_200_managing_pm(app_client, seed_data):
     emp2_item = next(e for e in data if e["emp_id"] == 2)
     assert emp2_item["active_projects_count"] == 1
     assert emp2_item["open_tasks_count"] == 3
-    assert emp2_item["utilization_pct"] == 25.0
+    assert emp2_item["utilization_pct"] == 37.5  # 3 open tasks of 8 (G-26)
     assert "workload" in emp2_item
     assert emp2_item["workload"]["open_tasks_count"] == 3
 

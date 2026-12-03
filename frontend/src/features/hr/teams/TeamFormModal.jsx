@@ -187,8 +187,9 @@ export default function TeamFormModal({
           await removeTeamMember(editingTeam.team_id, remId);
         }
 
-        // Wait for the lists to reload so the page shows the change when the form closes.
-        await Promise.all([
+        // The save is done: close now and refresh the lists in the background (G-14).
+        // Waiting for the refetch kept "Saving..." up for 30s+ on a slow server.
+        void Promise.all([
           queryClient.invalidateQueries({ queryKey: ["departmentTeams", deptId] }),
           queryClient.invalidateQueries({ queryKey: ["teamMembers", editingTeam.team_id] }),
           queryClient.invalidateQueries({ queryKey: ["departments"] }),
@@ -206,8 +207,8 @@ export default function TeamFormModal({
 
         await createDepartmentTeam(deptId, payload);
 
-        // Wait for the lists to reload so the new team is there when the form closes.
-        await Promise.all([
+        // Close now; the lists refresh in the background.
+        void Promise.all([
           queryClient.invalidateQueries({ queryKey: ["departmentTeams", deptId] }),
           queryClient.invalidateQueries({ queryKey: ["departments"] }),
         ]);

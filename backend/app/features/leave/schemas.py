@@ -264,7 +264,8 @@ class TaskReallocationBatchOut(BaseModel):
 
 # Stripped before the length check, so "   " is rejected rather than stored as "".
 PolicyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=50)]
-YearlyQuota = Annotated[int, Field(ge=0, le=366)]
+# A zero-day quota made a leave type nobody could ever use (E-9).
+YearlyQuota = Annotated[int, Field(ge=1, le=366)]
 PolicyDescription = Annotated[str, Field(max_length=1000)]
 
 

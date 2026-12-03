@@ -21,4 +21,7 @@ class UserAccount(Base):
     # Set when an admin or HR chooses the password (new account or reset);
     # the user must pick their own before using the app.
     must_change_password = Column(Boolean, default=False, server_default="false", nullable=False)
+    # Bumped on logout and password change; tokens carry it as "tv", and a token
+    # with an older value is refused, so those sessions end at once (E-4).
+    token_version = Column(Integer, default=0, server_default="0", nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

@@ -14,6 +14,22 @@ import { WsIcon } from "../projects/ws/WsUi.jsx";
 export default function DeliverableTable({ projectId }) {
   const queryClient = useQueryClient();
   const [selectedDeliverable, setSelectedDeliverable] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [downloadError, setDownloadError] = useState("");
+
+  // Files kept on the server need the sign-in token, so they're fetched rather
+  // than opened as a plain link (R2-53).
+  const handleDownload = async (del) => {
+    setDownloadError("");
+    setDownloadingId(del.deliverable_id);
+    try {
+      await downloadAuthenticatedFile(del.download_url, `${del.title || "deliverable"}.pdf`);
+    } catch (err) {
+      setDownloadError(err?.message || "The file couldn't be downloaded.");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const {
     data: deliverables = [],
@@ -71,6 +87,11 @@ export default function DeliverableTable({ projectId }) {
 
   return (
     <div className="client-table-responsive" data-testid="client-deliverables-table">
+      {downloadError && (
+        <p role="alert" style={{ color: "var(--ws-danger-fg)", fontSize: "12px", margin: "0 0 8px" }}>
+          {downloadError}
+        </p>
+      )}
       <table className="client-table">
         <thead>
           <tr>
@@ -122,22 +143,15 @@ export default function DeliverableTable({ projectId }) {
 
                 {/* Asset Link */}
                 <td>
-                  {del.file_url ? (
+                  {del.download_url && !/^https?:\/\//i.test(del.download_url) ? (
                     <button
                       type="button"
-                      onClick={() => {
-                        if (del.file_url.startsWith("http")) {
-                          window.open(del.file_url, "_blank", "noopener,noreferrer");
-                        } else {
-                          const apiPath = del.file_url.startsWith("/api/")
-                            ? del.file_url
-                            : `/api/v1${del.file_url.startsWith("/") ? "" : "/"}${del.file_url}`;
-                          downloadAuthenticatedFile(apiPath, del.title || `deliverable-${del.deliverable_id}`);
-                        }
-                      }}
+                      className="ws-link-button"
+                      onClick={() => handleDownload(del)}
+                      disabled={downloadingId === del.deliverable_id}
                       style={{
                         background: "none",
-                        border: "none",
+                        border: 0,
                         padding: 0,
                         cursor: "pointer",
                         color: "var(--ws-info-fg)",
@@ -148,9 +162,27 @@ export default function DeliverableTable({ projectId }) {
                         gap: "4px",
                       }}
                     >
+                      <span>{downloadingId === del.deliverable_id ? "Downloading…" : "Download"}</span>
+                      <span aria-hidden="true">↓</span>
+                    </button>
+                  ) : del.download_url || del.file_url ? (
+                    <a
+                      href={del.download_url || del.file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        color: "var(--ws-info-fg)",
+                        fontWeight: "600",
+                        textDecoration: "none",
+                        fontSize: "12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
                       <span>Download / View</span>
                       <span aria-hidden="true">↗</span>
-                    </button>
+                    </a>
                   ) : (
                     <span style={{ color: "var(--ws-text-3)", fontSize: "12px" }}>None</span>
                   )}
@@ -178,6 +210,10 @@ export default function DeliverableTable({ projectId }) {
                         <span style={{ color: "var(--ws-text)", marginLeft: "4px" }}>
                           ({latestFeedback.rating}/5)
                         </span>
+                      </div>
+                      <div style={{ color: "var(--ws-text-2)" }}>
+                        {latestFeedback.signed_by ? `Signed off by ${latestFeedback.signed_by}` : "Signed off"}
+                        {latestFeedback.given_at ? ` · ${new Date(latestFeedback.given_at).toLocaleString()}` : ""}
                       </div>
                       {latestFeedback.comments && (
                         <div

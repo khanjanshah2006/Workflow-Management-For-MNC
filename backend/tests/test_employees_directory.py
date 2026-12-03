@@ -229,22 +229,25 @@ def test_employee_directory_filters_detail_and_status_sync(env):
     h = env["headers"]
     db = env["db"]
 
+    # A plain employee can't browse the directory (E-17); HR can.
+    assert c.get("/api/v1/employees", headers=h(env["emp_acc"])).status_code == 403
+
     # Directory search & department/status filters
-    all_res = c.get("/api/v1/employees", headers=h(env["emp_acc"]))
+    all_res = c.get("/api/v1/employees", headers=h(env["hr_acc"]))
     assert all_res.status_code == 200
     assert int(all_res.headers["X-Total-Count"]) == 2
 
-    search_res = c.get("/api/v1/employees?search=Existing", headers=h(env["emp_acc"]))
+    search_res = c.get("/api/v1/employees?search=Existing", headers=h(env["hr_acc"]))
     assert search_res.status_code == 200
     assert len(search_res.json()) == 1
     assert search_res.json()[0]["emp_code"] == "EMP-1005"
 
-    dept_res = c.get(f"/api/v1/employees?dept_id={env['dept_qa'].dept_id}&status=ACTIVE", headers=h(env["emp_acc"]))
+    dept_res = c.get(f"/api/v1/employees?dept_id={env['dept_qa'].dept_id}&status=ACTIVE", headers=h(env["hr_acc"]))
     assert dept_res.status_code == 200
     assert len(dept_res.json()) == 1
     assert dept_res.json()[0]["department_name"] == "Quality"
 
-    # Get single employee 200 + 404
+    # Get single employee 200 (own record) + 404
     detail = c.get(f"/api/v1/employees/{env['seed_emp'].emp_id}", headers=h(env["emp_acc"]))
     assert detail.status_code == 200
     assert detail.json()["department"]["name"] == "Engineering"

@@ -48,5 +48,9 @@ export async function triggerBackup() {
   return apiClient.post("/api/v1/admin/backup/trigger", {});
 }
 
-export const adminOpsApi = { getAuditLogs, exportAuditLogs, getBackupStatus, triggerBackup };
+export async function getBackupHistory(limit = 20) {
+  return apiClient.get(`/api/v1/admin/backup/history?limit=${limit}`);
+}
+
+export const adminOpsApi = { getAuditLogs, exportAuditLogs, getBackupStatus, triggerBackup, getBackupHistory };
 export default adminOpsApi;

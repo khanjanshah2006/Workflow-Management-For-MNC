@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getEmployee, updateEmployeeStatus } from "../../../api/employeesApi.js";
+import { getEmployee, updateEmployee, updateEmployeeStatus } from "../../../api/employeesApi.js";
+import { getDepartments } from "../../../api/teamApi.js";
 import { Avatar, ErrorState, SkeletonRows, StatusBadge, WsIcon } from "../../projects/ws/WsUi.jsx";
 
 function formatDate(value) {
@@ -11,13 +12,14 @@ function formatDate(value) {
 }
 
 /**
- * Employee record drawer (artboard H-Edit). Every field is read-only except
- * Employment status, the only thing the API can change.
+ * Employee record drawer (artboard H-Edit). HR can edit name, phone, job title,
+ * department and employment status (G-13).
  */
 export default function EmployeeRecordDrawer({ employeeId, onClose }) {
   const queryClient = useQueryClient();
   const closeRef = useRef(null);
   const [nextStatus, setNextStatus] = useState("");
+  const [edits, setEdits] = useState({});
 
   const detail = useQuery({
     queryKey: ["employees", "detail", employeeId],
@@ -27,6 +29,27 @@ export default function EmployeeRecordDrawer({ employeeId, onClose }) {
   const emp = detail.data;
   const currentStatus = emp?.status || "";
   const pendingStatus = nextStatus || currentStatus;
+
+  const departments = useQuery({ queryKey: ["departments", "options"], queryFn: getDepartments });
+  const deptList = Array.isArray(departments.data) ? departments.data : departments.data?.items || [];
+
+  const fieldValue = (key, fallback) => (edits[key] !== undefined ? edits[key] : fallback ?? "");
+  const detailsDirty = Object.keys(edits).length > 0;
+  const detailsMutation = useMutation({
+    mutationFn: (patch) => updateEmployee(employeeId, patch),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["employees"] });
+      setEdits({});
+    },
+  });
+  const saveDetails = () => {
+    const patch = {};
+    if (edits.full_name !== undefined) patch.full_name = edits.full_name;
+    if (edits.phone !== undefined) patch.phone = edits.phone;
+    if (edits.designation !== undefined) patch.designation = edits.designation;
+    if (edits.dept_id !== undefined) patch.dept_id = Number(edits.dept_id) || 0;
+    detailsMutation.mutate(patch);
+  };
 
   const mutation = useMutation({
     mutationFn: (status) => updateEmployeeStatus(employeeId, status),
@@ -76,17 +99,40 @@ export default function EmployeeRecordDrawer({ employeeId, onClose }) {
               <dl className="hr-fields">
                 <dt>Work email</dt>
                 <dd>{emp.email}</dd>
-                <dt>Phone</dt>
-                <dd>{emp.phone || "—"}</dd>
-                <dt>Job title</dt>
-                <dd>{emp.designation || "—"}</dd>
-                <dt>Department</dt>
-                <dd>{emp.department?.name || emp.department_name || "—"}</dd>
                 <dt>Started</dt>
                 <dd>{formatDate(emp.date_of_joining)}</dd>
                 <dt>Current status</dt>
                 <dd><StatusBadge status={currentStatus} /></dd>
               </dl>
+
+              <div className="hr-field-edit">
+                <label htmlFor="hr-name" className="hr-label">Full name</label>
+                <input id="hr-name" className="hr-input" value={fieldValue("full_name", emp.full_name)}
+                  onChange={(e) => setEdits((p) => ({ ...p, full_name: e.target.value }))} />
+                <label htmlFor="hr-phone" className="hr-label">Phone</label>
+                <input id="hr-phone" className="hr-input" value={fieldValue("phone", emp.phone)}
+                  onChange={(e) => setEdits((p) => ({ ...p, phone: e.target.value }))} />
+                <label htmlFor="hr-title" className="hr-label">Job title</label>
+                <input id="hr-title" className="hr-input" value={fieldValue("designation", emp.designation)}
+                  onChange={(e) => setEdits((p) => ({ ...p, designation: e.target.value }))} />
+                <label htmlFor="hr-dept" className="hr-label">Department</label>
+                <select id="hr-dept" className="hr-input" value={fieldValue("dept_id", emp.dept_id ?? 0)}
+                  onChange={(e) => setEdits((p) => ({ ...p, dept_id: e.target.value }))}>
+                  <option value={0}>No department</option>
+                  {deptList.map((d) => (
+                    <option key={d.dept_id} value={d.dept_id}>{d.name}</option>
+                  ))}
+                </select>
+                {detailsMutation.isError && (
+                  <span className="hr-error" role="alert">
+                    {detailsMutation.error?.message || "The details didn't save. Try again."}
+                  </span>
+                )}
+                {detailsMutation.isSuccess && !detailsDirty && <span className="hr-success" role="status">Details saved.</span>}
+                <button type="button" className="wsk-btn wsk-btn--primary" disabled={!detailsDirty || detailsMutation.isPending} onClick={saveDetails}>
+                  {detailsMutation.isPending ? "Saving…" : "Save details"}
+                </button>
+              </div>
 
               <div className="hr-field-edit">
                 <label htmlFor="hr-status-select" className="hr-label">Employment status</label>
@@ -115,7 +161,7 @@ export default function EmployeeRecordDrawer({ employeeId, onClose }) {
                 )}
               </div>
 
-              <p className="hr-note">Other fields are managed through onboarding and can't be edited here.</p>
+              <p className="hr-note">Work email and start date are set at onboarding and can't be edited here.</p>
             </>
           )}
         </div>

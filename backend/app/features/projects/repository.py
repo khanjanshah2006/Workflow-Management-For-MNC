@@ -1,7 +1,8 @@
+from app.core import access
 from typing import Optional, List, Tuple
 from uuid import UUID
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, or_
 
 from app.models.project import Project, ProjectAssignment
 from app.models.project_manager import ProjectManager
@@ -9,7 +10,8 @@ from app.models.client import Client
 from app.models.employee import Employee
 from app.models.team import Team, TeamMember
 from app.models.milestone import ProjectMilestone
-from app.models.enums import CommonStatus
+from app.models.enums import CommonStatus, UserType
+from app.models.user_account import UserAccount
 
 
 class ProjectRepository:
@@ -43,6 +45,7 @@ class ProjectRepository:
         limit: int = 20,
         pm_id: Optional[int] = None,
         emp_id: Optional[int] = None,
+        client_id: Optional[int] = None,
     ) -> Tuple[List[Project], int]:
         """
         List projects:
@@ -55,12 +58,13 @@ class ProjectRepository:
         if pm_id is not None:
             query = query.filter(Project.pm_id == pm_id)
         elif emp_id is not None:
-            query = query.join(
-                ProjectAssignment, ProjectAssignment.project_id == Project.project_id
-            ).filter(
-                ProjectAssignment.emp_id == emp_id,
-                ProjectAssignment.released_on.is_(None),
+            # A subquery (not a join) so a project shows once however the
+            # employee is linked to it.
+            query = query.filter(
+                Project.project_id.in_(access.visible_project_ids_for_employee(db, emp_id))
             )
+        elif client_id is not None:
+            query = query.filter(Project.client_id == client_id)
 
         total_count = query.count()
         items = query.order_by(Project.project_id.desc()).offset(skip).limit(limit).all()
@@ -229,11 +233,16 @@ class ProjectRepository:
             )
         )
 
+        # R2-30: only people who can be staffed on delivery work: employees and
+        # team leads (and rows without a login), not PM/HR/IT/executive/admin staff.
+        staffable = (UserType.EMPLOYEE, UserType.TEAM_LEAD)
         return (
             db.query(Employee)
+            .outerjoin(UserAccount, UserAccount.account_id == Employee.account_id)
             .filter(
                 Employee.status == CommonStatus.ACTIVE,
                 ~Employee.emp_id.in_(assigned_emp_query),
+                or_(UserAccount.account_id.is_(None), UserAccount.user_type.in_(staffable)),
             )
             .order_by(Employee.emp_id.asc())
             .all()

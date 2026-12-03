@@ -56,5 +56,14 @@ export async function updateEmployeeStatus(employeeId, status) {
   return apiClient.patch(`/api/v1/employees/${encodeURIComponent(employeeId)}/status`, { status });
 }
 
-export const employeesApi = { listEmployees, countEmployees, getEmployee, createEmployee, updateEmployeeStatus };
+/**
+ * HR edit of name, phone, job title and department (G-13). dept_id 0 clears the department.
+ * @param {number|string} employeeId
+ * @param {{ full_name?: string, phone?: string, designation?: string, dept_id?: number }} patch
+ */
+export async function updateEmployee(employeeId, patch) {
+  return apiClient.patch(`/api/v1/employees/${encodeURIComponent(employeeId)}`, patch);
+}
+
+export const employeesApi = { listEmployees, countEmployees, getEmployee, createEmployee, updateEmployeeStatus, updateEmployee };
 export default employeesApi;

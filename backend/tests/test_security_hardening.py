@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import uuid4
 
+from app.core.timefmt import company_time
 import pyotp
 import pytest
 from fastapi.testclient import TestClient
@@ -146,7 +147,7 @@ def test_lockout_after_threshold_returns_423(client, db):
     res = login(client, account.email, PASSWORD)
     assert res.status_code == 423
     assert res.json()["detail"] == (
-        f"Account locked. Try again after {locked_until:%H:%M} UTC or contact an administrator."
+        f"Account locked. Try again after {company_time(locked_until, with_date=False)} or contact an administrator."
     )
 
     locked_rows = [

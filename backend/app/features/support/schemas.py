@@ -1,16 +1,28 @@
 from datetime import datetime
 from typing import Any, List, Optional, Literal
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, Field, AliasChoices, model_validator
+from pydantic import BaseModel, ConfigDict, Field, AliasChoices, field_validator, model_validator
+
+TICKET_CATEGORIES = ("hardware", "software", "network", "access", "other")
+TICKET_PRIORITIES = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 
 
 class EscalateTicketRequest(BaseModel):
     reason: str = Field(
         ...,
         validation_alias=AliasChoices("reason", "escalation_reason"),
-        min_length=1,
-        description="Reason for escalating the ticket to the System Administrator",
+        min_length=10,
+        max_length=2000,
+        description="Reason for escalating the ticket to the System Administrator (at least 10 characters)",
     )
+
+    @field_validator("reason")
+    @classmethod
+    def meaningful_reason(cls, v: str) -> str:
+        cleaned = v.strip()
+        if len(cleaned) < 10:
+            raise ValueError("Give a reason of at least 10 characters.")
+        return cleaned
 
     model_config = ConfigDict(populate_by_name=True)
 
@@ -53,6 +65,22 @@ class TicketCreateIn(BaseModel):
     description: str = Field(..., min_length=5, description="Detailed problem description")
     category: Optional[str] = Field("other", description="hardware, software, network, access, other")
     priority: Optional[str] = Field("MEDIUM", description="LOW, MEDIUM, HIGH, CRITICAL")
+
+    @field_validator("category")
+    @classmethod
+    def known_category(cls, v: Optional[str]) -> str:
+        cleaned = (v or "other").strip().lower()
+        if cleaned not in TICKET_CATEGORIES:
+            raise ValueError(f"Category must be one of: {', '.join(TICKET_CATEGORIES)}")
+        return cleaned
+
+    @field_validator("priority")
+    @classmethod
+    def known_priority(cls, v: Optional[str]) -> str:
+        cleaned = (v or "MEDIUM").strip().upper()
+        if cleaned not in TICKET_PRIORITIES:
+            raise ValueError(f"Priority must be one of: {', '.join(TICKET_PRIORITIES)}")
+        return cleaned
 
     @model_validator(mode="before")
     @classmethod
@@ -99,6 +127,7 @@ class TicketOut(BaseModel):
     reporter_id: Optional[UUID] = None
     assigned_to: Optional[UUID] = None
     reporter_name: Optional[str] = None
+    reporter_department: Optional[str] = None
     assignee_name: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None

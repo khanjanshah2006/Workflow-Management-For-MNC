@@ -39,10 +39,13 @@ export default function HrHomePage() {
 
   const departments = useMemo(() => {
     const raw = depts.data;
-    if (Array.isArray(raw)) return raw;
-    if (Array.isArray(raw?.items)) return raw.items;
-    return [];
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+    // dept_id 0 asks the API for people with no department, so the rows add up
+    // to the active total (R2-16/R2-17). The row only shows when it isn't empty.
+    return list.length ? [...list, { dept_id: 0, name: "No department", unassigned: true }] : list;
   }, [depts.data]);
+
+  const realDepartmentCount = departments.filter((d) => !d.unassigned).length;
 
   const headcounts = useQueries({
     queries: departments.map((d) => {
@@ -79,7 +82,7 @@ export default function HrHomePage() {
         <h1 className="hr-home-title">{greeting()}{name ? `, ${name}` : ""}</h1>
         <p className="hr-home-sub">
           {active.isSuccess && depts.isSuccess
-            ? `${active.data} active ${active.data === 1 ? "person" : "people"} across ${departments.length} department${departments.length === 1 ? "" : "s"}.`
+            ? `${active.data} active ${active.data === 1 ? "person" : "people"} across ${realDepartmentCount} department${realDepartmentCount === 1 ? "" : "s"}.`
             : "People, teams and leave policy for the organisation."}
         </p>
       </header>
@@ -87,7 +90,7 @@ export default function HrHomePage() {
       <div className="hr-home-kpis">
         <KpiTile label="Active people" value={fmt(active)} context="Can sign in and be assigned work" onClick={() => navigate("/hr/employees")} />
         <KpiTile label="Inactive records" value={fmt(inactive)} context="Kept for history, can't sign in" onClick={() => navigate("/hr/employees")} />
-        <KpiTile label="Departments" value={depts.isLoading ? "…" : depts.isError ? "—" : departments.length} context="With their teams and leads" onClick={() => navigate("/hr/teams")} />
+        <KpiTile label="Departments" value={depts.isLoading ? "…" : depts.isError ? "—" : realDepartmentCount} context="With their teams and leads" onClick={() => navigate("/hr/teams")} />
         <KpiTile label="Skill proposals" value={fmt({ ...skills, data: pendingSkills })} context="Waiting for a decision" onClick={() => navigate("/skill-requests")} />
       </div>
 
@@ -136,6 +139,7 @@ export default function HrHomePage() {
             {departments.map((d, i) => {
               const q = headcounts[i];
               const n = q?.data ?? 0;
+              if (d.unassigned && !n) return null;
               return (
                 <li key={d.dept_id ?? d.id} className="hr-head-row">
                   <span className="hr-head-label">
