@@ -273,6 +273,7 @@ class LeavePolicyCreate(BaseModel):
     name: PolicyName
     yearly_quota: YearlyQuota
     is_paid: bool = True
+    region: Optional[str] = Field(None, max_length=100)
     description: Optional[PolicyDescription] = None
 
 
@@ -281,6 +282,7 @@ class LeavePolicyUpdate(BaseModel):
     name: Optional[PolicyName] = None
     yearly_quota: Optional[YearlyQuota] = None
     is_paid: Optional[bool] = None
+    region: Optional[str] = Field(None, max_length=100)
     description: Optional[PolicyDescription] = None
     is_active: Optional[bool] = None
 
@@ -299,6 +301,7 @@ class LeavePolicyResponse(BaseModel):
     yearly_quota: int
     is_paid: bool
     is_active: bool
+    region: Optional[str] = None
     description: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)

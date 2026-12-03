@@ -567,3 +567,37 @@ def test_review_task_admin_can_review(client, test_setup, db_session):
 
     assert response.status_code == 200
     assert response.json()["status"] == "DONE"
+
+
+def test_review_task_not_found_404(client, test_setup):
+    """Test reviewing a nonexistent task returns 404 with detail."""
+    headers = {"Authorization": f"Bearer {test_setup['token_admin']}"}
+    response = client.put(
+        "/api/v1/tasks/999999/review",
+        headers=headers,
+        json={"decision": "APPROVE"},
+    )
+    assert response.status_code == 404
+    assert "999999" in response.json()["detail"]
+
+
+def test_review_task_system_admin_can_review(client, test_setup, db_session):
+    """Test SYSTEM_ADMIN role alias can also review any task."""
+    sys_admin = UserAccount(
+        email=f"sysadmin-{uuid.uuid4()}@example.com",
+        password_hash="x",
+        user_type=UserType.SYSTEM_ADMIN,
+    )
+    db_session.add(sys_admin)
+    task = test_setup["task_in_review"]
+    task.status = TaskStatus.IN_REVIEW
+    db_session.commit()
+
+    token = create_access_token({"sub": str(sys_admin.account_id), "email": sys_admin.email, "user_type": UserType.SYSTEM_ADMIN.value})
+    response = client.put(
+        f"/api/v1/tasks/{task.task_id}/review",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"decision": "APPROVE"},
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "DONE"

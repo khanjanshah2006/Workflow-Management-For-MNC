@@ -531,6 +531,65 @@ def test_update_progress_records_audit_log(db_session, test_setup):
     app.dependency_overrides.clear()
 
 
+def test_update_progress_exact_boundaries_and_sysadmin_clearing_blocker(db_session, test_setup):
+    """Verify 0 and 99 boundaries, 4-char vs 5-char blocker_reason, blocker clearing, and SYSTEM_ADMIN access."""
+    from types import SimpleNamespace
+    from fastapi import HTTPException
+    from app.features.tasks.service import TaskProgressService
+
+    emp1_acc = test_setup["emp1_acc"]
+    sys_admin = UserAccount(
+        email="sysprog@example.com",
+        password_hash="x",
+        user_type=UserType.SYSTEM_ADMIN,
+    )
+    db_session.add(sys_admin)
+    db_session.commit()
+
+    # Exact 4-char stripped blocker_reason fails 422
+    with pytest.raises(HTTPException) as exc422:
+        TaskProgressService.update_progress(
+            db_session,
+            1,
+            SimpleNamespace(status="BLOCKED", progress_pct=0, blocker_reason="  abcd  "),
+            emp1_acc,
+        )
+    assert exc422.value.status_code == 422
+
+    # Exact 0% and exact 5-char stripped blocker_reason succeeds
+    updated = TaskProgressService.update_progress(
+        db_session,
+        1,
+        SimpleNamespace(status="BLOCKED", progress_pct=0, blocker_reason="  abcde  "),
+        emp1_acc,
+    )
+    assert updated.progress_pct == 0
+    assert updated.blocker_reason == "abcde"
+    assert updated.status == TaskStatus.BLOCKED
+
+    # Out-of-bounds progress_pct (-1, 100) rejected with 400
+    for bad_pct in (-1, 100):
+        with pytest.raises(HTTPException) as exc400:
+            TaskProgressService.update_progress(
+                db_session,
+                1,
+                SimpleNamespace(status="IN_PROGRESS", progress_pct=bad_pct, blocker_reason=None),
+                emp1_acc,
+            )
+        assert exc400.value.status_code == 400
+
+    # SYSTEM_ADMIN (no employee profile) can update to exact 99% and clear blocker_reason
+    cleared = TaskProgressService.update_progress(
+        db_session,
+        1,
+        SimpleNamespace(status="IN_PROGRESS", progress_pct=99, blocker_reason="ignored"),
+        sys_admin,
+    )
+    assert cleared.progress_pct == 99
+    assert cleared.status == TaskStatus.IN_PROGRESS
+    assert cleared.blocker_reason is None
+
+
 if __name__ == "__main__":
     import sys
     sys.exit(pytest.main(["backend/tests/test_task_progress.py", "-v"]))

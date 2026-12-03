@@ -199,10 +199,64 @@ class ClientPortalService:
         return ClientVisibilityResponse.model_validate(updated)
 
     @staticmethod
+    def generate_project_report_csv(
+        db: Session,
+        project_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> bytes:
+        """Generate a downloadable CSV spreadsheet progress report for a project (US-41 / D-21)."""
+        import csv
+        import io
+
+        if current_user.user_type == UserType.CLIENT:
+            client = ClientPortalService._resolve_client(db, current_user)
+            project = ClientPortalRepository.get_project_by_id_and_client_id(
+                db, project_id, client.client_id
+            )
+        else:
+            project = ClientPortalRepository.get_project_by_id(db, project_id)
+
+        if project is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Project not found.",
+            )
+
+        total_ms, completed_ms = ClientPortalRepository.get_milestone_counts_for_project(db, project.project_id)
+        overall_progress = round((completed_ms / total_ms) * 100, 1) if total_ms > 0 else 0.0
+        milestones = ClientPortalRepository.get_milestones_by_project_id(db, project.project_id)
+        deliverables = ClientPortalRepository.get_deliverables_by_project_id(db, project.project_id)
+
+        out = io.StringIO()
+        writer = csv.writer(out)
+        writer.writerow(["Section", "Name / Title", "Target Date / Version", "Status", "Notes"])
+        proj_status = project.status.value if hasattr(project.status, "value") else str(project.status)
+        writer.writerow(["Project", project.name, project.project_code, proj_status, f"{overall_progress}% ({completed_ms}/{total_ms} milestones)"])
+        for m in milestones:
+            ms_status = m.status.value if hasattr(m.status, "value") else str(m.status)
+            writer.writerow(["Milestone", m.title, m.target_date.isoformat() if m.target_date else "", ms_status, m.description or ""])
+        for d in deliverables:
+            d_status = d.signoff_status.value if hasattr(d.signoff_status, "value") else str(d.signoff_status)
+            writer.writerow(["Deliverable", d.title, f"v{d.version}", d_status, d.client_feedback or ""])
+
+        write_audit_log(
+            db=db,
+            action=AuditAction.EXPORT,
+            entity_name="CLIENT_PROJECT_REPORT",
+            entity_ref_id=str(project.project_id),
+            account_id=current_user.account_id,
+            new_value={"project_code": project.project_code, "format": "CSV"},
+            ip_address=ip_address,
+        )
+        return out.getvalue().encode("utf-8")
+
+    @staticmethod
     def generate_project_report_pdf(
         db: Session,
         project_id: int,
         current_user: UserAccount,
+        ip_address: Optional[str] = None,
     ) -> bytes:
         """
         Generate a downloadable PDF progress report for a project (US-41).
@@ -343,7 +397,22 @@ class ClientPortalService:
         elements.append(team_table)
 
         doc.build(elements)
-        return buffer.getvalue()
+        pdf_bytes = buffer.getvalue()
+        write_audit_log(
+            db=db,
+            action=AuditAction.EXPORT,
+            entity_name="CLIENT_PROJECT_REPORT",
+            entity_ref_id=str(project_id),
+            account_id=current_user.account_id,
+            old_value=None,
+            new_value={
+                "project_id": project_id,
+                "format": "pdf",
+                "byte_size": len(pdf_bytes),
+            },
+            ip_address=ip_address,
+        )
+        return pdf_bytes
 
     # ------------------------------------------------------------------
     # Deliverable & Signoff methods (US-22)

@@ -660,6 +660,26 @@ def test_limiter_sweep_drops_stale_keys(monkeypatch):
     assert set(limiter._hits) == {("/login", "10.0.0.3")}
 
 
+def test_limiter_sweep_preserves_active_and_drops_boundary_keys(monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(rate_limit, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+    monkeypatch.setattr(rate_limit, "SWEEP_EVERY", 1)
+    limiter = SlidingWindowLimiter(limit=5, window_seconds=60)
+
+    # Exact-boundary key at t=1000.0 (cutoff at t=1060.0 is 1000.0 -> hits[-1] <= cutoff)
+    assert limiter.check(("/login", "boundary")) is None
+    # Active key at t=1030.0 (inside window at t=1060.0)
+    clock[0] = 1030.0
+    assert limiter.check(("/login", "active")) is None
+    # Empty deque key (e.g. already popped) should also be dropped
+    limiter._hits[("/login", "empty")] = rate_limit.deque()
+
+    clock[0] = 1060.0
+    assert limiter.check(("/login", "trigger")) is None
+
+    assert set(limiter._hits) == {("/login", "active"), ("/login", "trigger")}
+
+
 def test_mfa_setup_hides_current_otp_in_production(client, db, monkeypatch):
     account = make_account(db, UserType.EMPLOYEE)
 

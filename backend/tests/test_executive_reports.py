@@ -655,3 +655,117 @@ def test_pdf_builds_with_departments_but_no_projects():
         department_headcounts={"Engineering": 4, "Finance": 0},
     )
     assert pdf.startswith(b"%PDF")
+
+
+def test_report_helpers_exact_boundaries_and_collect_cutoff(db_session):
+    from fastapi import HTTPException
+    from app.features.executive.reports import (
+        collect_period_metrics,
+        generate_csv_report,
+        sanitize_filename,
+        validate_report_dates,
+    )
+
+    assert sanitize_filename("!!!", "PDF") == "executive_report.pdf"
+    assert sanitize_filename("  __Q4   Report__ ", "CSV") == "Q4_Report.csv"
+
+    today = date(2026, 6, 15)
+    validate_report_dates(today, today, today=today)
+    validate_report_dates(today - timedelta(days=366), today, today=today)
+    with pytest.raises(HTTPException) as exc1:
+        validate_report_dates(today - timedelta(days=367), today, today=today)
+    assert exc1.value.status_code == 400
+    with pytest.raises(HTTPException) as exc2:
+        validate_report_dates(today + timedelta(days=1), today + timedelta(days=1), today=today)
+    assert exc2.value.status_code == 400
+    with pytest.raises(HTTPException) as exc3:
+        validate_report_dates(today, today - timedelta(days=1), today=today)
+    assert exc3.value.status_code == 400
+
+    # Period: 2026-06-01 .. 2026-06-30, but today=2026-06-15 -> cutoff_date = 2026-06-15
+    p_start, p_end = date(2026, 6, 1), date(2026, 6, 30)
+    cl_acc = UserAccount(email="cl-b@ex.com", password_hash="x", user_type=UserType.CLIENT)
+    pm_acc = UserAccount(email="pm-b@ex.com", password_hash="x", user_type=UserType.PM)
+    db_session.add_all([cl_acc, pm_acc])
+    db_session.flush()
+    cl = Client(account_id=cl_acc.account_id, company_name="Acme Corp", contact_person="Bob", email="bob@acme.com")
+    pm = ProjectManager(account_id=pm_acc.account_id, dept_id=None, emp_code="PM-B", full_name="PM Bob", email="pm-b@ex.com", date_of_joining=date(2023, 1, 1))
+    db_session.add_all([cl, pm])
+    db_session.flush()
+
+    # In-scope boundary projects:
+    p_in1 = Project(client_id=cl.client_id, pm_id=pm.pm_id, project_code="IN-1", name="In Start=End", status=ProjectStatus.ACTIVE, start_date=p_end, end_date=None)
+    p_in2 = Project(client_id=cl.client_id, pm_id=pm.pm_id, project_code="IN-2", name="In End=Start", status=ProjectStatus.ACTIVE, start_date=date(2026, 5, 1), end_date=p_start)
+    # Out-of-scope boundary projects:
+    p_out1 = Project(client_id=cl.client_id, pm_id=pm.pm_id, project_code="OUT-1", name="Out Future", status=ProjectStatus.ACTIVE, start_date=p_end + timedelta(days=1))
+    p_out2 = Project(client_id=cl.client_id, pm_id=pm.pm_id, project_code="OUT-2", name="Out Past", status=ProjectStatus.ACTIVE, start_date=date(2026, 5, 1), end_date=p_start - timedelta(days=1))
+    db_session.add_all([p_in1, p_in2, p_out1, p_out2])
+    db_session.flush()
+
+    team = Team(project_id=p_in1.project_id, name="T1", status=TeamStatus.ACTIVE)
+    db_session.add(team)
+    db_session.flush()
+
+    # Tasks for p_in1:
+    # - completed inside period, due before cutoff & completed after cutoff -> still overdue at cutoff
+    t_late_comp = Task(
+        project_id=p_in1.project_id, team_id=team.team_id, title="Late comp",
+        priority=PriorityLevel.HIGH, status=TaskStatus.DONE,
+        due_date=date(2026, 6, 10), completed_at=datetime(2026, 6, 20, tzinfo=timezone.utc),
+    )
+    # - completed on cutoff -> NOT overdue at cutoff
+    t_on_cutoff = Task(
+        project_id=p_in1.project_id, team_id=team.team_id, title="On cutoff",
+        priority=PriorityLevel.LOW, status=TaskStatus.DONE,
+        due_date=date(2026, 6, 10), completed_at=datetime(2026, 6, 15, tzinfo=timezone.utc),
+    )
+    # - completed outside period -> NOT counted in tasks_completed
+    t_out_period = Task(
+        project_id=p_in1.project_id, team_id=team.team_id, title="Out period",
+        priority=PriorityLevel.LOW, status=TaskStatus.DONE,
+        completed_at=datetime(2026, 5, 31, tzinfo=timezone.utc),
+    )
+    db_session.add_all([t_late_comp, t_on_cutoff, t_out_period])
+
+    # Milestones: 1 active due in period, 1 deleted due in period
+    db_session.add_all([
+        ProjectMilestone(project_id=p_in1.project_id, title="M1", target_date=p_start, status=MilestoneStatus.COMPLETED, completed_at=datetime(2026, 6, 2, tzinfo=timezone.utc), is_deleted=False),
+        ProjectMilestone(project_id=p_in1.project_id, title="M-del", target_date=p_start, status=MilestoneStatus.PENDING, is_deleted=True),
+    ])
+
+    # Deliverable accepted directly without feedback row
+    d_direct = Deliverable(
+        project_id=p_in1.project_id, title="Direct Accepted", file_url="https://example.com/deliv.pdf",
+        status=DeliverableStatus.ACCEPTED, submitted_at=datetime(2026, 6, 5, tzinfo=timezone.utc),
+    )
+    db_session.add(d_direct)
+    db_session.flush()
+    db_session.add(DeliverableFeedback(
+        deliverable_id=d_direct.deliverable_id, given_by_client_id=cl.client_id,
+        decision=FeedbackDecision.ACCEPTED, rating=5, given_at=datetime(2026, 6, 6, tzinfo=timezone.utc),
+    ))
+    db_session.add(DeliverableFeedback(
+        deliverable_id=d_direct.deliverable_id, given_by_client_id=cl.client_id,
+        decision=FeedbackDecision.CHANGES_REQUESTED, rating=4, given_at=datetime(2026, 5, 25, tzinfo=timezone.utc),
+    ))
+    db_session.commit()
+
+    metrics, signoffs = collect_period_metrics(db_session, p_start, p_end, today=today)
+    assert [m["project_code"] for m in metrics] == ["IN-1", "IN-2"]
+    in1 = metrics[0]
+    assert in1["department"] == "Unassigned"
+    assert in1["tasks_completed"] == 2
+    assert in1["milestones_due"] == 1
+    assert in1["milestones_completed"] == 1
+    assert in1["deliverables_submitted"] == 1
+    assert in1["deliverables_accepted"] == 1
+    assert in1["avg_client_rating"] == 5.0
+    assert in1["overdue_tasks_at_period_end"] == 1
+    assert len(signoffs) == 1
+    assert signoffs[0]["client"] == "Acme Corp"
+
+    csv_text = generate_csv_report(metrics).decode("utf-8")
+    lines = csv_text.strip().splitlines()
+    assert lines[0].startswith("project_code,project_name,department,status,")
+    assert "5.00" in lines[1]
+    assert lines[2].endswith(",,0")

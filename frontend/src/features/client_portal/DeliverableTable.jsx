@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getClientDeliverables } from "../../api/clientPortalApi";
+import { downloadAuthenticatedFile, getClientDeliverables } from "../../api/clientPortalApi";
 import { deliverableStatusTone, formatDate } from "./clientPortalUtils";
 import SignoffModal from "./SignoffModal";
 
@@ -123,14 +123,25 @@ export default function DeliverableTable({ projectId }) {
                 {/* Asset Link */}
                 <td>
                   {del.file_url ? (
-                    <a
-                      href={del.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (del.file_url.startsWith("http")) {
+                          window.open(del.file_url, "_blank", "noopener,noreferrer");
+                        } else {
+                          const apiPath = del.file_url.startsWith("/api/")
+                            ? del.file_url
+                            : `/api/v1${del.file_url.startsWith("/") ? "" : "/"}${del.file_url}`;
+                          downloadAuthenticatedFile(apiPath, del.title || `deliverable-${del.deliverable_id}`);
+                        }
+                      }}
                       style={{
+                        background: "none",
+                        border: "none",
+                        padding: 0,
+                        cursor: "pointer",
                         color: "var(--ws-info-fg)",
                         fontWeight: "600",
-                        textDecoration: "none",
                         fontSize: "12px",
                         display: "inline-flex",
                         alignItems: "center",
@@ -139,7 +150,7 @@ export default function DeliverableTable({ projectId }) {
                     >
                       <span>Download / View</span>
                       <span aria-hidden="true">↗</span>
-                    </a>
+                    </button>
                   ) : (
                     <span style={{ color: "var(--ws-text-3)", fontSize: "12px" }}>None</span>
                   )}

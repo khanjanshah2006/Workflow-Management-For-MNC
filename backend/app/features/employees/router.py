@@ -10,6 +10,7 @@ from app.models.user_account import UserAccount
 from app.models.enums import CommonStatus, UserType
 from app.features.employees.schemas import (
     EmployeeCreate,
+    EmployeeUpdate,
     EmployeeStatusUpdate,
     EmployeeSummaryResponse,
     EmployeeDetailResponse,
@@ -30,7 +31,7 @@ router = APIRouter(prefix="/api/v1/employees", tags=["Employees"])
     "",
     response_model=list[EmployeeSummaryResponse],
     summary="Browse employee directory (paginated)",
-    description="Retrieve list of employees with optional search, department filter, and status filter. Accessible to all authenticated users.",
+    description="Retrieve list of employees with optional search, department filter, and status filter. Accessible to internal authenticated users.",
 )
 def list_employees(
     response: Response,
@@ -40,7 +41,7 @@ def list_employees(
     dept_id: Optional[int] = Query(None, description="Filter by department ID"),
     status_filter: Optional[CommonStatus] = Query(None, alias="status", description="Filter by status (ACTIVE / INACTIVE)"),
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> list[EmployeeSummaryResponse]:
     summaries, total_count = EmployeeService.list_employees(
         db=db,
@@ -58,12 +59,12 @@ def list_employees(
     "/{emp_id}",
     response_model=EmployeeDetailResponse,
     summary="Get employee details by ID",
-    description="Retrieve comprehensive employee profile. Accessible to all authenticated users.",
+    description="Retrieve comprehensive employee profile. Accessible to internal authenticated users.",
 )
 def get_employee(
     emp_id: int,
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> EmployeeDetailResponse:
     try:
         return EmployeeService.get_employee(db=db, emp_id=emp_id)
@@ -72,6 +73,34 @@ def get_employee(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         ) from exc
+
+
+@router.put(
+    "/{emp_id}",
+    response_model=EmployeeDetailResponse,
+    summary="Update employee record (US-04 / D-07)",
+    description="Update employee name, phone, designation, or department. Restricted to HR, ADMIN, and SYSTEM_ADMIN.",
+)
+def update_employee(
+    emp_id: int,
+    payload: EmployeeUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(require_role([roles.HR, roles.ADMIN, roles.SYSTEM_ADMIN])),
+) -> EmployeeDetailResponse:
+    client_ip = request.client.host if request.client else None
+    try:
+        return EmployeeService.update_employee(
+            db=db,
+            emp_id=emp_id,
+            payload=payload,
+            actor_account_id=current_user.account_id,
+            ip_address=client_ip,
+        )
+    except EmployeeNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except DepartmentNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @router.get(
@@ -125,8 +154,8 @@ def create_employee(
     client_ip = request.client.host if request.client else None
     requested_role = payload.user_type or UserType.EMPLOYEE
     actor_role = current_user.user_type.value if hasattr(current_user.user_type, "value") else str(current_user.user_type)
-    if requested_role in (UserType.ADMIN, UserType.SYSTEM_ADMIN) and actor_role != UserType.SYSTEM_ADMIN.value:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only SYSTEM_ADMIN may assign ADMIN or SYSTEM_ADMIN roles")
+    if requested_role in (UserType.ADMIN, UserType.SYSTEM_ADMIN) and actor_role not in roles.PLATFORM_ADMINS:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only ADMIN or SYSTEM_ADMIN may assign ADMIN or SYSTEM_ADMIN roles")
     try:
         return EmployeeService.create_employee(
             db=db,

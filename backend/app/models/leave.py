@@ -12,6 +12,7 @@ class LeaveType(Base):
     name = Column(String(50), unique=True, nullable=False)
     yearly_quota = Column(Integer, nullable=False)
     is_paid = Column(Boolean, default=True, nullable=False)
+    region = Column(String(100), nullable=True)
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True, server_default=expression.true(), nullable=False)
 

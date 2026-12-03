@@ -2543,8 +2543,8 @@ a.ws-row:hover { background: var(--ws-canvas); }
 /* Resizable sidebar (desktop only; drag the right edge) */
 @media (min-width: 761px) {
   .app-shell:not(.sidebar-collapsed) .sidebar { width: var(--sidebar-w, 232px); }
+  .sidebar { position: relative; }
 }
-.sidebar { position: relative; }
 .sidebar-resizer {
   position: absolute; top: 0; right: -3px; width: 6px; height: 100%;
   cursor: col-resize; z-index: 25; touch-action: none;
