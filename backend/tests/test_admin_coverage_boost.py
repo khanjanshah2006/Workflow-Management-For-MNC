@@ -237,3 +237,49 @@ def test_admin_system_params_validation_and_backup_paths(env, monkeypatch):
     # Empty production refusal when env=production
     monkeypatch.setattr(settings, "env", "production")
     assert c.post("/api/v1/admin/backup/trigger", headers=h(env["admin"])).status_code == 503
+
+
+def test_admin_service_status_role_unlock_and_backup_warning(env, monkeypatch):
+    c = env["client"]
+    h = env["headers"]
+    db = env["db"]
+
+    missing_id = uuid4()
+    # update_status 404
+    assert c.patch(f"/api/v1/admin/users/{missing_id}/status", json={"is_active": False}, headers=h(env["admin"])).status_code == 404
+    # update_role 404, self-change 403, SYSTEM_ADMIN -> ADMIN 403, ADMIN -> ADMIN 200
+    assert c.patch(f"/api/v1/admin/users/{missing_id}/role", json={"user_type": "PM"}, headers=h(env["admin"])).status_code == 404
+    assert c.patch(f"/api/v1/admin/users/{env['admin'].account_id}/role", json={"user_type": "PM"}, headers=h(env["admin"])).status_code == 403
+    assert c.patch(f"/api/v1/admin/users/{env['emp'].account_id}/role", json={"user_type": "ADMIN"}, headers=h(env["sysadmin"])).status_code == 403
+    ok_role = c.patch(f"/api/v1/admin/users/{env['emp'].account_id}/role", json={"user_type": "ADMIN"}, headers=h(env["admin"]))
+    assert ok_role.status_code == 200
+    assert ok_role.json()["user_type"] == "ADMIN"
+
+    # unlock_account: 404, not locked (expired), and active lock cleared
+    assert c.post(f"/api/v1/admin/users/{missing_id}/unlock", headers=h(env["admin"])).status_code == 404
+    env["emp"].locked_until = datetime.now(timezone.utc) - timedelta(minutes=1)
+    env["emp"].failed_login_count = 3
+    db.commit()
+    assert c.post(f"/api/v1/admin/users/{env['emp'].account_id}/unlock", headers=h(env["admin"])).status_code == 409
+    env["emp"].locked_until = datetime.now(timezone.utc) + timedelta(minutes=15)
+    env["emp"].failed_login_count = 5
+    db.commit()
+    unlocked = c.post(f"/api/v1/admin/users/{env['emp'].account_id}/unlock", headers=h(env["admin"]))
+    assert unlocked.status_code == 200
+    db.refresh(env["emp"])
+    assert env["emp"].failed_login_count == 0
+    assert env["emp"].locked_until is None
+
+    # backup_status WARNING when latest failure > latest success, and mode="github-actions" in production
+    now = datetime.now(timezone.utc)
+    db.add(SystemBackupLog(triggered_by_account_id=env["admin"].account_id, backup_type="ON_DEMAND", status="COMPLETED", created_at=now - timedelta(hours=2)))
+    db.add(SystemBackupLog(triggered_by_account_id=env["admin"].account_id, backup_type="ON_DEMAND", status="FAILED", created_at=now - timedelta(minutes=5)))
+    db.commit()
+    monkeypatch.setattr(settings, "env", "production")
+    status_res = c.get("/api/v1/admin/system/backup-status", headers=h(env["admin"]))
+    assert status_res.status_code == 200
+    body = status_res.json()
+    assert body["status"] == "WARNING"
+    assert body["recent_failures_count"] == 1
+    assert body["mode"] == "github-actions"
+    assert "Warning:" in body["details"]
