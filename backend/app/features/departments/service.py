@@ -434,6 +434,7 @@ def get_team_tasks(
     - 404 if team does not exist.
     - 403 if user is not authorized.
     """
+    from sqlalchemy import inspect as sa_inspect
     from app.models.task import Task
     from app.features.tasks.schemas import TaskSummaryResponse
 
@@ -442,6 +443,8 @@ def get_team_tasks(
         raise TeamNotFoundError(team_id)
 
     _assert_team_access(db, team, current_user)
+    if not sa_inspect(db.get_bind()).has_table(Task.__tablename__):
+        return []
     tasks = (
         db.query(Task)
         .filter(Task.team_id == team_id)
