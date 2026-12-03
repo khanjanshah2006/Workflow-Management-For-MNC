@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getProjectTeamWorkload } from "../../api/projectsApi";
 
@@ -13,11 +13,24 @@ import { WsIcon } from "../projects/ws/WsUi.jsx";
  * - Cross-project aggregates without leaking other project task titles
  */
 export default function WorkloadModal({ isOpen = false, projectId = null, onClose }) {
-  const { data: workload = [], isLoading, isError, error } = useQuery({
+  // R2-33: one retry at most, so a failing request shows its error in seconds, not after
+  // react-query's default three backed-off retries.
+  const { data: workload = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ["projects", projectId, "team-workload"],
     queryFn: () => getProjectTeamWorkload(projectId),
     enabled: Boolean(isOpen && projectId),
+    retry: 1,
+    retryDelay: 800,
   });
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!isLoading) return undefined;
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [isLoading]);
 
   if (!isOpen) return null;
 
@@ -44,7 +57,15 @@ export default function WorkloadModal({ isOpen = false, projectId = null, onClos
 
         <div className="modal-body">
           {isLoading ? (
-            <div className="pm-loading-state">Loading team workload across projects...</div>
+            <div className="pm-loading-state">
+              Loading team workload across projects...
+              {slow && (
+                <p>
+                  This is taking longer than usual, the server may be waking up.{" "}
+                  <button type="button" className="btn-secondary" onClick={() => refetch()}>Try again</button>
+                </p>
+              )}
+            </div>
           ) : isError ? (
             <div className="alert-banner alert-banner-danger" role="alert">
               <span>Failed to load team workload: {error?.message || "Internal server error"}</span>

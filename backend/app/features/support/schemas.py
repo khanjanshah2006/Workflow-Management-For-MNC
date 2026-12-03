@@ -124,6 +124,7 @@ class TicketOut(BaseModel):
     reporter_id: Optional[UUID] = None
     assigned_to: Optional[UUID] = None
     reporter_name: Optional[str] = None
+    reporter_department: Optional[str] = None
     assignee_name: Optional[str] = None
     created_at: datetime
     updated_at: Optional[datetime] = None

@@ -286,3 +286,33 @@ def test_first_work_activates_planned_project(client, world, factory):
     assert resp.status_code == 200, resp.text
     db = factory()
     assert db.get(Project, ids["proj_a"]).status == ProjectStatus.ACTIVE
+
+
+def test_ticket_queue_shows_department_via_team(client, world, factory):
+    """R2-21 / R2-24: department comes from a team when the employee row has none; names never fall back to ids."""
+    from app.models.department import Department
+    from app.models.support import SupportTicket
+    from app.models.team import Team
+
+    acc, ids = world
+    db = factory()
+    dept = Department(name="Engineering")
+    db.add(dept)
+    db.flush()
+    team = db.get(Team, ids["team"])
+    team.dept_id = dept.dept_id
+    ticket = SupportTicket(
+        ticket_number="TKT-900", reporter_id=acc["dev"].account_id, subject="VPN broken",
+        description="cannot connect to the VPN", category="network", priority="HIGH", status="open",
+    )
+    ghost = SupportTicket(
+        ticket_number="TKT-901", reporter_id=acc["client_a"].account_id, subject="No profile",
+        description="reporter without employee row", category="other", priority="LOW", status="open",
+    )
+    db.add_all([ticket, ghost])
+    db.commit()
+    resp = client.get("/api/v1/support/tickets", headers=_h(acc["sysadmin"]))
+    assert resp.status_code == 200, resp.text
+    rows = {r["ticket_number"]: r for r in resp.json()["items"]}
+    assert rows["TKT-900"]["reporter_department"] == "Engineering"
+    assert rows["TKT-901"]["reporter_name"] == acc["client_a"].email

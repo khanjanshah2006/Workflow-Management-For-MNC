@@ -54,11 +54,15 @@ function ElevatedAccessDialog({ onClose, onGrantSuccess }) {
     retry: 1,
   });
 
-  const userList = Array.isArray(usersData?.items)
+  const allUsers = Array.isArray(usersData?.items)
     ? usersData.items
     : Array.isArray(usersData)
     ? usersData
     : [];
+  // G-4: clients and the person granting are not valid targets.
+  const userList = allUsers.filter(
+    (u) => normalizeRole(u.user_type) !== "CLIENT" && String(u.account_id) !== String(user?.account_id ?? user?.id ?? "")
+  );
 
   // Auto-focus first input on mount
   useEffect(() => {

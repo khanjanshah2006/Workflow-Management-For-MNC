@@ -59,7 +59,18 @@ export async function exportClientReportPdf(projectId) {
   );
 }
 
+/**
+ * Download the progress report as a spreadsheet (CSV) (US-41, R2-49).
+ */
+export async function exportClientReportCsv(projectId) {
+  return downloadAuthenticatedFile(
+    `/api/v1/client/projects/${projectId}/report/export.csv`,
+    `Project_Report_${projectId}.csv`
+  );
+}
+
 export const clientPortalApi = {
+  exportClientReportCsv,
   getClientProjects,
   getClientMilestones,
   getClientDeliverables,

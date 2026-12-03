@@ -212,6 +212,10 @@ export default function DeliverableTable({ projectId }) {
                           ({latestFeedback.rating}/5)
                         </span>
                       </div>
+                      <div style={{ color: "var(--ws-text-2)" }}>
+                        {latestFeedback.signed_by ? `Signed off by ${latestFeedback.signed_by}` : "Signed off"}
+                        {latestFeedback.given_at ? ` · ${new Date(latestFeedback.given_at).toLocaleString()}` : ""}
+                      </div>
                       {latestFeedback.comments && (
                         <div
                           style={{

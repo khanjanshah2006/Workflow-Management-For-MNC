@@ -13,6 +13,7 @@ from app.models.enums import AuditAction, UserType
 from app.models.support import SupportTicket, TicketActivity
 from app.models.user_account import UserAccount
 from app.models.employee import Employee
+from app.models.team import Team, TeamMember
 from app.features.support.repository import SupportTicketRepository
 from app.features.notifications.service import NotificationService
 from app.features.support.schemas import (
@@ -129,6 +130,36 @@ def get_ticket_or_404(db: Session, ticket_id: int) -> SupportTicket:
     return ticket
 
 
+def person_name(db: Session, account_id) -> Optional[str]:
+    """Employee name, else the account's email, so tickets never show a bare id (R2-24)."""
+    if not account_id:
+        return None
+    emp = db.query(Employee).filter(Employee.account_id == account_id).first()
+    if emp is not None and emp.full_name:
+        return emp.full_name
+    account = db.get(UserAccount, account_id)
+    return account.email if account is not None else None
+
+
+def department_for_employee(db: Session, emp: Optional[Employee]) -> Optional[str]:
+    """Own department, else the department of a team they belong to (R2-21, R2-24)."""
+    if emp is None:
+        return None
+    if emp.dept_id:
+        dept = db.get(Department, emp.dept_id)
+        if dept is not None:
+            return dept.name
+    row = (
+        db.query(Department.name)
+        .join(Team, Team.dept_id == Department.dept_id)
+        .join(TeamMember, TeamMember.team_id == Team.team_id)
+        .filter(TeamMember.emp_id == emp.emp_id)
+        .order_by(Team.team_id.asc())
+        .first()
+    )
+    return row[0] if row else None
+
+
 def enrich_ticket_names(db: Session, ticket: SupportTicket) -> SupportTicket:
     """Helper to populate reporter_name, assignee_name, and activity actor_names onto ticket."""
     reporter_emp = (
@@ -142,8 +173,9 @@ def enrich_ticket_names(db: Session, ticket: SupportTicket) -> SupportTicket:
         else None
     )
 
-    ticket.reporter_name = reporter_emp.full_name if reporter_emp else None
-    ticket.assignee_name = assignee_emp.full_name if assignee_emp else None
+    ticket.reporter_name = person_name(db, ticket.reporter_id)
+    ticket.reporter_department = department_for_employee(db, reporter_emp)
+    ticket.assignee_name = person_name(db, ticket.assigned_to)
 
     # Populate actor_name for activities
     if hasattr(ticket, "activities") and ticket.activities:
@@ -385,9 +417,12 @@ def get_queue_tickets(
     items = []
     for row in results:
         ticket = row[0]
-        rep_name = row[1]
-        ass_name = row[2]
+        rep_name = row[1] or person_name(db, ticket.reporter_id)
+        ass_name = row[2] or person_name(db, ticket.assigned_to)
         rep_dept = row[3]
+        if not rep_dept:
+            rep_emp = db.query(Employee).filter(Employee.account_id == ticket.reporter_id).first()
+            rep_dept = department_for_employee(db, rep_emp)
         items.append(
             SupportQueueItem(
                 id=ticket.id,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { exportClientReportPdf } from "../../api/clientPortalApi";
+import { exportClientReportCsv, exportClientReportPdf } from "../../api/clientPortalApi";
 import { useToast } from "../../components/common/Toast";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
@@ -26,6 +26,19 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
         err?.message ||
         "Failed to generate and download progress report PDF.";
       toast.error(msg);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleExportCsv = async () => {
+    if (!projectId) return;
+    setIsExporting(true);
+    try {
+      const result = await exportClientReportCsv(projectId);
+      toast.success(`Spreadsheet downloaded: ${result?.filename || `Project_Report_${projectId}.csv`}`);
+    } catch (err) {
+      toast.error(err?.response?.data?.detail || err?.message || "Failed to download the spreadsheet.");
     } finally {
       setIsExporting(false);
     }
@@ -65,7 +78,17 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
             data-testid="export-pdf-report-btn"
             style={{ padding: "10px 18px", fontSize: "14px" }}
           >
-            {isExporting ? "Generating PDF..." : "Export Progress Report (PDF)"}
+            {isExporting ? "Generating..." : "Export Progress Report (PDF)"}
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleExportCsv}
+            disabled={isExporting}
+            data-testid="export-csv-report-btn"
+            style={{ padding: "10px 18px", fontSize: "14px", marginLeft: "8px" }}
+          >
+            Export as spreadsheet (CSV)
           </button>
         </div>
       </div>

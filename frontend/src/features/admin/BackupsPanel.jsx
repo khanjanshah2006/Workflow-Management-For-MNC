@@ -1,6 +1,6 @@
 import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getBackupStatus, triggerBackup } from "../../api/adminOpsApi.js";
+import { getBackupHistory, getBackupStatus, triggerBackup } from "../../api/adminOpsApi.js";
 import { StatusBadge, ErrorState, SkeletonRows, WsIcon } from "../projects/ws/WsUi.jsx";
 
 function formatTime(value) {
@@ -24,15 +24,18 @@ function formatSize(bytes) {
 
 /**
  * Backups (artboard A-Backups), from GET /admin/system/backup-status and
- * POST /admin/backup/trigger. Shows only what the API reports; there is no
- * backup history endpoint, so the history table from the design is left out.
+ * GET /admin/backup/history and POST /admin/backup/trigger.
  */
 export default function BackupsPanel() {
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: ["admin", "backup-status"], queryFn: getBackupStatus });
+  const history = useQuery({ queryKey: ["admin", "backup-history"], queryFn: () => getBackupHistory(15) });
   const run = useMutation({
     mutationFn: triggerBackup,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "backup-status"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "backup-status"] });
+      queryClient.invalidateQueries({ queryKey: ["admin", "backup-history"] });
+    },
   });
 
   const s = status.data;
@@ -96,6 +99,30 @@ export default function BackupsPanel() {
             <span className="adm-backup-meta">{s.active_connections} active connection{s.active_connections === 1 ? "" : "s"}</span>
           </div>
         </div>
+      )}
+
+      <h3 className="adm-panel-title" style={{ fontSize: 15, marginTop: 20 }}>Backup history</h3>
+      {history.isLoading && <SkeletonRows rows={3} label="Loading backup history" />}
+      {history.isError && <ErrorState title="Backup history didn't load" message={history.error?.message} onRetry={() => history.refetch()} />}
+      {Array.isArray(history.data) && history.data.length === 0 && <p className="adm-panel-sub">No backups recorded yet.</p>}
+      {Array.isArray(history.data) && history.data.length > 0 && (
+        <table className="adm-table" aria-label="Backup history">
+          <thead>
+            <tr><th>#</th><th>When</th><th>Type</th><th>Started by</th><th>Status</th><th>Size</th></tr>
+          </thead>
+          <tbody>
+            {history.data.map((b) => (
+              <tr key={b.backup_id}>
+                <td>{b.backup_id}</td>
+                <td>{formatTime(b.created_at)}</td>
+                <td>{b.trigger}</td>
+                <td>{b.triggered_by || (b.trigger === "Scheduled" ? "Automatic" : "")}</td>
+                <td>{b.status}</td>
+                <td>{formatSize(b.file_size_bytes)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </section>
   );
