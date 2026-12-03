@@ -5,7 +5,7 @@ description: Use when adding a new endpoint to the shared Postman collection, or
 
 # WMS Postman Collection Conventions
 
-One shared collection, committed to the repo (`docs/postman/wms.postman_collection.json`), not eleven personal ones. Folder structure mirrors the backend feature slices exactly — same names, same order.
+One shared collection, committed to the repo (`docs/reference/postman/wms.postman_collection.json`), not eleven personal ones. Folder structure mirrors the backend feature slices exactly — same names, same order.
 
 ## Folder structure
 

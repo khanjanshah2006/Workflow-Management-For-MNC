@@ -272,7 +272,7 @@ def check_overdue_tasks(
 )
 def get_task_detail(
     id: int,
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
     db: Session = Depends(get_db),
 ) -> TaskDetailResponse:
     return TaskService.get_task(db=db, task_id=id)
@@ -502,7 +502,7 @@ def resubmit_task(
 )
 def get_task_submissions(
     id: int,
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
     db: Session = Depends(get_db),
 ) -> List[TaskSubmissionResponse]:
     return TaskSubmissionService.get_task_submissions(
@@ -606,7 +606,7 @@ def get_project_tasks(
     status_filter: Optional[TaskStatus] = Query(None, alias="status"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
     db: Session = Depends(get_db),
 ) -> PaginatedTasksResponse:
     items, total = TaskService.list_project_tasks(

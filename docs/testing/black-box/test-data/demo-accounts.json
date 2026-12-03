@@ -1,0 +1,349 @@
+{
+ "_about": "Demo accounts for system testing on the live app. 'live': true marks the 22 accounts the trimmed live seed creates (projects Alpha and Atlas); the others are only used to rename the repo seed's placeholder names. No passwords here: all demo accounts share the private seed password.",
+ "domain": "worksphere.ac.in",
+ "accounts": [
+  {
+   "role": "ADMIN",
+   "old_email": "admin@company.com",
+   "old_name": "Alex Morgan",
+   "email": "adminvikram@worksphere.ac.in",
+   "name": "Vikram Desai",
+   "live": true
+  },
+  {
+   "role": "SYSTEM_ADMIN",
+   "old_email": "sysadmin@company.com",
+   "old_name": "Victor Hale",
+   "email": "sysadminsuresh@worksphere.ac.in",
+   "name": "Suresh Iyer",
+   "live": true
+  },
+  {
+   "role": "HR",
+   "old_email": "hr@company.com",
+   "old_name": "Helen Ross",
+   "email": "hrkavita@worksphere.ac.in",
+   "name": "Kavita Joshi",
+   "live": true
+  },
+  {
+   "role": "MNC_EXECUTIVE",
+   "old_email": "executive@company.com",
+   "old_name": null,
+   "email": "execanand@worksphere.ac.in",
+   "name": null,
+   "live": true
+  },
+  {
+   "role": "PM",
+   "old_email": "pm@company.com",
+   "old_name": "Priya Menon",
+   "email": "pmmeera@worksphere.ac.in",
+   "name": "Meera Kulkarni",
+   "live": true
+  },
+  {
+   "role": "PM",
+   "old_email": "daniel.okafor@company.com",
+   "old_name": "Daniel Okafor",
+   "email": "pmaditya@worksphere.ac.in",
+   "name": "Aditya Rao",
+   "live": false
+  },
+  {
+   "role": "PM",
+   "old_email": "mei.lin@company.com",
+   "old_name": "Mei Lin",
+   "email": "pmshalini@worksphere.ac.in",
+   "name": "Shalini Gupta",
+   "live": true
+  },
+  {
+   "role": "PM",
+   "old_email": "sofia.alvarez@company.com",
+   "old_name": "Sofia Alvarez",
+   "email": "pmfarhan@worksphere.ac.in",
+   "name": "Farhan Qureshi",
+   "live": false
+  },
+  {
+   "role": "IT_SUPPORT",
+   "old_email": "it.helpdesk@company.com",
+   "old_name": "Nina Shah",
+   "email": "itpooja@worksphere.ac.in",
+   "name": "Pooja Bhatt",
+   "live": true
+  },
+  {
+   "role": "IT_SUPPORT",
+   "old_email": "it.support@company.com",
+   "old_name": "Ivan Petrov",
+   "email": "itmanoj@worksphere.ac.in",
+   "name": "Manoj Pillai",
+   "live": true
+  },
+  {
+   "role": "TEAM_LEAD",
+   "old_email": "ana.lopez@company.com",
+   "old_name": "Ana Lopez",
+   "email": "tldivya@worksphere.ac.in",
+   "name": "Divya Menon",
+   "live": false
+  },
+  {
+   "role": "TEAM_LEAD",
+   "old_email": "grace.kim@company.com",
+   "old_name": "Grace Kim",
+   "email": "tlharshad@worksphere.ac.in",
+   "name": "Harshad Patil",
+   "live": false
+  },
+  {
+   "role": "TEAM_LEAD",
+   "old_email": "john.teamlead@company.com",
+   "old_name": "John Doe",
+   "email": "tlsameer@worksphere.ac.in",
+   "name": "Sameer Kapoor",
+   "live": true
+  },
+  {
+   "role": "TEAM_LEAD",
+   "old_email": "leo.novak@company.com",
+   "old_name": "Leo Novak",
+   "email": "tlnikhil@worksphere.ac.in",
+   "name": "Nikhil Bansal",
+   "live": false
+  },
+  {
+   "role": "TEAM_LEAD",
+   "old_email": "marcus.chen@company.com",
+   "old_name": "Marcus Chen",
+   "email": "tlritesh@worksphere.ac.in",
+   "name": "Ritesh Agarwal",
+   "live": true
+  },
+  {
+   "role": "TEAM_LEAD",
+   "old_email": "omar.haddad@company.com",
+   "old_name": "Omar Haddad",
+   "email": "tlimran@worksphere.ac.in",
+   "name": "Imran Sheikh",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "aisha.khan@company.com",
+   "old_name": "Aisha Khan",
+   "email": "empayesha@worksphere.ac.in",
+   "name": "Ayesha Siddiqui",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "ben.carter@company.com",
+   "old_name": "Ben Carter",
+   "email": "empvarun@worksphere.ac.in",
+   "name": "Varun Malhotra",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "carlos.mendes@company.com",
+   "old_name": "Carlos Mendes",
+   "email": "empkunal@worksphere.ac.in",
+   "name": "Kunal Deshmukh",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "elena.petrova@company.com",
+   "old_name": "Elena Petrova",
+   "email": "empisha@worksphere.ac.in",
+   "name": "Isha Chatterjee",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "employee@company.com",
+   "old_name": "Standard Employee",
+   "email": "empamit@worksphere.ac.in",
+   "name": "Amit Verma",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "ethan.ross@company.com",
+   "old_name": "Ethan Ross",
+   "email": "empyash@worksphere.ac.in",
+   "name": "Yash Thakkar",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "fatima.zahra@company.com",
+   "old_name": "Fatima Zahra",
+   "email": "empzoya@worksphere.ac.in",
+   "name": "Zoya Ansari",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "hannah.wright@company.com",
+   "old_name": "Hannah Wright",
+   "email": "empananya@worksphere.ac.in",
+   "name": "Ananya Mishra",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "john.matrix@company.com",
+   "old_name": "John Matrix",
+   "email": "emprajesh@worksphere.ac.in",
+   "name": "Rajesh Nambiar",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "kyle.reese@company.com",
+   "old_name": "Kyle Reese",
+   "email": "empdeepak@worksphere.ac.in",
+   "name": "Deepak Yadav",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "lucas.silva@company.com",
+   "old_name": "Lucas Silva",
+   "email": "empgaurav@worksphere.ac.in",
+   "name": "Gaurav Sethi",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "noah.fischer@company.com",
+   "old_name": "Noah Fischer",
+   "email": "empsiddharth@worksphere.ac.in",
+   "name": "Siddharth Jain",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "olivia.brown@company.com",
+   "old_name": "Olivia Brown",
+   "email": "empnandini@worksphere.ac.in",
+   "name": "Nandini Reddy",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "priya.nair@company.com",
+   "old_name": "Priya Nair",
+   "email": "emplakshmi@worksphere.ac.in",
+   "name": "Lakshmi Nair",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "rachel.green@company.com",
+   "old_name": "Rachel Green",
+   "email": "empsakshi@worksphere.ac.in",
+   "name": "Sakshi Arora",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "ravi.kumar@company.com",
+   "old_name": "Ravi Kumar",
+   "email": "empravi@worksphere.ac.in",
+   "name": "Ravi Kumar",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "samir.patel@company.com",
+   "old_name": "Samir Patel",
+   "email": "empsamir@worksphere.ac.in",
+   "name": "Samir Patel",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "sarah.connor@company.com",
+   "old_name": "Sarah Connor",
+   "email": "emppallavi@worksphere.ac.in",
+   "name": "Pallavi Sharma",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "tom.becker@company.com",
+   "old_name": "Tom Becker",
+   "email": "emptarun@worksphere.ac.in",
+   "name": "Tarun Bhatia",
+   "live": false
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "yuki.tanaka@company.com",
+   "old_name": "Yuki Tanaka",
+   "email": "empmegha@worksphere.ac.in",
+   "name": "Megha Dutta",
+   "live": true
+  },
+  {
+   "role": "EMPLOYEE",
+   "old_email": "zoe.martin@company.com",
+   "old_name": "Zoe Martin",
+   "email": "empsimran@worksphere.ac.in",
+   "name": "Simran Kaur",
+   "live": true
+  },
+  {
+   "role": "CLIENT",
+   "old_email": "client@acme.com",
+   "old_name": "Alice Carter",
+   "email": "clientrakesh@worksphere.ac.in",
+   "name": "Rakesh Mehta",
+   "live": true
+  },
+  {
+   "role": "CLIENT",
+   "old_email": "client.globex@company.com",
+   "old_name": "Hank Morrison",
+   "email": "clientsunita@worksphere.ac.in",
+   "name": "Sunita Ghosh",
+   "live": false
+  },
+  {
+   "role": "CLIENT",
+   "old_email": "client.initech@company.com",
+   "old_name": "Peter Gibbs",
+   "email": "clientarvind@worksphere.ac.in",
+   "name": "Arvind Krishnan",
+   "live": true
+  },
+  {
+   "role": "CLIENT",
+   "old_email": "client.stark@company.com",
+   "old_name": "Paula Stark",
+   "email": "clientneelam@worksphere.ac.in",
+   "name": "Neelam Chopra",
+   "live": false
+  },
+  {
+   "role": "CLIENT",
+   "old_email": "client.umbrella@company.com",
+   "old_name": "Rachel Chambers",
+   "email": "clientprakash@worksphere.ac.in",
+   "name": "Prakash Hegde",
+   "live": false
+  }
+ ],
+ "companies": {
+  "Acme Corp": "Aravalli Infra Projects",
+  "Stark Logistics": "Konkan Freightways",
+  "Umbrella Health": "Vrindavan Health Network",
+  "Globex": "Tarangini Retail",
+  "Initech": "Coromandel Fintech"
+ }
+}

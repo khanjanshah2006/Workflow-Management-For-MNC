@@ -1,6 +1,6 @@
 """
 Dedicated Non-Functional Requirements (NFR) Compliance Test Suite.
-Maps directly to canonical NFR IDs in docs/FR_NFR.md and records verified empirical
+Maps directly to canonical NFR IDs in docs/requirements/FR_NFR.md and records verified empirical
 compliance status plus discovered NFR gaps (NFR-DEF-01..03):
   - NFR-S01: Salted bcrypt credential hashing (no plaintext, unique salts)
   - NFR-S02: TOTP MFA & ENFORCE_ADMIN_MFA pre-session gating + failed MFA lockout
