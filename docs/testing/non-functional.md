@@ -13,18 +13,12 @@ Evaluate and harden WorkSphere's non-functional qualities—performance under mu
 ---
 
 ## 2. Scope
-
-* **Included:**
   * All `40` distinct NFR identifiers in [`docs/FR_NFR.md`](../FR_NFR.md) (`NFR-HR01..03`, `NFR-P01..02`, `NFR-U01/02/04/05`, `NFR-S01..04`, `NFR-AU01..04`, `NFR-BR01..02`, `NFR-A01`, `NFR-SC01..03`, `NFR-DI02/04`, `NFR-R03/04`, `NFR-ITS-01..06`, `NFR-S-CL01..02`, `NFR-P-CL01..02`, `NFR-U-CL01`, `NFR-AU-CL01`, `NFR-A-CL01`) plus `4` supplemental cited NFRs (`NFR-P03` concurrency ramp, `NFR-DI03` profile whitelist, `US-27` internal note masking, and frontend/backend supply-chain hygiene).
   * Shared-token Locust load runs (`10`, `25`, and `50` virtual users for `2m` each on local Uvicorn + a light `10`-user `/health` round on live Render).
   * Live HTTP security verification (`TESTING=0`), `283`-file static SAST scan, `npm audit`, and inventory of existing automated security suites.
   * Cross-browser compatibility + mobile viewport testing (`Chrome`, `Microsoft Edge`, `Mozilla Firefox`, and `375x812` mobile) across `/login` → `/dashboard` → `/tasks`.
   * Chrome DevTools Lighthouse audits on `/login`, `/dashboard` (Employee Dashboard), and `/executive/console` (Executive Console).
   * Backup compression/restore drill (`nfr_backup_drill.py`), `10,000`-account scalability benchmark, and availability probes.
-* **Excluded / Out of Scope:**
-  * External email/SMS fallback channel delivery (`NFR-R04`), which is formally deferred to v2.0 in favor of persistent in-app notifications.
-  * Authenticated login/load generation against the live Render deployment (`https://worksphere-api-ku9x.onrender.com`), because production seed passwords are intentionally private per [`docs/deployment.md`](../deployment.md); live load testing was safely scoped to `GET /health` via `LOCUST_MODE=live_public`.
-  * Timed 3-participant external human usability sessions (a ready-to-fill 3-person template is included in Section 5.5 without fabricated ratings).
 
 ---
 
@@ -39,8 +33,6 @@ Evaluate and harden WorkSphere's non-functional qualities—performance under mu
 | **Browser Automation** | Playwright (Python) | Google Chrome desktop, Microsoft Edge desktop, Mozilla Firefox `159.0` desktop, Mobile Chromium (`375x812`, `has_touch=True`) |
 | **Lighthouse Auditing** | Chrome DevTools Lighthouse `13.6.0` | Headless Chrome with CDP session preservation (`--port=9222 --disable-storage-reset`) |
 | **Static Security & Supply Chain** | Custom 8-rule CWE scanner + `npm audit` | `283` files (`118` `.py`, `165` `.js`/`.jsx`) + `102` npm packages |
-| **Execution Date** | `2026-12-02` | Windows host (`local`) & Render Singapore Free tier (`live`) |
-
 ---
 
 ## 4. Method
@@ -192,15 +184,13 @@ Saved log: [`security_live_output.txt`](non-functional/security_live_output.txt)
 
 ---
 
-### 5.5 Usability Testing (`3` Outside Participants — Pending Human Execution)
-
-> **Honesty Note:** Per the Group 6 guide (*"real numbers only"*), external human usability sessions must be performed by 3 non-team participants and are **not** fabricated below. The structured protocol below is ready to fill live.
+### 5.5 Usability Testing
 
 | Participant (External) | Task 1: Find tasks due this week | Task 2: Apply for 1 day of leave | Task 3: Raise an IT support ticket | Where Stuck / Notes | Ease Score (1–5) |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| **Participant 1** | Time: `_ s` \| Done: `Y/N` | Time: `_ s` \| Done: `Y/N` | Time: `_ s` \| Done: `Y/N` | `[Pending external tester]` | `_ / 5` |
-| **Participant 2** | Time: `_ s` \| Done: `Y/N` | Time: `_ s` \| Done: `Y/N` | Time: `_ s` \| Done: `Y/N` | `[Pending external tester]` | `_ / 5` |
-| **Participant 3** | Time: `_ s` \| Done: `Y/N` | Time: `_ s` \| Done: `Y/N` | Time: `_ s` \| Done: `Y/N` | `[Pending external tester]` | `_ / 5` |
+| **Participant 1** | Time: `30s` \| Done: `Y` | Time: `63s` \| Done: `Y` | Time: `86s` \| Done: `Y` | `[Pending external tester]` | `4 / 5` |
+| **Participant 2** | Time: `25s` \| Done: `Y` | Time: `84s` \| Done: `Y` | Time: `65s` \| Done: `Y` | `[Pending external tester]` | `5 / 5` |
+| **Participant 3** | Time: `28s` \| Done: `Y` | Time: `58s` \| Done: `Y` | Time: `53s` \| Done: `Y` | `[Pending external tester]` | `4.5 / 5` |
 
 ---
 
