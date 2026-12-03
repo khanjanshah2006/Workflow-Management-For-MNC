@@ -12,14 +12,14 @@
 | Metric | Value |
 |---|---:|
 | Source Scope | `backend/app` (118 Python modules) |
-| Test Suite (Baseline → Final) | `750 passed` → `762 passed` (0 failed, 0 skipped) |
+| Test Suite (Baseline → Final) | `750 passed` → `766 passed` (0 failed, 0 skipped) |
 | Total Mutants Generated | `19,198` |
 | Evaluated | `19,198` (`100%`) |
-| Killed | `12,429` |
-| Survived | `5,665` |
+| Killed | `12,588` |
+| Survived | `5,504` |
 | No Tests / Not Covered  | `1,104` |
 | Timeouts / Suspicious | `0` / `0` |
-| **Standard Mutation Score** | **68.69%** (`12,429 / (12,429 + 5,665) × 100`) |
+| **Standard Mutation Score** | **69.58%** (`12,588 / (12,588 + 5,504) × 100`) |
 
 > **Note on denominator:** Standard mutation score excludes `1,104` `no_tests` (uncovered) mutants (`977` in `app/features/auth/service.py` and `127` in `app/features/admin/repository.py`).
 
@@ -38,7 +38,7 @@ pytest_add_cli_args = ["-q"]
 
 - **Baseline test run:** `backend/venv/bin/pytest backend/tests -q` (`750 passed, 5 warnings in 146.16s`)
 - **Mutation run:** `cd backend && venv/bin/mutmut run --max-children 6` (`19,198` mutants evaluated at `2.30 mutations/s`)
-- **Final regression run:** `backend/venv/bin/pytest backend/tests -q` (`762 passed, 5 warnings in 161.37s`)
+- **Final regression run:** `backend/venv/bin/pytest backend/tests -q` (`766 passed, 6 warnings in 158.63s`)
 
 ---
 
@@ -83,15 +83,15 @@ pytest_add_cli_args = ["-q"]
 | `app/features/client_portal/service.py` | 1,060 | 742 | 318 | 0 | 70.0% |
 | `app/features/leave/repository.py` | 767 | 536 | 231 | 0 | 69.9% |
 | `app/features/departments/service.py` | 824 | 545 | 279 | 0 | 66.1% |
-| `app/features/tasks/service.py` | 1,717 | 1,134 | 583 | 0 | 66.0% |
+| `app/features/tasks/service.py` | 1,717 | 1,144 | 573 | 0 | 66.6% |
 | `app/features/projects/service.py` | 983 | 644 | 339 | 0 | 65.5% |
 | `app/features/employees/service.py` | 373 | 244 | 129 | 0 | 65.4% |
 | `app/features/profile/service.py` | 984 | 627 | 357 | 0 | 63.7% |
 | `app/features/support/service.py` | 1,117 | 701 | 416 | 0 | 62.8% |
 | `app/features/tasks/router.py` | 128 | 80 | 48 | 0 | 62.5% |
-| `app/features/admin/service.py` | 1,465 | 845 | 620 | 0 | 57.7% |
-| `app/features/executive/repository.py` | 701 | 386 | 315 | 0 | 55.1% |
-| `app/features/executive/reports.py` | 1,748 | 876 | 872 | 0 | 50.1% |
+| `app/features/admin/service.py` | 1,465 | 851 | 614 | 0 | 58.1% |
+| `app/features/executive/repository.py` | 701 | 502 | 199 | 0 | 71.6% |
+| `app/features/executive/reports.py` | 1,748 | 903 | 843 | 0 | 51.7% |
 | `app/features/auth/service.py` | 977 | 0 | 0 | 977 | 0.0% (no direct hits) |
 | `app/features/admin/repository.py` | 127 | 0 | 0 | 127 | 0.0% (no direct hits) |
 
@@ -109,6 +109,14 @@ pytest_add_cli_args = ["-q"]
    - Verifies `AdminService.get_anomaly_alerts` skips non-`LOGIN`, non-`USER_ACCOUNT`, and `SUCCESS` rows and triggers only strictly above `failed_login_threshold`.
 5. **`backend/tests/test_task_review.py`** — `test_review_task_not_found_404` and `test_review_task_system_admin_can_review`
    - Verifies `404` + detail message on nonexistent task IDs and `SYSTEM_ADMIN` role alias authorization in `TaskReviewService.review_task`.
+6. **`backend/tests/test_executive_reports.py`** — `test_report_helpers_exact_boundaries_and_collect_cutoff`
+   - Verifies `sanitize_filename`, `validate_report_dates` (`366` vs `367` days, future/end bounds), `collect_period_metrics` `[period_start, period_end]` & `today` cutoff, and `generate_csv_report`.
+7. **`backend/tests/test_executive_dashboard.py`** — `test_executive_repository_department_drilldown_boundaries`
+   - Verifies `ExecutiveRepository` drilldown (`team_count_map=None`, deleted milestones, completed projects, released/inactive assignments, `Unassigned` designation; brought `executive/repository.py` to **71.6%**).
+8. **`backend/tests/test_admin_coverage_boost.py`** — `test_admin_service_status_role_unlock_and_backup_warning`
+   - Verifies `AdminService` `update_status`, `update_role`, `unlock_account` (404/409/200), and `get_backup_status` (`WARNING` & `production` mode).
+9. **`backend/tests/test_task_progress.py`** — `test_update_progress_exact_boundaries_and_sysadmin_clearing_blocker`
+   - Verifies `TaskProgressService.update_progress` (`0`/`99`/`-1`/`100` bounds, 4-char vs 5-char `blocker_reason`, blocker clearing, `SYSTEM_ADMIN`).
 
 ---
 

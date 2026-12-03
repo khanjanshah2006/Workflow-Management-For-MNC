@@ -258,6 +258,14 @@ function App() {
                   }
                 />
                 <Route
+                  path="/tasks/:taskId"
+                  element={
+                    <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
+                      <MyTasksPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
                   path="/team-lead/tasks"
                   element={
                     <ProtectedRoute allowedRoles={[ROLES.TEAM_LEAD, ROLES.PM, ROLES.ADMIN]}>

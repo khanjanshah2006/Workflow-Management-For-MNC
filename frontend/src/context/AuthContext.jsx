@@ -162,6 +162,17 @@ export const AuthProvider = ({ children }) => {
     return normalizedUser;
   };
 
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const onPageShow = (event) => {
+      if (event.persisted && !getStoredToken()) {
+        window.location.replace("/login");
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   /**
    * Submits login credentials to POST /api/v1/auth/login.
    * - Tokens returned: completes the sign-in and resolves { type: "authenticated", user }.

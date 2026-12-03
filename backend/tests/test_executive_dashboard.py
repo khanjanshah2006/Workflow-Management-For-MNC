@@ -631,3 +631,83 @@ def test_executive_repository_task_kpis_boundaries(test_setup):
     assert kpis["open_tasks"] == 3
     assert kpis["overdue_tasks"] == 1
     assert kpis["completed_last_30_days"] == 2
+
+
+def test_executive_repository_department_drilldown_boundaries(test_setup):
+    from app.features.executive.repository import ExecutiveRepository
+
+    db = test_setup["db"]
+    dept = Department(name="Drilldown Boundary Dept")
+    db.add(dept)
+    db.commit()
+    db.refresh(dept)
+    pm = _create_pm(db, dept_id=dept.dept_id)
+    cl = _create_client(db)
+    today = date(2026, 6, 15)
+
+    p_active = Project(
+        client_id=cl.client_id, pm_id=pm.pm_id, project_code="DD-ACT", name="Active DD",
+        status=ProjectStatus.ACTIVE, start_date=today - timedelta(days=10),
+    )
+    p_comp = Project(
+        client_id=cl.client_id, pm_id=pm.pm_id, project_code="DD-CMP", name="Completed DD",
+        status=ProjectStatus.COMPLETED, start_date=today - timedelta(days=20),
+    )
+    db.add_all([p_active, p_comp])
+    db.commit()
+    db.refresh(p_active)
+    db.refresh(p_comp)
+
+    # Active project: 1 deleted overdue milestone (ignored), 1 pending future milestone -> not delayed
+    # Completed project: 1 pending overdue milestone -> still NOT delayed because status is COMPLETED
+    db.add_all([
+        ProjectMilestone(project_id=p_active.project_id, title="Del Overdue", target_date=today - timedelta(days=2), status=MilestoneStatus.PENDING, is_deleted=True),
+        ProjectMilestone(project_id=p_active.project_id, title="Future MS", target_date=today + timedelta(days=5), status=MilestoneStatus.PENDING, is_deleted=False),
+        ProjectMilestone(project_id=p_comp.project_id, title="Old Overdue", target_date=today - timedelta(days=3), status=MilestoneStatus.PENDING, is_deleted=False),
+    ])
+
+    team = _create_team(db, p_active.project_id)
+    db.add_all([
+        Task(project_id=p_active.project_id, team_id=team.team_id, title="T1", priority=PriorityLevel.LOW, status=TaskStatus.DONE),
+        Task(project_id=p_active.project_id, team_id=team.team_id, title="T2", priority=PriorityLevel.LOW, status=TaskStatus.TODO),
+    ])
+
+    # Employees: 1 active allocated (no designation -> "Unassigned"), 1 active unallocated, 1 released/inactive
+    u1, u2, u3 = _create_user(db, UserType.EMPLOYEE), _create_user(db, UserType.EMPLOYEE), _create_user(db, UserType.EMPLOYEE)
+    e1 = Employee(account_id=u1.account_id, dept_id=dept.dept_id, emp_code="E-1", full_name="Emp 1", email="e1b@x.com", designation="", date_of_joining=date(2024, 1, 1), status=CommonStatus.ACTIVE)
+    e2 = Employee(account_id=u2.account_id, dept_id=dept.dept_id, emp_code="E-2", full_name="Emp 2", email="e2b@x.com", designation="QA", date_of_joining=date(2024, 1, 1), status=CommonStatus.ACTIVE)
+    e3 = Employee(account_id=u3.account_id, dept_id=dept.dept_id, emp_code="E-3", full_name="Emp 3", email="e3b@x.com", designation="QA", date_of_joining=date(2024, 1, 1), status=CommonStatus.INACTIVE)
+    db.add_all([e1, e2, e3])
+    db.flush()
+    db.add_all([
+        TeamMember(team_id=team.team_id, emp_id=e1.emp_id),
+        ProjectAssignment(project_id=p_active.project_id, emp_id=e1.emp_id, role_in_project="Dev", assigned_on=today, released_on=None),
+        ProjectAssignment(project_id=p_active.project_id, emp_id=e2.emp_id, role_in_project="QA", assigned_on=today - timedelta(days=5), released_on=today - timedelta(days=1)),
+        ProjectAssignment(project_id=p_active.project_id, emp_id=e3.emp_id, role_in_project="QA", assigned_on=today, released_on=None),
+    ])
+    db.commit()
+
+    # Test team_count_map=None branch directly
+    projs = ExecutiveRepository.get_department_projects_data(db, dept.dept_id, today, team_count_map=None)
+    assert len(projs) == 2
+    act_row, cmp_row = projs[0], projs[1]
+    assert act_row["task_completion_pct"] == 50
+    assert act_row["milestones_total"] == 1
+    assert act_row["is_delayed"] is False
+    assert act_row["team_count"] == 1
+    assert act_row["assigned_headcount"] == 1
+    assert cmp_row["is_delayed"] is False
+    assert cmp_row["task_completion_pct"] == 0
+
+    teams, tc_map = ExecutiveRepository.get_department_teams_data(db, dept.dept_id)
+    assert tc_map == {p_active.project_id: 1}
+    assert teams[0]["member_count"] == 1
+    assert teams[0]["open_tasks"] == 1
+
+    alloc = ExecutiveRepository.get_department_resource_allocation(db, dept.dept_id)
+    assert alloc == {
+        "total_employees": 2,
+        "allocated_employees": 1,
+        "unallocated_employees": 1,
+        "headcount_by_designation": {"Unassigned": 1, "QA": 1},
+    }

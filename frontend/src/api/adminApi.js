@@ -44,12 +44,16 @@ export const adminApi = {
 
     // Standardize response structure for both paginated and list responses
     if (Array.isArray(response)) {
+      const currentPage = Number(params.page || 1);
+      const pageLimit = Number(params.limit || 20);
+      const hasMore = response.length >= pageLimit;
+      const estimatedTotal = (currentPage - 1) * pageLimit + response.length + (hasMore ? 1 : 0);
       return {
         items: response,
-        total: response.length,
-        page: params.page || 1,
-        limit: params.limit || 20,
-        pages: 1,
+        total: estimatedTotal,
+        page: currentPage,
+        limit: pageLimit,
+        pages: hasMore ? currentPage + 1 : currentPage,
       };
     }
     return {
