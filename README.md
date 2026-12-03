@@ -107,7 +107,7 @@ Production runs on Render (API), Vercel (frontend, same origin as the API throug
 
 | Service | URL |
 |---|---|
-| Frontend (Vercel) | `<vercel-production-url>` |
-| API (Render) | `<render-service-url>` (health check: `/health`) |
+| Frontend (Vercel) | <https://worksphere-mnc.vercel.app> |
+| API (Render) | <https://worksphere-api-ku9x.onrender.com/> (health check: healthy) |
 
 The interactive API docs at `/docs` are served only while `ENABLE_DOCS=true`.
