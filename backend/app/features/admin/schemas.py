@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Optional, List
 from uuid import UUID
-from pydantic import BaseModel, EmailStr, ConfigDict, Field
+from pydantic import BaseModel, EmailStr, ConfigDict, Field, field_validator, model_validator
+
+from app.core.security import PASSWORD_RULES_TEXT, validate_password_strength
 from app.models.enums import UserType
 
 
@@ -21,8 +23,13 @@ class UserAccountResponse(BaseModel):
 
 class UserAccountCreate(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=6, description="Minimum 6 characters")
+    password: str = Field(description=PASSWORD_RULES_TEXT)
     user_type: UserType
+
+    @model_validator(mode="after")
+    def strong_password(self) -> "UserAccountCreate":
+        validate_password_strength(self.password, str(self.email))
+        return self
 
 
 class UserAccountStatusUpdate(BaseModel):
@@ -34,7 +41,12 @@ class UserRoleUpdate(BaseModel):
 
 
 class AdminPasswordReset(BaseModel):
-    new_password: str = Field(min_length=6, description="New plain password, minimum 6 characters")
+    new_password: str = Field(description=PASSWORD_RULES_TEXT)
+
+    @field_validator("new_password")
+    @classmethod
+    def strong_password(cls, v: str) -> str:
+        return validate_password_strength(v)
 
 
 class UserAccountFilter(BaseModel):
@@ -63,6 +75,20 @@ class BackupStatusResponse(BaseModel):
     last_failed_backup: Optional[datetime] = None
     recent_failures_count: int = 0
     mode: Optional[str] = None
+    last_backup_type: Optional[str] = None
+
+
+class BackupHistoryItem(BaseModel):
+    """One row of the backup history (G-30): scheduled or manual, and by whom (G-32)."""
+    model_config = ConfigDict(from_attributes=True)
+
+    backup_id: int
+    backup_type: str
+    trigger: str
+    status: str
+    file_size_bytes: Optional[int] = None
+    created_at: datetime
+    triggered_by: Optional[str] = None
 
 
 # ==========================================

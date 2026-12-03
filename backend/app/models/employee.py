@@ -18,4 +18,9 @@ class Employee(Base):
     designation = Column(String(100), nullable=False)
     date_of_joining = Column(Date, nullable=False)
     status = Column(Enum(CommonStatus, name="common_status_enum"), default=CommonStatus.ACTIVE, nullable=False)
+    # Self-service profile fields (US-03). They had no columns, so saves were
+    # echoed back once and then lost (R2-1).
+    address = Column(String(255), nullable=True)
+    emergency_contact = Column(String(100), nullable=True)
+    bio = Column(String(500), nullable=True)
     workload_visible = Column(Boolean, default=True, server_default=expression.true(), nullable=False)

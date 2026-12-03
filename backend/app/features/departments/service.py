@@ -9,7 +9,7 @@ from app.models.employee import Employee
 from app.models.team import Team, TeamMember
 from app.models.user_account import UserAccount
 from app.models.audit_log import AuditLog
-from app.core import roles
+from app.core import access, roles
 from app.models.enums import AuditAction, UserType, CommonStatus, TeamStatus
 from app.features.notifications.service import NotificationService
 from app.features.departments import repository
@@ -381,7 +381,7 @@ def _assert_team_access(
     """
     Enforce US-37 RBAC scope:
     - HR and ADMIN (SysAdmin) can query any team's roster.
-    - PM can query any team roster (project oversight).
+    - PM can query teams that work on projects they own.
     - Team Lead (TEAM_LEAD or EMPLOYEE account whose employee row is team.lead_emp_id) can query their own assigned team.
     - Other employees or clients attempting to query teams they do not lead receive 403 Forbidden.
     """
@@ -391,9 +391,15 @@ def _assert_team_access(
         else str(current_user.user_type)
     ).upper()
 
-    # HR, Admin, PM have unrestricted read access to team rosters
-    if user_type_val in (roles.HR, roles.ADMIN, roles.PM):
+    # HR and platform admins read any roster.
+    if user_type_val in (roles.HR, roles.ADMIN, roles.SYSTEM_ADMIN):
         return
+
+    # A PM reads teams that work on projects they own (E-18).
+    if user_type_val == roles.PM:
+        if access.pm_can_view_team(db, current_user, team):
+            return
+        raise TeamAccessForbiddenError(team.team_id)
 
     # Team Lead / Employee must be the designated Team Lead for this specific team
     if user_type_val in (roles.TEAM_LEAD, roles.EMPLOYEE):

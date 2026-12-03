@@ -224,7 +224,7 @@ async function request(endpoint, options = {}) {
     response = await fetch(url, config);
   } catch (networkError) {
     throw new ApiError(
-      `Network connection failed: Unable to reach backend at ${BASE_URL}. Ensure the backend server is running.`,
+      "Couldn't reach WorkSphere. Check your connection and try again.",
       0,
       { originalError: networkError.message }
     );

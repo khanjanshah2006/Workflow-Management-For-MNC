@@ -17,3 +17,8 @@
 .adm-home-page .adm-home-row-meta { font: var(--ws-caption); font-weight: 400; color: var(--ws-text-2); }
 .adm-home-page .adm-home-empty { margin: 0; padding: var(--ws-space-4); font: var(--ws-body); color: var(--ws-text-2); }
 @media (max-width: 960px) { .adm-home-page .adm-home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* A long escalation title wraps inside the card and never covers the badge (G-39) */
+.adm-home-page .adm-home-row-text { min-width: 0; }
+.adm-home-page .adm-home-row-main,
+.adm-home-page .adm-home-row-meta { overflow-wrap: anywhere; }

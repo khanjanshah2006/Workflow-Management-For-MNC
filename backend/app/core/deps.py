@@ -1,11 +1,11 @@
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from jose import JWTError
 
-from app.core.security import decode_token
+from app.core.security import decode_token, token_is_current
 from app.db.session import get_db
 from app.features.auth.repository import AuthRepository
 from app.models.user_account import UserAccount
@@ -58,7 +58,7 @@ def _user_from_token(
 
     user = AuthRepository.get_by_id(db, account_id=account_id)
 
-    if user is None:
+    if user is None or not token_is_current(payload, user):
         raise credentials_exception
 
     if not user.is_active:
@@ -70,7 +70,16 @@ def _user_from_token(
     return user, token_type
 
 
+# While must_change_password is set, only these paths work (E-5): the user can
+# read who they are, change the password, set up MFA and sign out.
+PASSWORD_CHANGE_ALLOWED_PATHS = (
+    "/api/v1/auth/",
+)
+PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED"
+
+
 def get_current_user(
+    request: Request = None,
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> UserAccount:
@@ -79,6 +88,14 @@ def get_current_user(
     from the Authorization header, returning the active UserAccount entity.
     """
     user, _ = _user_from_token(token, db, ("access",))
+    if request is not None and getattr(user, "must_change_password", False) and not request.url.path.startswith(
+        PASSWORD_CHANGE_ALLOWED_PATHS
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Change your temporary password before using the app.",
+            headers={"X-Error-Code": PASSWORD_CHANGE_REQUIRED},
+        )
     return user
 
 

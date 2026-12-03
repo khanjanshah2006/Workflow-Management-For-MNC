@@ -336,6 +336,7 @@ export default function DepartmentTeamsPage() {
         onClose={() => setIsModalOpen(false)}
         onSuccess={(msg) => toast.success(msg)}
         deptId={activeDeptId}
+        departmentName={activeDept?.name || ""}
         editingTeam={editingTeam}
       />
 

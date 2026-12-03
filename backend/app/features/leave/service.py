@@ -173,6 +173,12 @@ class LeaveService:
                 detail="No employee profile linked to this account",
             )
 
+        # Serialise one employee's submissions (E-8): parallel identical requests
+        # used to pass the overlap check together and each insert a row. On
+        # PostgreSQL this row lock makes the second request wait and then see the
+        # first one's leave as an overlap.
+        db.query(Employee).filter(Employee.emp_id == employee.emp_id).with_for_update().one()
+
         leave_type, total_days = cls.validate_leave_application(
             db=db,
             emp_id=employee.emp_id,
@@ -371,11 +377,16 @@ class LeaveService:
                 detail="You can only cancel your own leave requests",
             )
 
-        # Only PENDING requests can be cancelled
-        if leave_request.status != LeaveStatus.PENDING:
+        # Pending requests, and approved ones that haven't started yet, can be
+        # cancelled (E-9); the days go back to the balance.
+        today = date.today()
+        cancellable = leave_request.status == LeaveStatus.PENDING or (
+            leave_request.status == LeaveStatus.APPROVED and leave_request.start_date > today
+        )
+        if not cancellable:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Only pending requests can be cancelled",
+                detail="Only pending requests, or approved leave that hasn't started yet, can be cancelled",
             )
 
         old_status = leave_request.status.value if hasattr(leave_request.status, "value") else str(leave_request.status)

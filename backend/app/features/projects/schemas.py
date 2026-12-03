@@ -21,6 +21,14 @@ class ProjectCreate(BaseModel):
     client_id: int = Field(..., description="ID of commissioning client")
     pm_id: Optional[int] = Field(None, description="Optional PM ID (auto-resolved from logged-in PM if omitted)")
 
+    @field_validator("project_code", "name")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        value = (value or "").strip()
+        if len(value) < 2:
+            raise ValueError("Must be at least 2 characters and not blank.")
+        return value
+
 
 class ProjectResponse(BaseModel):
     """Project entity response view."""
@@ -45,6 +53,7 @@ class ProjectStatusUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     status: ProjectStatus = Field(..., examples=["ACTIVE"])
+    confirm: bool = Field(False, description="Confirm completing a project that still has open tasks.")
 
 
 class ProjectStatusResponse(BaseModel):
@@ -73,6 +82,7 @@ class ProjectAssignmentResponse(BaseModel):
     role_in_project: str
     assigned_on: date
     released_on: Optional[date] = None
+    employee_name: Optional[str] = None
 
 
 # ==========================================

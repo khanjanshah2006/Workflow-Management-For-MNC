@@ -6,6 +6,7 @@ from app.db.session import get_db
 from app.features.departments import service
 from app.core import roles
 from app.core.deps import get_current_user
+from app.core import access
 from app.core.rbac import require_role
 from app.models.user_account import UserAccount
 from app.features.departments.schemas import (
@@ -27,7 +28,7 @@ router = APIRouter(prefix="/api/v1/departments", tags=["Departments"])
     "",
     response_model=list[DepartmentResponse],
     summary="List all departments (paginated)",
-    description="Retrieve departments with pagination. Accessible to all authenticated users.",
+    description="Retrieve departments with pagination. Internal users only (not clients).",
 )
 def list_departments(
     response: Response,
@@ -45,7 +46,7 @@ def list_departments(
     "/{dept_id}",
     response_model=DepartmentResponse,
     summary="Get department by ID",
-    description="Retrieve a single department by its primary key. Accessible to all authenticated users.",
+    description="Retrieve a single department by its primary key. Internal users only (not clients).",
 )
 def get_department(
     dept_id: int,
@@ -217,6 +218,9 @@ def list_department_teams(
             dept_id=dept_id,
             include_disbanded=include_disbanded,
         )
+        if access.role_of(current_user) == roles.PM:
+            # A PM sees only teams that work on their projects (R2-60).
+            items = [row for row in items if access.pm_can_view_team(db, current_user, row[0])]
         return [
             DepartmentTeamListItem(
                 team_id=t.team_id,

@@ -226,10 +226,10 @@ async def test_export_pdf_streams_valid_pdf_with_masked_names(db_session, seed_s
         current_user=seed_s6["client_a_acc"],
     )
     assert resp.media_type == "application/pdf"
-    assert (
-        resp.headers["Content-Disposition"]
-        == f'attachment; filename="Project_Report_{project.project_id}.pdf"'
-    )
+    # R2-50: named after the project code and date, not the database id.
+    disposition = resp.headers["Content-Disposition"]
+    assert f'filename="{project.project_code}_Progress_Report_' in disposition
+    assert disposition.endswith('.pdf"')
 
     body = b"".join([chunk async for chunk in resp.body_iterator])
     assert body.startswith(b"%PDF-")

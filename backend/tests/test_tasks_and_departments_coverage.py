@@ -300,7 +300,8 @@ def test_task_service_remaining_branches_and_fallbacks(db, monkeypatch):
     db.commit()
     with pytest.raises(HTTPException) as e_no_prof:
         TaskSubmissionService.get_task_submissions(db, task.task_id, no_emp_user)
-    assert e_no_prof.value.status_code == 404
+    # No employee profile means no link to the task, so it's a 403 (E-10).
+    assert e_no_prof.value.status_code == 403
 
     with pytest.raises(HTTPException) as e_forbidden_subs:
         TaskSubmissionService.get_task_submissions(db, task.task_id, data["other_emp_acc"])
@@ -458,7 +459,7 @@ def test_departments_service_error_and_demotion_branches(db, monkeypatch):
     with pytest.raises(RuntimeError):
         dept_service.update_department(db, dept.dept_id, DepartmentUpdate(description="New"))
     with pytest.raises(RuntimeError):
-        dept_service.create_department_team(db, dept.dept_id, DepartmentTeamCreate(name="BoomTeam", lead_emp_id=lead_emp.emp_id))
+        dept_service.create_department_team(db, dept.dept_id, DepartmentTeamCreate(name="BoomTeam", lead_emp_id=member_emp.emp_id))
     with pytest.raises(RuntimeError):
         dept_service.update_team(db, team.team_id, DepartmentTeamUpdate(name="BoomTeam2"))
     with pytest.raises(RuntimeError):

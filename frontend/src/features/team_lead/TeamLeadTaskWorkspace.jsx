@@ -11,6 +11,7 @@ import TaskReviewQueue from "./TaskReviewQueue";
 import ReviewDecisionModal from "./ReviewDecisionModal";
 import "./teamLead.css";
 import Icon from "../../components/ui/Icon";
+import { useVisibleTeams } from "../team/useVisibleTeams";
 
 const STATUS_COLUMNS = [
   { key: "TODO", label: "To Do", badgeClass: "badge-status-todo" },
@@ -31,8 +32,20 @@ const STATUS_COLUMNS = [
  * - Workload Reassignment with mandatory business reasons
  * - Review Queue triage with deliverable approvals and mandatory rejection feedback
  */
+/** Past its due date and not finished (US-15, G-23). */
+function isTaskOverdue(task) {
+  if (!task?.due_date) return false;
+  const status = String(task.status || "").toUpperCase();
+  if (status === "DONE") return false;
+  const today = new Date();
+  const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return String(task.due_date).slice(0, 10) < todayIso;
+}
+
 export default function TeamLeadTaskWorkspace() {
   const { user } = useAuth();
+  const { teams: visibleTeams } = useVisibleTeams(user);
+  const teamNames = new Map(visibleTeams.map((t) => [String(t.team_id), t.name]));
   const queryClient = useQueryClient();
 
   // Navigation and view states
@@ -102,12 +115,31 @@ export default function TeamLeadTaskWorkspace() {
     },
   });
 
-  const [selectedProjectId, setSelectedProjectId] = useState("");
+  // Remember the lead's project between visits (R2-38).
+  const [selectedProjectId, setSelectedProjectIdState] = useState(() => {
+    try {
+      return localStorage.getItem("wms_tl_selected_project") || "";
+    } catch {
+      return "";
+    }
+  });
+  const setSelectedProjectId = (value) => {
+    setSelectedProjectIdState(value);
+    try {
+      localStorage.setItem("wms_tl_selected_project", value);
+    } catch {
+      // Storage blocked: the choice just isn't remembered.
+    }
+  };
   const ledProjectId = activeTeamId ? teamProjectMap[Number(activeTeamId)] : undefined;
   // A department team isn't tied to one project, so fall back to the first project
   // instead of showing an empty board until the lead picks one.
   const firstProjectId = projects.length > 0 ? String(projects[0].project_id) : "";
-  const activeProjectId = selectedProjectId || (ledProjectId ? String(ledProjectId) : firstProjectId);
+  const rememberedProject =
+    selectedProjectId && projects.some((p) => String(p.project_id) === String(selectedProjectId))
+      ? selectedProjectId
+      : "";
+  const activeProjectId = rememberedProject || (ledProjectId ? String(ledProjectId) : firstProjectId);
 
   // Fetch tasks for the project and team
   const {
@@ -127,10 +159,14 @@ export default function TeamLeadTaskWorkspace() {
   );
 
   // Fetch review queue for pending review badge count
-  const { data: reviewQueueItems = [] } = useQuery({
+  const { data: allReviewItems = [] } = useQuery({
     queryKey: ["tasks", "review-queue"],
     queryFn: () => getReviewQueue(),
   });
+  // Count only the selected project's submissions, like the board (R2-42).
+  const reviewQueueItems = (Array.isArray(allReviewItems) ? allReviewItems : []).filter(
+    (item) => !activeProjectId || String(item.project_id) === String(activeProjectId)
+  );
 
   // Fetch team members for filter dropdown and card display
   const { data: rawTeamMembers = [] } = useQuery({
@@ -140,6 +176,13 @@ export default function TeamLeadTaskWorkspace() {
   });
 
   const teamMembers = (rawTeamMembers || []).map((m) => teamApi.normalizeMember(m));
+  // Names for task cards and rows: from the API, else the team roster; an id only as a last resort (R2-37, G-22).
+  const memberNames = new Map(teamMembers.map((m) => [String(m.emp_id || m.id), m.name]));
+  const assigneeLabel = (task) =>
+    task.assignee_name ||
+    task.assignee?.full_name ||
+    memberNames.get(String(task.assigned_to)) ||
+    (task.assigned_to ? `Employee #${task.assigned_to}` : "Unassigned");
 
   // Compute KPI statistics
   const metrics = useMemo(() => {
@@ -155,7 +198,9 @@ export default function TeamLeadTaskWorkspace() {
   const filteredTasks = useMemo(() => {
     return tasks.filter((task) => {
       // Status filter
-      if (selectedStatus !== "ALL" && (task.status || "").toUpperCase() !== selectedStatus) {
+      if (selectedStatus === "OVERDUE") {
+        if (!isTaskOverdue(task)) return false;
+      } else if (selectedStatus !== "ALL" && (task.status || "").toUpperCase() !== selectedStatus) {
         return false;
       }
       // Priority filter
@@ -277,7 +322,7 @@ export default function TeamLeadTaskWorkspace() {
             >
               {ledTeamIds.map((tid) => (
                 <option key={tid} value={tid}>
-                  Team #{tid}
+                  {teamNames.get(String(tid)) || `Team #${tid}`}
                 </option>
               ))}
             </select>
@@ -290,6 +335,7 @@ export default function TeamLeadTaskWorkspace() {
             onChange={(e) => setSelectedProjectId(e.target.value)}
             disabled={isLoadingProjects || projects.length === 0}
             title="Switch project workspace"
+            aria-label="Project"
           >
             {!activeProjectId && <option value="">Select a project</option>}
             {projects.map((p) => (
@@ -409,8 +455,10 @@ export default function TeamLeadTaskWorkspace() {
                 className="form-control form-control-sm"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
+                aria-label="Filter by status"
               >
                 <option value="ALL">All Statuses</option>
+                <option value="OVERDUE">Overdue</option>
                 <option value="TODO">To Do</option>
                 <option value="IN_PROGRESS">In Progress</option>
                 <option value="BLOCKED">Blocked</option>
@@ -424,6 +472,7 @@ export default function TeamLeadTaskWorkspace() {
                 className="form-control form-control-sm"
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value)}
+                aria-label="Filter by priority"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="LOW">Low</option>
@@ -437,6 +486,7 @@ export default function TeamLeadTaskWorkspace() {
                 className="form-control form-control-sm"
                 value={selectedAssignee}
                 onChange={(e) => setSelectedAssignee(e.target.value)}
+                aria-label="Filter by team member"
               >
                 <option value="ALL">All Team Members</option>
                 <option value="UNASSIGNED">Unassigned</option>
@@ -499,15 +549,19 @@ export default function TeamLeadTaskWorkspace() {
                               </div>
 
                               <h4 className="card-title">{task.title}</h4>
+                              {task.due_date && (
+                                <div className={`card-due ${isTaskOverdue(task) ? "card-due-overdue" : ""}`}>
+                                  {isTaskOverdue(task) ? `Overdue · due ${task.due_date}` : `Due ${task.due_date}`}
+                                </div>
+                              )}
 
                               <div className="card-assignee-row">
                                 <span className="assignee-chip">
                                   <span className="avatar-mini">
-                                    {(task.assignee?.full_name || "U").charAt(0).toUpperCase()}
+                                    {(assigneeLabel(task) || "U").charAt(0).toUpperCase()}
                                   </span>
                                   <span>
-                                    {task.assignee?.full_name ||
-                                      (task.assigned_to ? `Emp #${task.assigned_to}` : "Unassigned")}
+                                    {assigneeLabel(task)}
                                   </span>
                                 </span>
                                 <span className="progress-pct-text">{progressVal}%</span>
@@ -527,13 +581,15 @@ export default function TeamLeadTaskWorkspace() {
                               )}
 
                               <div className="card-actions-row">
-                                <button
-                                  className="btn-card-action"
-                                  onClick={() => setReassigningTask(task)}
-                                  title="Reassign task to another team member"
-                                >
-                                  Reassign...
-                                </button>
+                                {task.status !== "DONE" && (
+                                  <button
+                                    className="btn-card-action"
+                                    onClick={() => setReassigningTask(task)}
+                                    title="Reassign task to another team member"
+                                  >
+                                    Reassign...
+                                  </button>
+                                )}
 
                                 {task.status === "IN_REVIEW" && (
                                   <button
@@ -585,8 +641,7 @@ export default function TeamLeadTaskWorkspace() {
                         <td className="font-mono text-xs">#{task.task_id}</td>
                         <td className="font-semibold">{task.title}</td>
                         <td>
-                          {task.assignee?.full_name ||
-                            (task.assigned_to ? `Employee #${task.assigned_to}` : "Unassigned")}
+                          {assigneeLabel(task)}
                         </td>
                         <td>
                           <span className={`badge-pill badge-priority-${(task.priority || "MEDIUM").toLowerCase()}`}>
@@ -599,15 +654,20 @@ export default function TeamLeadTaskWorkspace() {
                           </span>
                         </td>
                         <td>{task.progress_pct || 0}%</td>
-                        <td>{task.due_date || "—"}</td>
+                        <td>
+                          {task.due_date || "—"}
+                          {isTaskOverdue(task) && <span className="badge-overdue-inline"> Overdue</span>}
+                        </td>
                         <td>
                           <div style={{ display: "flex", gap: "6px" }}>
-                            <button
-                              className="btn btn-secondary btn-xs"
-                              onClick={() => setReassigningTask(task)}
-                            >
-                              Reassign
-                            </button>
+                            {task.status !== "DONE" && (
+                              <button
+                                className="btn btn-secondary btn-xs"
+                                onClick={() => setReassigningTask(task)}
+                              >
+                                Reassign
+                              </button>
+                            )}
                             {task.status === "IN_REVIEW" && (
                               <button
                                 className="btn btn-warning btn-xs"
@@ -631,6 +691,7 @@ export default function TeamLeadTaskWorkspace() {
       {/* Tab 2: Review Queue View */}
       {activeTab === "REVIEW_QUEUE" && (
         <TaskReviewQueue
+          projectId={activeProjectId}
           onReviewTask={(item) => setReviewingTask(item)}
         />
       )}

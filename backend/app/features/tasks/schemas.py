@@ -2,6 +2,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from app.core.urls import validate_public_url
 from app.models.enums import PriorityLevel, TaskStatus
 
 from app.models.enums import PriorityLevel, TaskStatus
@@ -106,6 +107,13 @@ class TaskResubmitSchema(BaseModel):
                 data["new_file_url"] = data["file_url"]
         return data
 
+    @field_validator("new_file_url")
+    @classmethod
+    def safe_file_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or not v.strip():
+            return None
+        return validate_public_url(v)
+
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -122,6 +130,10 @@ class TaskReviewQueueItem(BaseModel):
     assignee_name: Optional[str] = None
     submission_remarks: Optional[str] = None
     deliverable_file_url: Optional[str] = None
+    deliverable_file_name: Optional[str] = None
+    project_name: Optional[str] = None
+    rejection_count: int = 0
+    rejection_feedback: Optional[str] = None
     submission_timestamp: Optional[datetime] = None
     created_at: Optional[datetime] = None
     due_date: Optional[date] = None
@@ -315,6 +327,8 @@ class TaskSummaryResponse(BaseModel):
     updated_at: datetime
     blocker_reason: Optional[str] = None
     rejection_count: int = 0
+    project_name: Optional[str] = None
+    assignee_name: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 

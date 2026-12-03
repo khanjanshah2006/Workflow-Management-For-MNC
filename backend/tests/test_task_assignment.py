@@ -14,6 +14,7 @@ from app.models.enums import UserType, CommonStatus, PriorityLevel, TaskStatus, 
 from app.models.user_account import UserAccount
 from app.models.employee import Employee
 from app.models.project import Project
+from app.models.project_manager import ProjectManager
 from app.models.team import Team, TeamMember
 from app.models.task import Task
 from app.models.notification import Notification
@@ -55,6 +56,7 @@ class TestTaskAssignmentAndReassignment(unittest.TestCase):
         db.query(TeamMember).delete()
         db.query(Team).delete()
         db.query(Project).delete()
+        db.query(ProjectManager).delete()
         db.query(Employee).delete()
         db.query(UserAccount).delete()
         db.commit()
@@ -100,6 +102,14 @@ class TestTaskAssignmentAndReassignment(unittest.TestCase):
             email="outsider@example.com", designation="QA", date_of_joining=date.today(), status=CommonStatus.ACTIVE,
         )
         db.add_all([self.pm_emp, self.lead_emp, self.emp1, self.emp2, self.outsider_emp])
+        db.commit()
+
+        # The PM owns the project through a project_manager profile (E-13:
+        # only the project's own PM can manage its tasks).
+        db.add(ProjectManager(
+            pm_id=1, account_id=self.pm_user.account_id, emp_code="PM001", full_name="Project Manager",
+            email="pm-profile@example.com", date_of_joining=date.today(), status=CommonStatus.ACTIVE,
+        ))
         db.commit()
 
         # 3. Project & Team

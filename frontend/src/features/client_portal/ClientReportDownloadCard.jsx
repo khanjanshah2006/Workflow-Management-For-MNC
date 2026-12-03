@@ -82,7 +82,7 @@ export default function ClientReportDownloadCard({ projectId, projectCode, proje
             data-testid="export-pdf-report-btn"
             style={{ padding: "10px 18px", fontSize: "14px" }}
           >
-            {isExporting ? "Generating PDF..." : "Export Progress Report (PDF)"}
+            {isExporting ? "Generating..." : "Export Progress Report (PDF)"}
           </button>
           <button
             type="button"

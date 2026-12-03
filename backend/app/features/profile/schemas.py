@@ -12,6 +12,9 @@ from app.models.enums import (
 )
 
 
+from app.core.validators import validate_phone
+
+
 class DepartmentInfo(BaseModel):
     """Department summary for employee profile."""
     model_config = ConfigDict(from_attributes=True)
@@ -54,6 +57,7 @@ class ProfileResponse(BaseModel):
     status: CommonStatus
     department: Optional[DepartmentInfo] = None
     manager: Optional[ManagerInfo] = None
+    address: Optional[str] = None
     emergency_contact: Optional[str] = None
     bio: Optional[str] = None
     role: Optional[str] = None
@@ -68,14 +72,7 @@ class ProfileUpdateRequest(BaseModel):
     @field_validator("phone")
     @classmethod
     def _phone_has_digits(cls, value: Optional[str]) -> Optional[str]:
-        """Optional, but when given it must look like a phone number (7-15 digits)."""
-        if value is None or not value.strip():
-            return None
-        cleaned = value.strip()
-        digits = sum(ch.isdigit() for ch in cleaned)
-        if not re.fullmatch(r"\+?[0-9\s\-().]+", cleaned) or not 7 <= digits <= 15:
-            raise ValueError("Enter a phone number with 7 to 15 digits, e.g. +91 98765 43210")
-        return cleaned
+        return validate_phone(value)
     address: Optional[str] = Field(None, max_length=255, description="Residential contact address")
     emergency_contact: Optional[str] = Field(None, max_length=100, description="Emergency contact person and number")
     bio: Optional[str] = Field(None, max_length=500, description="Short personal biography")
@@ -137,6 +134,8 @@ class SkillChangeRequestOut(BaseModel):
     reviewed_by_account_id: Optional[UUID] = None
     reviewed_at: Optional[datetime] = None
     created_at: datetime
+    # G-20: false when the viewer can't decide this one (e.g. their own proposal).
+    can_decide: bool = True
 
 
 class PaginatedSkillChangeRequestsOut(BaseModel):

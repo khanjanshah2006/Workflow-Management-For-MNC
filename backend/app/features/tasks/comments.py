@@ -1,6 +1,7 @@
 from typing import List, Optional, Tuple
 
 from fastapi import HTTPException, status
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.features.notifications.service import NotificationService
@@ -91,7 +92,9 @@ class TaskCommentService:
             recipients = db.query(Employee.account_id).join(
                 Team, Team.lead_emp_id == Employee.emp_id
             ).filter(
-                Team.project_id == task.project_id,
+                # The lead of the task's own team (usually a department team with
+                # no project), or of a team on the task's project (R2-47).
+                or_(Team.team_id == task.team_id, Team.project_id == task.project_id),
                 Employee.account_id.is_not(None),
                 Employee.emp_id != author.emp_id,
             ).distinct().all()

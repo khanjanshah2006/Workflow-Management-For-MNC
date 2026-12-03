@@ -235,11 +235,14 @@ export default function SubmissionHistory({ taskId, task }) {
             }
 
             // Reviewer feedback (for rejected attempts)
-            const showFeedback =
-              (statusLabel === "Rejected" || !isLatest) &&
-              (sub.rejection_feedback || (isLatest && task?.rejection_feedback));
-            const feedbackText =
-              sub.rejection_feedback || (isLatest && task?.rejection_feedback);
+            // The task keeps the most recent rejection's feedback. It belongs to the
+            // latest attempt if that one was rejected, otherwise to the attempt just
+            // before a resubmission (R2-45).
+            const latestRejectedIndex =
+              task?.status === "REJECTED" ? submissions.length - 1 : submissions.length - 2;
+            const taskFeedbackHere = index === latestRejectedIndex ? task?.rejection_feedback : null;
+            const feedbackText = sub.rejection_feedback || taskFeedbackHere;
+            const showFeedback = (statusLabel === "Rejected" || !isLatest) && Boolean(feedbackText);
 
             const deliverableUrl = sub.file_url;
             const isCurrentlyDownloading = downloadingUrl === deliverableUrl;

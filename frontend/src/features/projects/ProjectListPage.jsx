@@ -132,7 +132,7 @@ export default function ProjectListPage() {
         <div className="page-eyebrow">WORKSPACE / PROJECT MANAGEMENT</div>
         <h1>Projects Directory</h1>
         <p className="page-description">
-          Directory of ongoing, planned, and completed projects across the organization.
+          Ongoing, planned and completed projects you manage or can view.
         </p>
 
         <div className="placeholder-panel">
@@ -173,7 +173,7 @@ export default function ProjectListPage() {
             )}
           </div>
           <p className="page-description">
-            Directory of ongoing, planned, and completed projects across the organization.
+            Ongoing, planned and completed projects you manage or can view.
           </p>
         </div>
 
@@ -394,16 +394,16 @@ export default function ProjectListPage() {
                         )}
                       </td>
 
-                      {/* Client ID / PM ID */}
+                      {/* Client and PM */}
                       <td>
                         <div className="project-id-meta">
-                          <span className="meta-chip" title={`Commissioning Client ID: ${project.client_id}`}>
+                          <span className="meta-chip" title="Client">
                             <span className="meta-chip-label">Client</span>
-                            <span className="meta-chip-val">#{project.client_id}</span>
+                            <span className="meta-chip-val">{project.client_name || `#${project.client_id}`}</span>
                           </span>
-                          <span className="meta-chip" title={`Managing PM ID: ${project.pm_id}`}>
+                          <span className="meta-chip" title="Project manager">
                             <span className="meta-chip-label">PM</span>
-                            <span className="meta-chip-val">#{project.pm_id}</span>
+                            <span className="meta-chip-val">{project.pm_name || `#${project.pm_id}`}</span>
                           </span>
                         </div>
                       </td>

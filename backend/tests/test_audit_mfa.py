@@ -236,7 +236,7 @@ def test_audit_log_export_csv_and_rbac(client, admin_token, employee_token):
     rows = list(reader)
     assert len(rows) >= 1  # At least header row + records
     expected_header = [
-        "log_id", "created_at", "account_id", "action", "entity_name",
+        "log_id", "created_at", "account_id", "actor_email", "actor_name", "action", "entity_name",
         "entity_ref_id", "ip_address", "old_value", "new_value"
     ]
     assert rows[0] == expected_header
@@ -247,7 +247,7 @@ def test_audit_log_export_csv_and_rbac(client, admin_token, employee_token):
     reader_f = csv.reader(io.StringIO(res_filtered.text))
     rows_f = list(reader_f)
     for r in rows_f[1:]:
-        assert r[3] == "LOGIN"
+        assert r[5] == "LOGIN"
 
     # 3. RBAC: Non-admin (EMPLOYEE) is blocked from accessing audit logs and export
     emp_headers = {"Authorization": f"Bearer {employee_token}"}

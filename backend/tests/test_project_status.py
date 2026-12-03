@@ -17,6 +17,7 @@ from app.features.projects.router import pm_or_admin_guard, router as project_ro
 from app.features.projects.schemas import ProjectStatusUpdate
 from app.models.audit_log import AuditLog
 from app.models.client import Client
+from app.models.task import Task
 from app.models.enums import AuditAction, CommonStatus, PriorityLevel, ProjectStatus, UserType
 from app.models.project import Project
 from app.models.project_manager import ProjectManager
@@ -71,7 +72,7 @@ def setup_api():
     )
     Base.metadata.create_all(
         bind=engine,
-        tables=[UserAccount.__table__, Client.__table__, ProjectManager.__table__, Project.__table__, AuditLog.__table__],
+        tables=[UserAccount.__table__, Client.__table__, ProjectManager.__table__, Project.__table__, AuditLog.__table__, Task.__table__],
     )
     session_factory = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     db = session_factory()

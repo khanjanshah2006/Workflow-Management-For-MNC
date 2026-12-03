@@ -7,11 +7,8 @@ import { authFile } from "./helpers.js";
 
 // Known defects found by this scan (see docs/testing/gui-testing.md): the test is
 // marked as an expected failure until the defect is fixed.
-const KNOWN = {
-  "employee tasks": "G-62: Kanban cards are role=button and contain other buttons (nested-interactive)",
-  "employee profile": "G-63: read-only profile fields carry ARIA attributes their role does not allow (aria-allowed-attr)",
-  "team lead tasks": "G-64: the three filter dropdowns have no accessible name (select-name)",
-};
+// G-62, G-63 and G-64 are fixed; these pages are now regular checks.
+const KNOWN = {};
 
 const PAGES = [
   { role: null, path: "/login", name: "sign-in" },

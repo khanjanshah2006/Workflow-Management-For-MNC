@@ -192,7 +192,7 @@ export default function SkillDecisionModal({
               <div className="skill-decision-summary-row">
                 <span className="skill-decision-label">Employee</span>
                 <span className="skill-decision-val">
-                  {request.employee_name || `Employee #${request.emp_id}`} (ID: #{request.emp_id})
+                  {request.employee_name || `Employee #${request.emp_id}`}
                 </span>
               </div>
               <div className="skill-decision-summary-row">

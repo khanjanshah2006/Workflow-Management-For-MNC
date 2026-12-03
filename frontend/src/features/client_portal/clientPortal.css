@@ -789,3 +789,11 @@
     justify-content: center;
   }
 }
+
+/* Phone widths: the top bar wraps instead of pushing Sign Out off-screen (G-56) */
+@media (max-width: 640px) {
+  .client-navbar { height: auto; min-height: 56px; flex-wrap: wrap; gap: 8px 12px; padding: 8px 16px; }
+  .client-navbar-left { gap: 12px; flex-wrap: wrap; min-width: 0; }
+  .client-navbar-right { gap: 10px; margin-left: auto; }
+  .client-company-badge, .client-user-info { display: none; }
+}

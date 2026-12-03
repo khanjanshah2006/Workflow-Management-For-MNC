@@ -115,22 +115,10 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
     task.status === "IN_PROGRESS" ||
     task.status === "BLOCKED";
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onSelectTask(task.task_id);
-    }
-  };
-
+  // The whole card opens the task on click; keyboard users use the title button
+  // (a card that is itself a button can't hold the "Update Progress" button, G-62).
   return (
-    <div
-      className="kanban-card"
-      tabIndex={0}
-      role="button"
-      aria-label={`Task: ${task.title}, priority ${task.priority}, status ${task.status}`}
-      onClick={() => onSelectTask(task.task_id)}
-      onKeyDown={handleKeyDown}
-    >
+    <div className="kanban-card" onClick={() => onSelectTask(task.task_id)}>
       <div className="kanban-card-top">
         <span className="kanban-card-id">#{task.task_id}</span>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -158,7 +146,17 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
       </div>
 
       <h3 className="kanban-card-title" title={task.title}>
-        {task.title}
+        <button
+          type="button"
+          className="kanban-card-open"
+          aria-label={`Open task: ${task.title}, priority ${task.priority}, status ${task.status}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectTask(task.task_id);
+          }}
+        >
+          {task.title}
+        </button>
       </h3>
 
       {/* Blocker alert if task is blocked */}
@@ -192,8 +190,8 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
 
       {/* Card Meta Footer */}
       <div className="kanban-card-meta">
-        <span className="kanban-card-project" title={`Project ID: ${task.project_id}`}>
-          Project #{task.project_id}
+        <span className="kanban-card-project" title={task.project_name || `Project ${task.project_id}`}>
+          {task.project_name || `Project #${task.project_id}`}
           {task.milestone_id ? ` · M#${task.milestone_id}` : ""}
         </span>
 

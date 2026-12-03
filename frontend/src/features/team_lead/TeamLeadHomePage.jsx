@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useFirstName } from "../../hooks/useFirstName";
 import { getReviewQueue } from "../../api/tasksApi";
 import { getPendingLeaveRequests } from "../../api/leaveApi";
 import { useAuth } from "../../context/AuthContext";
@@ -48,7 +49,7 @@ export default function TeamLeadHomePage() {
   const leaveTotal = leaveQ.data?.total ?? leaves.length;
   const withConflicts = leaves.filter((r) => (r.conflicting_task_count ?? 0) > 0).length;
   const oldest = reviews[0]?.submission_timestamp;
-  const first = (user?.full_name || "").split(" ")[0];
+  const first = useFirstName(user);
 
   return (
     <section className="page ws-home">

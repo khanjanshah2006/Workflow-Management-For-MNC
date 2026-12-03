@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { reassignTask, validateReassignReason } from "../../api/tasksApi";
 import { teamApi } from "../../api/teamApi";
+import { getPendingLeaveRequests } from "../../api/leaveApi";
 import Icon from "../../components/ui/Icon";
 
 /**
@@ -33,6 +34,41 @@ export default function ReassignTaskModal({
   });
 
   const teamMembers = (rawTeamMembers || []).map((m) => teamApi.normalizeMember(m));
+
+  // Approved and pending leave of the team, to warn before handing work to someone
+  // who is away while the task is due (R2-39).
+  const { data: approvedLeave } = useQuery({
+    queryKey: ["leave", "team", "APPROVED"],
+    queryFn: () => getPendingLeaveRequests({ status: "APPROVED", limit: 100 }),
+    enabled: isOpen,
+    staleTime: 60 * 1000,
+  });
+  const { data: pendingLeave } = useQuery({
+    queryKey: ["leave", "team", "PENDING"],
+    queryFn: () => getPendingLeaveRequests({ status: "PENDING", limit: 100 }),
+    enabled: isOpen,
+    staleTime: 60 * 1000,
+  });
+  const leaveRows = [
+    ...((approvedLeave?.items || (Array.isArray(approvedLeave) ? approvedLeave : [])) || []),
+    ...((pendingLeave?.items || (Array.isArray(pendingLeave) ? pendingLeave : [])) || []),
+  ];
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const windowStart = [task?.start_date, todayIso].filter(Boolean).sort().pop();
+  const windowEnd = task?.due_date || windowStart;
+  /** The member's leave that overlaps the task's remaining window, if any. */
+  const leaveFor = (empId) =>
+    leaveRows.find(
+      (l) =>
+        String(l.employee_id ?? l.emp_id) === String(empId) &&
+        String(l.status || "").toUpperCase() !== "REJECTED" &&
+        String(l.status || "").toUpperCase() !== "CANCELLED" &&
+        l.start_date <= windowEnd &&
+        l.end_date >= windowStart
+    );
+  const leaveLabel = (l) =>
+    `${String(l.status || "").toUpperCase() === "PENDING" ? "leave requested" : "on leave"} ${l.start_date} to ${l.end_date}`;
+  const chosenLeave = newAssigneeId ? leaveFor(newAssigneeId) : null;
 
   // Filter out the current assignee to avoid no-op reassignment
   const currentAssigneeId = task?.assigned_to || task?.assignee?.emp_id;
@@ -125,7 +161,7 @@ export default function ReassignTaskModal({
               <div className="overview-row">
                 <span className="overview-label">Current Assignee:</span>
                 <span className="overview-val font-semibold">
-                  {task.assignee?.full_name || (task.assigned_to ? `Employee #${task.assigned_to}` : "Unassigned")}
+                  {task.assignee_name || task.assignee?.full_name || (task.assigned_to ? `Employee #${task.assigned_to}` : "Unassigned")}
                 </span>
               </div>
               <div className="overview-row">
@@ -165,9 +201,19 @@ export default function ReassignTaskModal({
                 {eligibleAssignees.map((member) => (
                   <option key={member.emp_id || member.id} value={member.emp_id || member.id}>
                     {member.name} — {member.role || "Team Member"}
+                    {leaveFor(member.emp_id || member.id) ? ` (${leaveLabel(leaveFor(member.emp_id || member.id))})` : ""}
                   </option>
                 ))}
               </select>
+              {chosenLeave && (
+                <div className="alert-banner alert-banner-warning" role="status">
+                  <span className="alert-icon"><Icon name="risk" size={14} /></span>
+                  <span>
+                    This person is {leaveLabel(chosenLeave)}, while the task is due {task.due_date || "soon"}.
+                    You can still reassign, but check they can deliver.
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Business Justification Textarea */}

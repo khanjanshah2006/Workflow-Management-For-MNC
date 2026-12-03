@@ -93,6 +93,30 @@ export default function ProjectStaffingPanel({ projectId }) {
     },
   });
 
+  // Take someone off the roster (R2-29)
+  const releaseMutation = useMutation({
+    mutationFn: (assignment) => projectsApi.releaseAssignment(projectId, assignment.assignment_id),
+    onSuccess: (_data, assignment) => {
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "eligible-employees"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "assignments"] });
+      setActionMessage({
+        type: "success",
+        text: `${assignment.employee_name || "The employee"} was removed from this project.`,
+      });
+      setTimeout(() => setActionMessage(null), 5000);
+    },
+    onError: (err) => {
+      setActionMessage({ type: "error", text: err?.message || "Couldn't remove this person from the project." });
+      setTimeout(() => setActionMessage(null), 7000);
+    },
+  });
+
+  const handleRelease = (assignment) => {
+    const name = assignment.employee_name || "this person";
+    if (typeof window !== "undefined" && !window.confirm(`Remove ${name} from this project?`)) return;
+    releaseMutation.mutate(assignment);
+  };
+
   const handleRoleChange = (empId, value) => {
     setRoleInputs((prev) => ({
       ...prev,
@@ -269,6 +293,7 @@ export default function ProjectStaffingPanel({ projectId }) {
                         : employee.designation || "";
                     // `workload` is an object ({ active_projects_count, ... }); use the count itself.
                     const workloadCount = Number(employee.active_projects_count ?? employee.workload?.active_projects_count ?? 0);
+                    const openTasks = Number(employee.open_tasks_count ?? employee.workload?.open_tasks_count ?? 0);
 
                     return (
                       <tr key={employee.emp_id} className="candidate-row">
@@ -292,6 +317,9 @@ export default function ProjectStaffingPanel({ projectId }) {
                           <span className={getWorkloadBadgeClass(workloadCount)}>
                             <span className="workload-dot" />
                             {getWorkloadLabel(workloadCount)}
+                          </span>
+                          <span className="candidate-code-email" style={{ display: "block", marginTop: 4 }}>
+                            {openTasks} open task{openTasks === 1 ? "" : "s"}
                           </span>
                         </td>
                         <td className="role-input-cell">
@@ -382,6 +410,7 @@ export default function ProjectStaffingPanel({ projectId }) {
                     <th>Role in Project</th>
                     <th>Assigned On</th>
                     <th>Status</th>
+                    <th><span className="visually-hidden">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -389,16 +418,17 @@ export default function ProjectStaffingPanel({ projectId }) {
                     <tr key={assignment.assignment_id}>
                       <td className="candidate-info-cell">
                         <div className="candidate-avatar">
-                          {(assignment.employee_name || `Emp #${assignment.emp_id}`).charAt(0)}
+                          {(assignment.employee_name || "?").charAt(0)}
                         </div>
                         <div className="candidate-details">
                           <span className="candidate-name">
                             {assignment.employee_name || `Employee #${assignment.emp_id}`}
                           </span>
-                          <span className="candidate-code-email">
-                            {assignment.employee_code || `ID: ${assignment.emp_id}`}
-                            {assignment.employee_email ? ` · ${assignment.employee_email}` : ""}
-                          </span>
+                          {(assignment.employee_code || assignment.employee_email) && (
+                            <span className="candidate-code-email">
+                              {[assignment.employee_code, assignment.employee_email].filter(Boolean).join(" · ")}
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td>
@@ -412,8 +442,21 @@ export default function ProjectStaffingPanel({ projectId }) {
                       <td>
                         <span className="status-badge-active">
                           <span className="status-dot-active" />
-                          {assignment.released_on ? "Released" : "Active Roster"}
+                          {assignment.released_on ? `Released ${assignment.released_on}` : "Active Roster"}
                         </span>
+                      </td>
+                      <td>
+                        {!assignment.released_on && (
+                          <button
+                            type="button"
+                            className="btn-assign-secondary"
+                            onClick={() => handleRelease(assignment)}
+                            disabled={releaseMutation.isPending}
+                            aria-label={`Remove ${assignment.employee_name || "member"} from project`}
+                          >
+                            Remove
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
