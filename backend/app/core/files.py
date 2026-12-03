@@ -147,16 +147,17 @@ def save_file(
         except (ValueError, TypeError):
             user_id = None
 
-    # 5. Determine content type if generic
+    # 5. Determine canonical content type when generic/unspecified (avoid OS registry overrides on .csv)
     clean_filename = os.path.basename(filename)
     if not content_type or content_type == "application/octet-stream":
-        guessed, _ = mimetypes.guess_type(clean_filename)
-        if guessed:
-            content_type = guessed
+        if ext == ".csv":
+            content_type = "text/csv; charset=utf-8"
         elif ext == ".pdf":
             content_type = "application/pdf"
-        elif ext == ".csv":
-            content_type = "text/csv; charset=utf-8"
+        else:
+            guessed, _ = mimetypes.guess_type(clean_filename)
+            if guessed:
+                content_type = guessed
 
     # 6. Instantiate and flush (without committing)
     stored_file = StoredFile(

@@ -23,7 +23,7 @@
 | Type | Report |
 | --- | --- |
 | Unit testing | [testing/unit/](testing/unit/unit-testing.md) |
-| White-box testing | [testing/white-box/](testing/white-box/) *(to be added)* |
+| White-box testing | [testing/white-box/](testing/white-box/white-box.md) |
 | Black-box, system and acceptance testing | [testing/black-box/](testing/black-box/system-testing.md) |
 | GUI testing | [testing/gui/](testing/gui/gui-testing.md) |
 | Mutation testing | [testing/mutation/](testing/mutation/) *(to be added)* |
