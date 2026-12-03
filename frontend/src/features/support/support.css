@@ -1575,3 +1575,7 @@
   .support-metrics-strip-3 { grid-template-columns: minmax(0, 1fr); }
 }
 .table-responsive-wrapper { max-width: 100%; overflow-x: auto; }
+
+/* Ticket number and date stay on their own lines, not one word per line (G-54) */
+.td-ticket { min-width: 120px; }
+.td-ticket .ticket-number-badge { white-space: nowrap; }

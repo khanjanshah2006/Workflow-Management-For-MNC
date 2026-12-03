@@ -2592,3 +2592,10 @@ a.sidebar-user:focus-visible { outline: 2px solid var(--ws-accent); }
 /* "No access" page: a way out even when shown outside the app shell (G-58) */
 .no-access-page { padding: 32px 24px; max-width: 720px; margin: 0 auto; }
 .no-access-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Long unbroken text (names, subjects, emails) wraps inside its cell instead of
+   widening the whole table and pushing every row's actions out of view (G-37, G-38). */
+td, th { overflow-wrap: anywhere; }
+.adm-table td, .ticket-queue-table td { max-width: 420px; }

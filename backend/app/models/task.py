@@ -52,6 +52,16 @@ class Task(Base):
     assignee = relationship("Employee", foreign_keys=[assigned_to])
     creator = relationship("Employee", foreign_keys=[created_by])
 
+    # Read-only display names for task lists, so screens show people and projects
+    # by name instead of "Emp #5" / "Project #1".
+    @property
+    def project_name(self):
+        return self.project.name if self.project is not None else None
+
+    @property
+    def assignee_name(self):
+        return self.assignee.full_name if self.assignee is not None else None
+
 
 class TaskComment(Base):
     __tablename__ = "task_comment"

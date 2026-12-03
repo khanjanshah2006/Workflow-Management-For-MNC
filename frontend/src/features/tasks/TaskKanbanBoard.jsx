@@ -190,8 +190,8 @@ function TaskCard({ task, onSelectTask, onUpdateProgress }) {
 
       {/* Card Meta Footer */}
       <div className="kanban-card-meta">
-        <span className="kanban-card-project" title={`Project ID: ${task.project_id}`}>
-          Project #{task.project_id}
+        <span className="kanban-card-project" title={task.project_name || `Project ${task.project_id}`}>
+          {task.project_name || `Project #${task.project_id}`}
           {task.milestone_id ? ` · M#${task.milestone_id}` : ""}
         </span>
 

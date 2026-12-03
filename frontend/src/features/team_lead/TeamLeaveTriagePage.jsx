@@ -284,9 +284,6 @@ export default function TeamLeaveTriagePage() {
                             <strong style={{ color: "var(--ws-text)" }}>
                               {req.employee_name || `Employee #${req.employee_id || req.emp_id}`}
                             </strong>
-                            <span style={{ fontSize: "11px", color: "var(--ws-text-2)" }}>
-                              Emp ID #{req.employee_id || req.emp_id}
-                            </span>
                           </div>
                         </td>
 

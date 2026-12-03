@@ -361,7 +361,11 @@ export function UserManagementPage() {
           {/* Refresh button */}
           <button
             type="button"
-            onClick={() => refetch()}
+            onClick={async () => {
+              // Say when a refresh fails instead of silently keeping old rows (G-42).
+              const result = await refetch();
+              if (result.isError) addToast("error", "Couldn't refresh the list. The rows shown may be out of date.");
+            }}
             className="btn btn-secondary"
             style={{
               padding: "9px 14px",
@@ -389,7 +393,7 @@ export function UserManagementPage() {
             }}
           >
             <span>
-              Failed to fetch user accounts: {error?.message || "Ensure the backend server is reachable."}
+              User accounts didn't load. {error?.message || "Try again in a moment."}
             </span>{" "}
             <button
               type="button"

@@ -120,6 +120,23 @@ export async function assignEmployee(projectId, payload) {
 }
 
 /**
+ * Update a milestone: title, target date, description, or status
+ * ("pending" / "completed") (US-08, R2-28).
+ */
+export async function updateMilestone(projectId, milestoneId, payload) {
+  return apiClient.put(`/api/v1/projects/${projectId}/milestones/${milestoneId}`, payload);
+}
+
+/**
+ * Take an employee off the project roster (US-07, R2-29).
+ * @param {number|string} projectId
+ * @param {number|string} assignmentId
+ */
+export async function releaseAssignment(projectId, assignmentId) {
+  return apiClient.put(`/api/v1/projects/${projectId}/assignments/${assignmentId}/release`);
+}
+
+/**
  * List milestones for a project ordered chronologically (US-08).
  * @param {number|string} projectId
  * @returns {Promise<Array<Object>>}
@@ -200,6 +217,8 @@ export const projectsApi = {
   getProjectAssignments,
   getEligibleEmployees,
   assignEmployee,
+  releaseAssignment,
+  updateMilestone,
   getMilestones,
   createMilestone,
   updateProjectStatus,

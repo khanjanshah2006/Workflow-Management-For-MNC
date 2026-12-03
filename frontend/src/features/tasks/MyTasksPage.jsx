@@ -554,7 +554,7 @@ export default function MyTasksPage() {
                           {/* Project Context */}
                           <td>
                             <span style={{ fontWeight: 600, color: "var(--ws-text)" }}>
-                              Project #{task.project_id}
+                              {task.project_name || `Project #${task.project_id}`}
                             </span>
                             {task.milestone_id && (
                               <div style={{ fontSize: 11, color: "var(--ws-text-2)" }}>

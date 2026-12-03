@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "../../api/projectsApi";
 
 import { WsIcon } from "./ws/WsUi.jsx";
@@ -25,6 +26,19 @@ function formatDate(dateStr) {
  * Distinguishes pending vs completed milestones.
  */
 export default function MilestoneTimeline({ projectId, project, canManage, onAddMilestone }) {
+  const queryClient = useQueryClient();
+  // Inline edit of one milestone at a time: { id, title, target_date } (R2-28)
+  const [editing, setEditing] = useState(null);
+  const [actionError, setActionError] = useState("");
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }) => projectsApi.updateMilestone(projectId, id, payload),
+    onSuccess: () => {
+      setEditing(null);
+      setActionError("");
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "milestones"] });
+    },
+    onError: (err) => setActionError(err?.message || "The milestone couldn't be saved."),
+  });
   const {
     data: milestones = [],
     isLoading,
@@ -136,6 +150,10 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
         </div>
       )}
 
+      {actionError && (
+        <p className="milestone-action-error" role="alert">{actionError}</p>
+      )}
+
       {/* Chronological Timeline */}
       {!isLoading && !isError && sortedMilestones.length > 0 && (
         <div className="timeline-container">
@@ -189,7 +207,6 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                     )}
 
                     <div className="milestone-card-footer">
-                      <span className="milestone-id-tag">ID #{milestone.id}</span>
                       {isCompleted && milestone.completed_at && (
                         <span className="milestone-completed-at">
                           Achieved on {formatDate(milestone.completed_at.split("T")[0])}
@@ -200,7 +217,76 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                           Phase Checkpoint {idx + 1} of {totalCount}
                         </span>
                       )}
+                      {canManage && editing?.id !== milestone.id && (
+                        <span className="milestone-actions">
+                          <button
+                            type="button"
+                            className="btn-secondary btn-sm"
+                            onClick={() =>
+                              setEditing({ id: milestone.id, title: milestone.title, target_date: milestone.target_date })
+                            }
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secondary btn-sm"
+                            disabled={updateMutation.isPending}
+                            onClick={() =>
+                              updateMutation.mutate({
+                                id: milestone.id,
+                                payload: { status: isCompleted ? "pending" : "completed" },
+                              })
+                            }
+                          >
+                            {isCompleted ? "Reopen" : "Mark complete"}
+                          </button>
+                        </span>
+                      )}
                     </div>
+                    {canManage && editing?.id === milestone.id && (
+                      <form
+                        className="milestone-edit-form"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          updateMutation.mutate({
+                            id: milestone.id,
+                            payload: { title: editing.title, target_date: editing.target_date },
+                          });
+                        }}
+                      >
+                        <label>
+                          <span>Title</span>
+                          <input
+                            className="form-control"
+                            value={editing.title}
+                            maxLength={255}
+                            required
+                            onChange={(e) => setEditing({ ...editing, title: e.target.value })}
+                          />
+                        </label>
+                        <label>
+                          <span>Target date</span>
+                          <input
+                            className="form-control"
+                            type="date"
+                            value={editing.target_date || ""}
+                            min={project?.start_date || undefined}
+                            max={project?.end_date || undefined}
+                            required
+                            onChange={(e) => setEditing({ ...editing, target_date: e.target.value })}
+                          />
+                        </label>
+                        <span className="milestone-actions">
+                          <button type="submit" className="btn-primary btn-sm" disabled={updateMutation.isPending}>
+                            {updateMutation.isPending ? "Saving…" : "Save"}
+                          </button>
+                          <button type="button" className="btn-secondary btn-sm" onClick={() => setEditing(null)}>
+                            Cancel
+                          </button>
+                        </span>
+                      </form>
+                    )}
                   </div>
                 </article>
               );

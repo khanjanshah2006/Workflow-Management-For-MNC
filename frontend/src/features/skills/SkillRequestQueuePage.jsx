@@ -267,7 +267,7 @@ export default function SkillRequestQueuePage() {
             data-testid={`queue-tab-${tab.key.toLowerCase()}`}
           >
             <span>{tab.label}</span>
-            {activeTab === tab.key && (
+            {activeTab === tab.key && !isError && (
               <span className="skill-tab-count" data-testid={`tab-count-${tab.key.toLowerCase()}`}>
                 {total}
               </span>
@@ -359,7 +359,6 @@ export default function SkillRequestQueuePage() {
                             <span className="skill-employee-name">
                               {req.employee_name || `Employee #${req.emp_id}`}
                             </span>
-                            <span className="skill-employee-meta">ID: #{req.emp_id}</span>
                           </div>
                         </td>
 

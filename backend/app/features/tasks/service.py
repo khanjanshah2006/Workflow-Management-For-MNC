@@ -400,6 +400,8 @@ class TaskService:
                     assignee_name=employee.full_name if employee else None,
                     submission_remarks=submission.remarks if submission else None,
                     deliverable_file_url=submission.file_url if submission else None,
+                    deliverable_file_name=submission.file_name if submission else None,
+                    project_name=task.project_name,
                     submission_timestamp=submission.submitted_at if submission else None,
                     created_at=task.created_at,
                     due_date=task.due_date,

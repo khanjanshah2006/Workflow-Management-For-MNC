@@ -1,4 +1,5 @@
 from sqlalchemy import Boolean, Column, Integer, String, Text, Date, ForeignKey, Enum, CheckConstraint, func
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import expression
 from app.db.base import Base
 from app.models.enums import PriorityLevel, ProjectStatus
@@ -42,3 +43,10 @@ class ProjectAssignment(Base):
     __table_args__ = (
         CheckConstraint("released_on IS NULL OR released_on >= assigned_on", name="chk_assignment_dates"),
     )
+
+    employee = relationship("Employee", foreign_keys=[emp_id])
+
+    @property
+    def employee_name(self):
+        """Display name for the roster (read-only)."""
+        return self.employee.full_name if self.employee is not None else None

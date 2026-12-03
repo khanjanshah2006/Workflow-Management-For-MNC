@@ -46,7 +46,6 @@ export function AnomalyAlertsBanner() {
     data: alerts = [],
     isLoading,
     isError,
-    error,
     refetch,
     isFetching,
   } = useQuery({
@@ -97,12 +96,10 @@ export function AnomalyAlertsBanner() {
           </span>
           <div className="anomaly-alert-body">
             <h4 className="anomaly-alert-title">
-              Telemetry Ingestion Warning
+              Security alerts didn't load
             </h4>
             <p className="anomaly-alert-description">
-              Could not retrieve real-time anomaly alerts (
-              {error?.message || "Endpoint offline"}). Ensure the security
-              telemetry pipeline is running.
+              We couldn't check for new security alerts just now. Try again in a moment.
             </p>
           </div>
         </div>

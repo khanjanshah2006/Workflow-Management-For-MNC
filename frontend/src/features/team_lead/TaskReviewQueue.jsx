@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getReviewQueue, openDeliverable } from "../../api/tasksApi";
 import Icon from "../../components/ui/Icon";
+import { fileLabel } from "../../utils/fileLabel";
 
 /**
  * TaskReviewQueue Component (US-12 & US-13)
@@ -15,7 +16,7 @@ import Icon from "../../components/ui/Icon";
  * @param {Object} props
  * @param {(task: Object) => void} props.onReviewTask Callback opening ReviewDecisionModal
  */
-export default function TaskReviewQueue({ onReviewTask }) {
+export default function TaskReviewQueue({ onReviewTask, projectId = null }) {
   const [priorityFilter, setPriorityFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [downloadingUrl, setDownloadingUrl] = useState(null);
@@ -70,10 +71,14 @@ export default function TaskReviewQueue({ onReviewTask }) {
   // Client-side filtering for fast searching across title, assignee, and task ID
   const filteredItems = useMemo(() => {
     if (!Array.isArray(queueItems)) return [];
-    if (!searchQuery.trim()) return queueItems;
+    // Same project as the board above, so the two never disagree (R2-42).
+    const inProject = projectId
+      ? queueItems.filter((item) => String(item.project_id) === String(projectId))
+      : queueItems;
+    if (!searchQuery.trim()) return inProject;
 
     const q = searchQuery.toLowerCase().trim();
-    return queueItems.filter((item) => {
+    return inProject.filter((item) => {
       const titleMatch = Boolean(item.title && item.title.toLowerCase().includes(q));
       const idMatch = String(item.task_id).includes(q);
       const assigneeMatch = Boolean(
@@ -84,7 +89,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
       );
       return titleMatch || idMatch || assigneeMatch || remarksMatch;
     });
-  }, [queueItems, searchQuery]);
+  }, [queueItems, searchQuery, projectId]);
 
   const priorityTabs = ["ALL", "CRITICAL", "HIGH", "MEDIUM", "LOW"];
 
@@ -212,7 +217,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
                       {item.priority || "MEDIUM"}
                     </span>
                     {item.project_id && (
-                      <span className="project-tag">Project #{item.project_id}</span>
+                      <span className="project-tag">{item.project_name || `Project #${item.project_id}`}</span>
                     )}
                   </div>
                   <div className="submission-time-indicator">
@@ -282,7 +287,7 @@ export default function TaskReviewQueue({ onReviewTask }) {
                         <span className="attachment-name">
                           {downloadingUrl === deliverableUrl
                             ? "Downloading file..."
-                            : deliverableUrl.split("/").pop()}
+                            : item.deliverable_file_name || fileLabel(deliverableUrl)}
                         </span>
                         <span className="attachment-arrow">↗</span>
                       </button>
