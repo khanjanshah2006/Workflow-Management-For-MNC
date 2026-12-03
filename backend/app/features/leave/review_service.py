@@ -49,7 +49,7 @@ class LeaveReviewService:
         role = cls._role(current_user)
         if role == UserType.TEAM_LEAD.value:
             team_lead_emp_id = cls._team_lead_emp_id(db, current_user)
-        elif role in (UserType.HR.value, UserType.ADMIN.value):
+        elif role in (UserType.HR.value, UserType.ADMIN.value, UserType.SYSTEM_ADMIN.value):
             team_lead_emp_id = None
         else:
             raise HTTPException(status_code=403, detail="Access forbidden")
@@ -99,7 +99,7 @@ class LeaveReviewService:
             lead = scope.resolve_employee(db, current_user)
             if lead is None or not scope.is_team_lead_of(db, lead.emp_id, applicant.emp_id):
                 raise HTTPException(status_code=403, detail="Leave request is outside your review scope")
-        elif role not in (UserType.HR.value, UserType.ADMIN.value):
+        elif role not in (UserType.HR.value, UserType.ADMIN.value, UserType.SYSTEM_ADMIN.value):
             raise HTTPException(status_code=403, detail="Access forbidden")
 
         if request.status != LeaveStatus.PENDING:
@@ -246,7 +246,7 @@ class LeaveReviewService:
                     request.leave_id,
                 )
 
-        if cls._role(current_user) in (UserType.HR.value, UserType.ADMIN.value):
+        if cls._role(current_user) in (UserType.HR.value, UserType.ADMIN.value, UserType.SYSTEM_ADMIN.value):
             for account_id in scope.team_lead_account_ids_for(db, applicant.emp_id):
                 if account_id not in (applicant.account_id, current_user.account_id):
                     cls._notify(

@@ -87,3 +87,8 @@ alembic.log
 uploads/
 *.dump
 *.dump.gpg
+*.bak
+*.bak-*
+
+# --- Local tool settings ---
+.claude/settings.local.json

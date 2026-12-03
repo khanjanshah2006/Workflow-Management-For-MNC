@@ -13,7 +13,7 @@ Routers exported:
 from io import BytesIO
 from typing import List
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -97,22 +97,38 @@ def list_project_milestones(
 @router.get(
     "/projects/{id}/report/export",
     status_code=status.HTTP_200_OK,
-    summary="Export project progress report as PDF (US-41)",
+    summary="Export project progress report as PDF or CSV (US-41 / D-21)",
     description=(
-        "Generates and streams a downloadable PDF progress report for a project. "
+        "Generates and streams a downloadable PDF or CSV spreadsheet progress report for a project. "
         "Allowed for CLIENT (own projects), PM, and ADMIN. "
         "Masks employee names when is_team_visible_to_client is False."
     ),
 )
 def export_project_report_pdf(
     id: int,
+    format: str = Query("pdf", pattern="^(pdf|csv)$"),
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_role(["CLIENT", "PM", "ADMIN"])),
+    request: Request = None,
 ) -> StreamingResponse:
+    ip_addr = request.client.host if request and request.client else None
+    if format == "csv":
+        csv_bytes = ClientPortalService.generate_project_report_csv(
+            db=db,
+            project_id=id,
+            current_user=current_user,
+            ip_address=ip_addr,
+        )
+        return StreamingResponse(
+            BytesIO(csv_bytes),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="Project_Report_{id}.csv"'},
+        )
     pdf_bytes = ClientPortalService.generate_project_report_pdf(
         db=db,
         project_id=id,
         current_user=current_user,
+        ip_address=ip_addr,
     )
     headers = {
         "Content-Disposition": f'attachment; filename="Project_Report_{id}.pdf"'
@@ -155,6 +171,26 @@ def update_project_client_visibility(
 # ==========================================
 # Project Deliverables & Signoff (US-22)
 # ==========================================
+
+@project_deliverables_router.get(
+    "/{project_id}/deliverables",
+    response_model=List[DeliverableOut],
+    status_code=status.HTTP_200_OK,
+    summary="List deliverables for a project (US-22)",
+    description=(
+        "Allows assigned Project Managers or Admins to list deliverables "
+        "on /api/v1/projects/{project_id}/deliverables."
+    ),
+)
+def list_deliverables_under_project(
+    project_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(pm_or_admin_guard),
+) -> List[DeliverableOut]:
+    return ClientPortalService.list_project_deliverables(
+        db=db, project_id=project_id, current_user=current_user
+    )
+
 
 @project_deliverables_router.post(
     "/{project_id}/deliverables",

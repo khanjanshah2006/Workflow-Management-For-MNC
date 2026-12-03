@@ -1984,6 +1984,32 @@
 }
 
 @media (max-width: 640px) {
+  .tasks-page-container {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tasks-header-info,
+  .tasks-search-box {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .tasks-status-tabs {
+    flex-wrap: wrap;
+  }
+
+  .kanban-columns-grid {
+    grid-template-columns: 1fr;
+    min-width: 0;
+  }
+
+  .kanban-column {
+    min-height: auto;
+    max-height: none;
+  }
+
   .task-drawer {
     width: 100%;
   }

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -13,35 +14,39 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import ToastProvider from "./components/common/Toast";
 import LoginPage from "./features/auth/LoginPage";
-import MfaChallengePage from "./features/auth/MfaChallengePage";
-import MfaSetupPage from "./features/auth/MfaSetupPage";
 import LandingPage from "./features/landing/LandingPage";
 import AppLayout from "./components/layout/AppLayout";
-import RoleHome, { HrEmployeesRoute } from "./components/layout/RoleHome";
-import ProjectListPage from "./features/projects/ProjectListPage";
-import ProjectDetailPage from "./features/projects/ProjectDetailPage";
-import TeamRosterPage from "./features/team/TeamRosterPage";
-import SecurityOpsPage from "./features/admin/SecurityOpsPage";
-import UserManagementPage from "./features/admin/UserManagementPage";
-import ProfilePage from "./features/profile/ProfilePage";
-import ITSupportDashboard from "./features/support/ITSupportDashboard";
-import ReporterSupportPage from "./features/support/ReporterSupportPage";
-import MyTasksPage from "./features/tasks/MyTasksPage";
-import TeamLeadTaskWorkspace from "./features/team_lead/TeamLeadTaskWorkspace";
-import TeamLeaveTriagePage from "./features/team_lead/TeamLeaveTriagePage";
-import LeaveDashboardPage from "./features/leave/LeaveDashboardPage";
-import LeavePolicyAdminPage from "./features/hr/LeavePolicyAdminPage";
-import DepartmentTeamsPage from "./features/hr/teams/DepartmentTeamsPage";
-import PMRiskDashboardPage from "./features/project_manager/PMRiskDashboardPage";
-import ExecutiveConsolePage from "./features/executive/ExecutiveConsolePage";
-import SkillRequestQueuePage from "./features/skills/SkillRequestQueuePage";
+import RoleHome, {
+  HrEmployeesRoute,
+  PageLoading,
+} from "./components/layout/RoleHome";
 import { ROUTES } from "./routes.js";
 import { LEAVE_SELF_SERVICE_ROLES } from "./components/layout/navConfig.js";
-import ClientPortalLayout from "./features/client_portal/ClientPortalLayout";
-import ClientProjectListPage from "./features/client_portal/ClientProjectListPage";
-import ClientProjectDetailPage from "./features/client_portal/ClientProjectDetailPage";
-import AccountSecurityPage from "./features/account/AccountSecurityPage";
-import NotificationsPage from "./features/notifications/NotificationsPage";
+
+const MfaChallengePage = lazy(() => import("./features/auth/MfaChallengePage"));
+const MfaSetupPage = lazy(() => import("./features/auth/MfaSetupPage"));
+const ProjectListPage = lazy(() => import("./features/projects/ProjectListPage"));
+const ProjectDetailPage = lazy(() => import("./features/projects/ProjectDetailPage"));
+const TeamRosterPage = lazy(() => import("./features/team/TeamRosterPage"));
+const SecurityOpsPage = lazy(() => import("./features/admin/SecurityOpsPage"));
+const UserManagementPage = lazy(() => import("./features/admin/UserManagementPage"));
+const ProfilePage = lazy(() => import("./features/profile/ProfilePage"));
+const ITSupportDashboard = lazy(() => import("./features/support/ITSupportDashboard"));
+const ReporterSupportPage = lazy(() => import("./features/support/ReporterSupportPage"));
+const MyTasksPage = lazy(() => import("./features/tasks/MyTasksPage"));
+const TeamLeadTaskWorkspace = lazy(() => import("./features/team_lead/TeamLeadTaskWorkspace"));
+const TeamLeaveTriagePage = lazy(() => import("./features/team_lead/TeamLeaveTriagePage"));
+const LeaveDashboardPage = lazy(() => import("./features/leave/LeaveDashboardPage"));
+const LeavePolicyAdminPage = lazy(() => import("./features/hr/LeavePolicyAdminPage"));
+const DepartmentTeamsPage = lazy(() => import("./features/hr/teams/DepartmentTeamsPage"));
+const PMRiskDashboardPage = lazy(() => import("./features/project_manager/PMRiskDashboardPage"));
+const ExecutiveConsolePage = lazy(() => import("./features/executive/ExecutiveConsolePage"));
+const SkillRequestQueuePage = lazy(() => import("./features/skills/SkillRequestQueuePage"));
+const ClientPortalLayout = lazy(() => import("./features/client_portal/ClientPortalLayout"));
+const ClientProjectListPage = lazy(() => import("./features/client_portal/ClientProjectListPage"));
+const ClientProjectDetailPage = lazy(() => import("./features/client_portal/ClientProjectDetailPage"));
+const AccountSecurityPage = lazy(() => import("./features/account/AccountSecurityPage"));
+const NotificationsPage = lazy(() => import("./features/notifications/NotificationsPage"));
 import {
   ROLES,
   INTERNAL_ROLES,
@@ -128,6 +133,7 @@ function App() {
       <BrowserRouter>
         <AuthProvider>
           <ToastProvider>
+            <Suspense fallback={<PageLoading />}>
             <Routes>
               {/* Public Login Route */}
               <Route path="/login" element={<LoginPage />} />
@@ -245,6 +251,14 @@ function App() {
                 {/* Tasks: Guarded for internal roles */}
                 <Route
                   path="/tasks"
+                  element={
+                    <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
+                      <MyTasksPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/tasks/:taskId"
                   element={
                     <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                       <MyTasksPage />
@@ -416,6 +430,7 @@ function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
+            </Suspense>
           </ToastProvider>
         </AuthProvider>
       </BrowserRouter>

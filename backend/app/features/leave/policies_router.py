@@ -12,6 +12,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
+from app.core import roles
 from app.core.deps import get_current_user
 from app.core.rbac import require_role
 from app.db.session import get_db
@@ -54,7 +55,7 @@ def _get_client_ip(request: Request) -> str:
 def list_policies(
     include_inactive: bool = Query(False, description="HR/ADMIN only: include deactivated policies"),
     db: Session = Depends(get_db),
-    current_user: UserAccount = Depends(get_current_user),
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> List[LeavePolicyResponse]:
     can_see_inactive = current_user.user_type in (UserType.HR, UserType.ADMIN)
     return LeavePolicyService.list_policies(db, include_inactive=include_inactive and can_see_inactive)

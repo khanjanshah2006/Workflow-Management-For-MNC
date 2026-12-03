@@ -517,7 +517,7 @@ export function isValidUrl(urlStr) {
  */
 export async function resubmitTask(
   taskId,
-  { revised_remarks, new_file_url } = {}
+  { revised_remarks, new_file_url, file } = {}
 ) {
   if (!taskId) {
     throw new Error("Task ID is required for resubmission.");
@@ -528,6 +528,16 @@ export async function resubmitTask(
     throw new Error(
       "Revised remarks are required when resubmitting a task."
     );
+  }
+
+  if (file) {
+    const formData = new FormData();
+    formData.append("remarks", trimmedRemarks);
+    if (new_file_url && String(new_file_url).trim()) {
+      formData.append("attachment_url", String(new_file_url).trim());
+    }
+    formData.append("file", file);
+    return apiClient.post(`/api/v1/tasks/${taskId}/resubmit`, formData);
   }
 
   const trimmedUrl = new_file_url ? String(new_file_url).trim() : null;

@@ -57,6 +57,7 @@ class ProfileResponse(BaseModel):
     emergency_contact: Optional[str] = None
     bio: Optional[str] = None
     role: Optional[str] = None
+    workload_visible: bool = True
     teams: list[TeamInfo] = Field(default_factory=list)
 
 
@@ -78,6 +79,7 @@ class ProfileUpdateRequest(BaseModel):
     address: Optional[str] = Field(None, max_length=255, description="Residential contact address")
     emergency_contact: Optional[str] = Field(None, max_length=100, description="Emergency contact person and number")
     bio: Optional[str] = Field(None, max_length=500, description="Short personal biography")
+    workload_visible: Optional[bool] = Field(None, description="Whether managers/leads can view workload percentage")
 
 
 class SkillResponse(BaseModel):
