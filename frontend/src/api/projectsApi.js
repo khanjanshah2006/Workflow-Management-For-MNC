@@ -192,6 +192,20 @@ export async function getProjectTeamWorkload(projectId) {
   return apiClient.get(`/api/v1/projects/${projectId}/team-workload`);
 }
 
+export async function updateMilestone(projectId, milestoneId, payload) {
+  return apiClient.put(`/api/v1/projects/${projectId}/milestones/${milestoneId}`, payload);
+}
+
+export async function removeProjectTeamMember(projectId, teamId, empId) {
+  return apiClient.delete(`/api/v1/projects/${projectId}/teams/${teamId}/members/${empId}`);
+}
+
+export async function updateClientVisibility(projectId, isVisible) {
+  return apiClient.put(`/api/v1/projects/${projectId}/client-visibility`, {
+    is_team_visible_to_client: Boolean(isVisible),
+  });
+}
+
 export const projectsApi = {
   getProjects,
   listProjects,
@@ -200,9 +214,12 @@ export const projectsApi = {
   getProjectAssignments,
   getEligibleEmployees,
   assignEmployee,
+  removeProjectTeamMember,
   getMilestones,
   createMilestone,
+  updateMilestone,
   updateProjectStatus,
+  updateClientVisibility,
   getProjectDashboard,
   getProjectRisks,
   getProjectTeamWorkload,

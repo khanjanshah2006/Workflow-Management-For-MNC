@@ -421,6 +421,19 @@ export default function ProjectDetailPage() {
         >
           <span>Team Staffing &amp; Roster</span>
         </button>
+        {canManageProject && (
+          <label style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "13px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={Boolean(project.is_team_visible_to_client)}
+              onChange={async (e) => {
+                await projectsApi.updateClientVisibility(project.project_id, e.target.checked);
+                queryClient.invalidateQueries({ queryKey: ["projects", projectId] });
+              }}
+            />
+            <span>Client-visible team info (default: hidden)</span>
+          </label>
+        )}
       </div>
 
       {/* Tab Panels */}

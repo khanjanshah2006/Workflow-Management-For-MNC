@@ -54,13 +54,10 @@ export default function BackupsPanel() {
             Every backup is recorded here and in the audit log.
           </p>
         </div>
-        {/* In production backups are scheduled, so there is nothing to run by hand. */}
-        {!scheduled && (
-          <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => run.mutate()} disabled={run.isPending}>
-            <WsIcon name="backup" size={14} />
-            {run.isPending ? "Backing up…" : "Run backup now"}
-          </button>
-        )}
+        <button type="button" className="wsk-btn wsk-btn--primary" onClick={() => run.mutate()} disabled={run.isPending}>
+          <WsIcon name="backup" size={14} />
+          {run.isPending ? "Backing up…" : "Run backup now"}
+        </button>
       </div>
 
       {run.isSuccess && (
