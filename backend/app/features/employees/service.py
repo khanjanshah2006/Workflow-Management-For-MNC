@@ -15,6 +15,7 @@ from app.core.audit import write_audit_log
 from app.features.employees.repository import EmployeeRepository
 from app.features.employees.schemas import (
     EmployeeCreate,
+    EmployeeUpdate,
     EmployeeStatusUpdate,
     EmployeeSummaryResponse,
     EmployeeDetailResponse,
@@ -278,6 +279,51 @@ class EmployeeService:
         return EmployeeService.get_employee(db, emp_id)
 
     @staticmethod
+    def update_employee(
+        db: Session,
+        emp_id: int,
+        payload: EmployeeUpdate,
+        actor_account_id: Optional[UUID] = None,
+        ip_address: Optional[str] = None,
+    ) -> EmployeeDetailResponse:
+        """Update employee profile fields (D-07 / US-04)."""
+        employee = EmployeeRepository.get_by_id(db, emp_id)
+        if not employee:
+            raise EmployeeNotFoundError(emp_id)
+
+        changes = payload.model_dump(exclude_unset=True)
+        if "dept_id" in changes and changes["dept_id"] is not None:
+            dept = EmployeeRepository.get_department_by_id(db, changes["dept_id"])
+            if not dept:
+                raise DepartmentNotFoundError(changes["dept_id"])
+
+        old_values = {}
+        new_values = {}
+        for field, value in changes.items():
+            current = getattr(employee, field)
+            if current != value:
+                old_values[field] = current
+                new_values[field] = value
+                setattr(employee, field, value)
+
+        if new_values:
+            write_audit_log(
+                db=db,
+                action=AuditAction.UPDATE,
+                entity_name="EMPLOYEE",
+                entity_ref_id=str(employee.emp_id),
+                account_id=actor_account_id,
+                old_value=old_values,
+                new_value=new_values,
+                ip_address=ip_address,
+                commit=False,
+            )
+            db.commit()
+            db.refresh(employee)
+
+        return EmployeeService.get_employee(db, emp_id)
+
+    @staticmethod
     def check_workload_access(db: Session, current_user: UserAccount, target_emp_id: int) -> bool:
         """
         US-35: Determine if current_user is authorized to view target employee's workload.
@@ -296,6 +342,10 @@ class EmployeeService:
         caller_emp = scope.resolve_employee(db, current_user)
         if caller_emp and caller_emp.emp_id == target_emp_id:
             return True
+
+        target_emp = EmployeeRepository.get_by_id(db, target_emp_id)
+        if target_emp is not None and getattr(target_emp, "workload_visible", True) is False:
+            return False
 
         if caller_emp and scope.is_team_lead_of(db, caller_emp.emp_id, target_emp_id):
             return True

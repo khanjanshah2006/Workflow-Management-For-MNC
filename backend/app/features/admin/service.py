@@ -446,6 +446,16 @@ class AdminService:
                 raise InvalidParameterValueError(
                     f"max_upload_size_mb must be between 1 and {ceiling} (the server's upload ceiling)."
                 )
+        elif key in ("session_timeout_minutes", "lockout_minutes"):
+            if not 1 <= int(payload.value) <= 1440:
+                raise InvalidParameterValueError(
+                    f"{key} must be between 1 and 1440 minutes."
+                )
+        elif key in ("failed_login_threshold", "FAILED_LOGIN_THRESHOLD", "repeated_rejection_threshold", "REPEATED_REJECTION_THRESHOLD"):
+            if not 1 <= int(payload.value) <= 20:
+                raise InvalidParameterValueError(
+                    f"{key} must be between 1 and 20."
+                )
 
         old_val = param.value
         updated = AdminRepository.update_system_parameter(
@@ -718,6 +728,11 @@ class AdminService:
         now = datetime.now(timezone.utc)
         failed_window = settings.failed_login_window_minutes
         threshold = settings.failed_login_threshold
+        for param_key in ("failed_login_threshold", "FAILED_LOGIN_THRESHOLD"):
+            param = AdminRepository.get_system_parameter(db, param_key)
+            if param and str(param.value).strip().isdigit():
+                threshold = max(1, int(str(param.value).strip()))
+                break
         rows = AdminRepository.audit_rows_since(db, now - timedelta(minutes=failed_window))
 
         ip_groups = defaultdict(list)

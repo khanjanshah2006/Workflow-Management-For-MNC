@@ -20,6 +20,7 @@ import Icon from "../../../components/ui/Icon";
 export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
   const [revisedRemarks, setRevisedRemarks] = useState("");
   const [newFileUrl, setNewFileUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -65,6 +66,7 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
       const result = await resubmitTask(task.task_id, {
         revised_remarks: trimmedRemarks,
         new_file_url: trimmedUrl || null,
+        file: selectedFile || null,
       });
 
       if (onSuccess) {
@@ -172,6 +174,21 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
                 disabled={isSubmitting}
                 required
                 aria-required="true"
+              />
+            </div>
+
+            {/* Optional File Upload (D-15) */}
+            <div className="form-group">
+              <label htmlFor="resubmit-file" className="form-label">
+                <span>Upload Revised File (Optional, max 5 MB)</span>
+              </label>
+              <input
+                id="resubmit-file"
+                type="file"
+                className="form-input"
+                accept=".pdf,.docx,.zip,.tar.gz,.png,.jpg,.jpeg"
+                onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                disabled={isSubmitting}
               />
             </div>
 

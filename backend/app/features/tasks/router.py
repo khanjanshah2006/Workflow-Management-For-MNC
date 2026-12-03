@@ -468,6 +468,47 @@ async def submit_task(
     return submission
 
 
+@router.post(
+    "/{id}/resubmit",
+    response_model=TaskResubmitResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Resubmit revised task with optional file upload (US-13 / D-15)",
+)
+async def resubmit_task_with_file(
+    id: int,
+    request: Request,
+    current_user: UserAccount = Depends(_check_resubmit_access),
+    db: Session = Depends(get_db),
+) -> TaskResubmitResponse:
+    from app.core.files import store_upload, validate_upload_size
+
+    content_type = request.headers.get("content-type", "")
+    remarks_str = ""
+    attachment_url = None
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        remarks_str = str(form.get("remarks") or "")
+        attachment_url = form.get("attachment_url") or None
+        raw_file = form.get("file")
+        if isinstance(raw_file, UploadFile) or hasattr(raw_file, "filename"):
+            file_bytes = await raw_file.read()
+            validate_upload_size(len(file_bytes))
+            attachment_url = store_upload(
+                db=db,
+                data=file_bytes,
+                original_filename=getattr(raw_file, "filename", "resubmission.pdf") or "resubmission.pdf",
+                content_type=getattr(raw_file, "content_type", None),
+                uploaded_by=current_user.account_id,
+            )
+    else:
+        body = await request.json()
+        remarks_str = body.get("remarks", "")
+        attachment_url = body.get("attachment_url")
+
+    payload = TaskResubmitSchema(remarks=remarks_str, attachment_url=attachment_url)
+    return TaskService.resubmit_task(db=db, task_id=id, payload=payload, current_user=current_user)
+
+
 @router.put(
     "/{id}/resubmit",
     response_model=TaskResubmitResponse,

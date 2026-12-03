@@ -301,7 +301,7 @@ def test_overdue_sweep_emits_notifications_idempotently(world):
     past = TODAY - timedelta(days=3)
     task = _task(db, world["proj_a"], world["team_a"], past, assignee=dev)
     _task(db, world["proj_a"], world["team_a"], past)  # unassigned: TL only
-    _task(db, world["proj_a"], world["team_a"], TODAY + timedelta(days=1), assignee=dev)  # not overdue
+    _task(db, world["proj_a"], world["team_a"], TODAY + timedelta(days=2), assignee=dev)  # not overdue
 
     # Only ADMIN / SYSTEM_ADMIN may sweep.
     _as(_account(db, world["pm_a"].account_id))

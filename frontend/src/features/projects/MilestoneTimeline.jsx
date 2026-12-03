@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "../../api/projectsApi";
 
 import { WsIcon } from "./ws/WsUi.jsx";
@@ -25,6 +26,20 @@ function formatDate(dateStr) {
  * Distinguishes pending vs completed milestones.
  */
 export default function MilestoneTimeline({ projectId, project, canManage, onAddMilestone }) {
+  const queryClient = useQueryClient();
+  const [editingId, setEditingId] = useState(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDate, setEditDate] = useState("");
+
+  const updateMilestoneMutation = useMutation({
+    mutationFn: ({ milestoneId, payload }) => projectsApi.updateMilestone(projectId, milestoneId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "milestones"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId] });
+      setEditingId(null);
+    },
+  });
+
   const {
     data: milestones = [],
     isLoading,
@@ -200,7 +215,80 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                           Phase Checkpoint {idx + 1} of {totalCount}
                         </span>
                       )}
+                      {canManage && editingId !== milestone.id && (
+                        <span style={{ display: "inline-flex", gap: "8px", marginLeft: "auto" }}>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            style={{ padding: "4px 10px", fontSize: "12px" }}
+                            onClick={() => {
+                              setEditingId(milestone.id);
+                              setEditTitle(milestone.title || "");
+                              setEditDate(milestone.target_date || "");
+                            }}
+                          >
+                            Edit
+                          </button>
+                          {!isCompleted && (
+                            <button
+                              type="button"
+                              className="btn-primary"
+                              style={{ padding: "4px 10px", fontSize: "12px" }}
+                              disabled={updateMilestoneMutation.isPending}
+                              onClick={() =>
+                                updateMilestoneMutation.mutate({
+                                  milestoneId: milestone.id,
+                                  payload: { status: "COMPLETED" },
+                                })
+                              }
+                            >
+                              Mark Completed
+                            </button>
+                          )}
+                        </span>
+                      )}
                     </div>
+                    {canManage && editingId === milestone.id && (
+                      <div style={{ display: "flex", gap: "8px", marginTop: "10px", flexWrap: "wrap" }}>
+                        <input
+                          type="text"
+                          value={editTitle}
+                          onChange={(e) => setEditTitle(e.target.value)}
+                          placeholder="Milestone title"
+                          aria-label="Edit milestone title"
+                          style={{ flex: 1, minWidth: "160px", padding: "6px 8px" }}
+                        />
+                        <input
+                          type="date"
+                          value={editDate}
+                          onChange={(e) => setEditDate(e.target.value)}
+                          aria-label="Edit milestone target date"
+                          style={{ padding: "6px 8px" }}
+                        />
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
+                          disabled={updateMilestoneMutation.isPending}
+                          onClick={() =>
+                            updateMilestoneMutation.mutate({
+                              milestoneId: milestone.id,
+                              payload: { title: editTitle, target_date: editDate },
+                            })
+                          }
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ padding: "6px 12px", fontSize: "12px" }}
+                          onClick={() => setEditingId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </article>
               );
