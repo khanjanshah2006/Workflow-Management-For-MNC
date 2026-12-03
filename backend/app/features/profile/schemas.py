@@ -132,6 +132,8 @@ class SkillChangeRequestOut(BaseModel):
     reviewed_by_account_id: Optional[UUID] = None
     reviewed_at: Optional[datetime] = None
     created_at: datetime
+    # G-20: false when the viewer can't decide this one (e.g. their own proposal).
+    can_decide: bool = True
 
 
 class PaginatedSkillChangeRequestsOut(BaseModel):

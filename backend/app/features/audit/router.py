@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from app.core.timefmt import company_zone
 from typing import Optional
 from uuid import UUID
 from fastapi import Request, APIRouter, Depends, Query, status
@@ -99,7 +100,8 @@ def export_audit_logs(
         limit=1000,
     )
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    # G-60: stamp the file in company time, not UTC.
+    timestamp = datetime.now(company_zone()).strftime("%Y%m%d_%H%M%S")
     filename = f"audit_logs_{timestamp}.csv"
 
     # Record sensitive export action in audit log

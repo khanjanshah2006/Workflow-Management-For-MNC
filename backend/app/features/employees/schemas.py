@@ -76,6 +76,26 @@ class EmployeeCreate(BaseModel):
         return validate_password_strength(v)
 
 
+class EmployeeUpdate(BaseModel):
+    """HR edits to an employee record (G-13). Only the fields sent are changed."""
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: Optional[str] = Field(None, max_length=150)
+    phone: Optional[str] = Field(None, max_length=50)
+    designation: Optional[str] = Field(None, min_length=2, max_length=100)
+    dept_id: Optional[int] = Field(None, description="Department ID; 0 clears the department")
+
+    @field_validator("full_name")
+    @classmethod
+    def _clean_name(cls, v: Optional[str]) -> Optional[str]:
+        return None if v is None else validate_person_name(v)
+
+    @field_validator("phone")
+    @classmethod
+    def _clean_phone(cls, v: Optional[str]) -> Optional[str]:
+        return validate_phone(v)
+
+
 class EmployeeStatusUpdate(BaseModel):
     """Payload to update employment status (ACTIVE / INACTIVE)."""
     status: CommonStatus = Field(..., description="Target employment status")

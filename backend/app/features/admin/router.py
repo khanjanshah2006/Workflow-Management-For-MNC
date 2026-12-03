@@ -8,6 +8,7 @@ from app.core.rbac import require_role
 from app.db.session import get_db
 from app.features.admin.schemas import (
     AdminPasswordReset,
+    BackupHistoryItem,
     BackupStatusResponse,
     BackupTriggerResponse,
     AnomalyAlertsResponse,
@@ -383,6 +384,21 @@ def trigger_backup(
 ) -> BackupTriggerResponse:
     client_ip = request.client.host if request.client else None
     return AdminService.trigger_backup(db, current_user, client_ip)
+
+
+@router.get(
+    "/backup/history",
+    response_model=List[BackupHistoryItem],
+    status_code=status.HTTP_200_OK,
+    summary="Backup history (US-50)",
+    description="ADMIN or SYSTEM_ADMIN. Recent backups, scheduled and manual, newest first.",
+)
+def backup_history(
+    limit: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(platform_admin_guard),
+) -> List[BackupHistoryItem]:
+    return AdminService.list_backup_history(db, limit=limit)
 
 
 @router.get(

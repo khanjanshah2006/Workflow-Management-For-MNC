@@ -269,6 +269,7 @@ export default function ProjectStaffingPanel({ projectId }) {
                         : employee.designation || "";
                     // `workload` is an object ({ active_projects_count, ... }); use the count itself.
                     const workloadCount = Number(employee.active_projects_count ?? employee.workload?.active_projects_count ?? 0);
+                    const openTasks = Number(employee.open_tasks_count ?? employee.workload?.open_tasks_count ?? 0);
 
                     return (
                       <tr key={employee.emp_id} className="candidate-row">
@@ -292,6 +293,9 @@ export default function ProjectStaffingPanel({ projectId }) {
                           <span className={getWorkloadBadgeClass(workloadCount)}>
                             <span className="workload-dot" />
                             {getWorkloadLabel(workloadCount)}
+                          </span>
+                          <span className="candidate-code-email" style={{ display: "block", marginTop: 4 }}>
+                            {openTasks} open task{openTasks === 1 ? "" : "s"}
                           </span>
                         </td>
                         <td className="role-input-cell">

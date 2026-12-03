@@ -75,6 +75,20 @@ class BackupStatusResponse(BaseModel):
     last_failed_backup: Optional[datetime] = None
     recent_failures_count: int = 0
     mode: Optional[str] = None
+    last_backup_type: Optional[str] = None
+
+
+class BackupHistoryItem(BaseModel):
+    """One row of the backup history (G-30): scheduled or manual, and by whom (G-32)."""
+    model_config = ConfigDict(from_attributes=True)
+
+    backup_id: int
+    backup_type: str
+    trigger: str
+    status: str
+    file_size_bytes: Optional[int] = None
+    created_at: datetime
+    triggered_by: Optional[str] = None
 
 
 # ==========================================

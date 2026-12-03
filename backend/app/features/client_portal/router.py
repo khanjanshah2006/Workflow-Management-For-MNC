@@ -28,6 +28,7 @@ from app.features.client_portal.schemas import (
     DeliverableFeedbackIn,
     DeliverableOut,
 )
+from app.features.client_portal.repository import ClientPortalRepository
 from app.features.client_portal.service import ClientPortalService
 from app.models.user_account import UserAccount
 
@@ -116,14 +117,40 @@ def export_project_report_pdf(
         current_user=current_user,
         ip_address=request.client.host if request and request.client else None,
     )
+    project = ClientPortalRepository.get_project_by_id(db, id)
     headers = {
-        "Content-Disposition": f'attachment; filename="Project_Report_{id}.pdf"'
+        "Content-Disposition": f'attachment; filename="{ClientPortalService.report_filename(project, "pdf")}"'
     }
     return StreamingResponse(
         BytesIO(pdf_bytes),
         media_type="application/pdf",
         headers=headers,
     )
+
+
+@router.get(
+    "/projects/{id}/report/export.csv",
+    status_code=status.HTTP_200_OK,
+    summary="Export project progress report as CSV (US-41)",
+    description="Spreadsheet version of the progress report. Same access rules as the PDF export.",
+)
+def export_project_report_csv(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(require_role(["CLIENT", "PM", "ADMIN"])),
+    request: Request = None,
+) -> StreamingResponse:
+    csv_bytes = ClientPortalService.generate_project_report_csv(
+        db=db,
+        project_id=id,
+        current_user=current_user,
+        ip_address=request.client.host if request and request.client else None,
+    )
+    project = ClientPortalRepository.get_project_by_id(db, id)
+    headers = {
+        "Content-Disposition": f'attachment; filename="{ClientPortalService.report_filename(project, "csv")}"'
+    }
+    return StreamingResponse(BytesIO(csv_bytes), media_type="text/csv; charset=utf-8", headers=headers)
 
 
 # ==========================================

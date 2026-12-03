@@ -33,7 +33,7 @@ from app.features.tasks.schemas import (
 )
 from app.models.audit_log import AuditAction
 from app.models.employee import Employee
-from app.models.enums import MilestoneStatus, PriorityLevel, TaskStatus, UserType
+from app.models.enums import MilestoneStatus, PriorityLevel, ProjectStatus, TaskStatus, UserType
 from app.models.milestone import ProjectMilestone
 from app.models.project import Project
 from app.models.project_manager import ProjectManager
@@ -50,6 +50,24 @@ ALLOWED_EXTENSIONS = {".pdf", ".zip", ".tar.gz", ".png", ".jpg", ".jpeg", ".docx
 # ==========================================
 # Task Exceptions (US-09, US-14)
 # ==========================================
+
+def _activate_planned_project(db: Session, task: Task, actor_account_id=None) -> None:
+    """R2-15: the first real work on a PLANNED project moves it to ACTIVE."""
+    project = db.get(Project, task.project_id)
+    if project is None or project.status != ProjectStatus.PLANNED:
+        return
+    project.status = ProjectStatus.ACTIVE
+    write_audit_log(
+        db=db,
+        action=AuditAction.UPDATE,
+        entity_name="PROJECT",
+        entity_ref_id=str(project.project_id),
+        account_id=actor_account_id,
+        old_value={"status": ProjectStatus.PLANNED.value},
+        new_value={"status": ProjectStatus.ACTIVE.value, "reason": "work started"},
+        commit=False,
+    )
+
 
 class TaskNotFoundError(Exception):
     pass
@@ -902,6 +920,7 @@ class TaskSubmissionService:
         task.status = TaskStatus.IN_REVIEW
         task.progress_pct = 100  # R2-12: submitted work counts as complete pending review
         db.flush()
+        _activate_planned_project(db, task, current_user.account_id)
 
         submission = TaskSubmission(
             task_id=task_id,
@@ -1154,6 +1173,7 @@ class TaskProgressService:
         task.progress_pct = payload.progress_pct
         task.blocker_reason = target_blocker_reason
         db.flush()
+        _activate_planned_project(db, task, current_user.account_id)
 
         if target_status == TaskStatus.BLOCKED:
             team = TaskRepository.get_team_for_task(db, task)

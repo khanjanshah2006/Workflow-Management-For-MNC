@@ -33,6 +33,7 @@ from app.db.session import engine
 from app.features.admin.repository import AdminRepository
 from app.features.admin.schemas import (
     AdminPasswordReset,
+    BackupHistoryItem,
     BackupStatusResponse,
     AnomalyAlert,
     AnomalyAlertsResponse,
@@ -133,6 +134,11 @@ def assert_can_manage_account(actor: UserAccount, target: UserAccount, action: s
         raise AdminPermissionError(f"Only a System Admin can {action} a System Admin account")
 
 
+def _backup_trigger_label(backup_type: Optional[str]) -> str:
+    """'Manual' for on-demand backups, 'Scheduled' otherwise."""
+    return "Manual" if (backup_type or "").upper() == "ON_DEMAND" else "Scheduled"
+
+
 class AdminService:
     """Service layer orchestrating administrator operations on user accounts."""
 
@@ -208,6 +214,34 @@ class AdminService:
         )
 
         return UserAccountResponse.model_validate(account)
+
+    @staticmethod
+    def list_backup_history(db: Session, limit: int = 50) -> list:
+        """Newest backups first, with who started them (G-30, G-32)."""
+        rows = (
+            db.query(SystemBackupLog)
+            .order_by(SystemBackupLog.created_at.desc(), SystemBackupLog.backup_id.desc())
+            .limit(max(1, min(limit, 200)))
+            .all()
+        )
+        emails = {}
+        ids = {r.triggered_by_account_id for r in rows if r.triggered_by_account_id}
+        if ids:
+            emails = dict(
+                db.query(UserAccount.account_id, UserAccount.email).filter(UserAccount.account_id.in_(ids)).all()
+            )
+        return [
+            BackupHistoryItem(
+                backup_id=r.backup_id,
+                backup_type=r.backup_type,
+                trigger=_backup_trigger_label(r.backup_type),
+                status=r.status,
+                file_size_bytes=r.file_size_bytes,
+                created_at=r.created_at,
+                triggered_by=emails.get(r.triggered_by_account_id) if r.triggered_by_account_id else None,
+            )
+            for r in rows
+        ]
 
     @staticmethod
     def update_status(
@@ -425,6 +459,7 @@ class AdminService:
             last_failed_backup=last_failure.created_at if last_failure else None,
             recent_failures_count=recent_failures_count,
             mode=mode,
+            last_backup_type=_backup_trigger_label(last_success.backup_type) if last_success else None,
         )
 
     # ==========================================

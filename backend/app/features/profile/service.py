@@ -434,6 +434,9 @@ class ProfileService:
             limit=limit,
         )
         items = [cls._to_request_out(r, emp_name, s_name) for r, emp_name, s_name in records]
+        viewer_emp = scope.resolve_employee(db, current_user)
+        for item in items:
+            item.can_decide = not (viewer_emp is not None and viewer_emp.emp_id == item.emp_id)
         return PaginatedSkillChangeRequestsOut(
             items=items,
             total=total,

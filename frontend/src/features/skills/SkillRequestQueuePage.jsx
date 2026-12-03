@@ -386,6 +386,11 @@ export default function SkillRequestQueuePage() {
                         {/* 7. Decision Actions (Pending tab) or Review Remarks (Approved/Rejected) */}
                         {activeTab === SKILL_STATUSES.PENDING ? (
                           <td style={{ textAlign: "right" }}>
+                            {req.can_decide === false ? (
+                              <span style={{ color: "var(--ws-text-2)", fontSize: 13 }}>
+                                Your own proposal, someone else must decide it
+                              </span>
+                            ) : (
                             <div className="skill-queue-actions" style={{ justifyContent: "flex-end" }}>
                               <button
                                 type="button"
@@ -404,6 +409,7 @@ export default function SkillRequestQueuePage() {
                                 Reject
                               </button>
                             </div>
+                            )}
                           </td>
                         ) : (
                           <td>

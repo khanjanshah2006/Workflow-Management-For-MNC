@@ -179,3 +179,110 @@ def test_validators():
         validate_joining_date(date.today() + timedelta(days=800))
     with pytest.raises(ValidationError):
         EmployeeCreate(full_name="  ", email="a@scope-example.com", designation="Dev", date_of_joining=date.today())
+
+
+def test_client_report_csv_and_signer(client, world, factory):
+    from app.models.client import Client
+    from app.models.deliverable import Deliverable, DeliverableFeedback
+    from app.models.enums import FeedbackDecision, DeliverableStatus
+
+    acc, ids = world
+    db = factory()
+    c = db.query(Client).filter(Client.account_id == acc["client_a"].account_id).one()
+    db.add(DeliverableFeedback(
+        deliverable_id=ids["deliverable"], given_by_client_id=c.client_id,
+        decision=FeedbackDecision.ACCEPTED, comments="=cmd Great work", rating=5,
+    ))
+    db.query(Deliverable).filter(Deliverable.deliverable_id == ids["deliverable"]).update(
+        {Deliverable.status: DeliverableStatus.ACCEPTED}
+    )
+    db.commit()
+
+    csv_resp = client.get(f"/api/v1/client/projects/{ids['proj_a']}/report/export.csv", headers=_h(acc["client_a"]))
+    assert csv_resp.status_code == 200
+    assert csv_resp.headers["content-type"].startswith("text/csv")
+    assert "_Progress_Report_" in csv_resp.headers["content-disposition"]
+    assert "5/5" in csv_resp.text and "'=cmd Great work" in csv_resp.text  # formula text neutralised
+    # another client can't export it
+    assert client.get(f"/api/v1/client/projects/{ids['proj_a']}/report/export.csv", headers=_h(acc["client_b"])).status_code == 404
+
+    listed = client.get(f"/api/v1/client/projects/{ids['proj_a']}/deliverables", headers=_h(acc["client_a"])).json()
+    assert listed[0]["feedbacks"][0]["signed_by"].endswith("(CLIENT_A)")
+
+
+def test_hr_edits_employee_record(client, world):
+    acc, ids = world
+    url = f"/api/v1/employees/{ids['emp_dev']}"
+    ok = client.patch(url, json={"full_name": "  Dev   Person ", "designation": "Senior Engineer", "phone": "+91 99999 11111"},
+                      headers=_h(acc["hr"]))
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["full_name"] == "Dev Person" and ok.json()["designation"] == "Senior Engineer"
+    assert client.patch(url, json={"phone": "abc"}, headers=_h(acc["hr"])).status_code == 422
+    assert client.patch(url, json={"dept_id": 9999}, headers=_h(acc["hr"])).status_code == 404
+    assert client.patch(url, json={"full_name": "X Y"}, headers=_h(acc["dev"])).status_code == 403
+    assert client.patch("/api/v1/employees/99999", json={"full_name": "No One"}, headers=_h(acc["hr"])).status_code == 404
+
+
+def test_eligible_staff_excludes_non_delivery_roles(client, world, factory):
+    acc, ids = world
+    db = factory()
+    from app.models.employee import Employee
+    from app.models.enums import CommonStatus
+    for key in ("hr", "it", "exec"):
+        db.add(Employee(account_id=acc[key].account_id, emp_code=f"E-{key}-x", full_name=key.title(),
+                        email=acc[key].email.replace("@", "+x@"), designation="Staff",
+                        date_of_joining=date(2024, 1, 1), status=CommonStatus.ACTIVE))
+    db.commit()
+    resp = client.get(f"/api/v1/projects/{ids['proj_a']}/eligible-employees", headers=_h(acc["pm_a"]))
+    assert resp.status_code == 200, resp.text
+    names = {e["full_name"] for e in resp.json()}
+    assert "Outsider" in names
+    assert not names & {"Hr", "It", "Exec"}
+
+
+def test_backup_history_lists_manual_and_scheduled(client, world, factory):
+    from app.models.system_backup_log import SystemBackupLog
+    acc, _ = world
+    db = factory()
+    db.add_all([
+        SystemBackupLog(backup_type="ON_DEMAND", status="COMPLETED", file_size_bytes=10,
+                        triggered_by_account_id=acc["admin"].account_id),
+        SystemBackupLog(backup_type="SCHEDULED", status="FAILED"),
+    ])
+    db.commit()
+    resp = client.get("/api/v1/admin/backup/history", headers=_h(acc["admin"]))
+    assert resp.status_code == 200
+    by_type = {row["backup_type"]: row for row in resp.json()}
+    assert by_type["ON_DEMAND"]["trigger"] == "Manual" and by_type["ON_DEMAND"]["triggered_by"] == acc["admin"].email
+    assert by_type["SCHEDULED"]["trigger"] == "Scheduled"
+    assert client.get("/api/v1/admin/backup/history", headers=_h(acc["hr"])).status_code == 403
+    status_resp = client.get("/api/v1/admin/system/backup-status", headers=_h(acc["admin"]))
+    assert status_resp.status_code == 200 and status_resp.json()["status"] == "WARNING"
+
+
+def test_audit_csv_names_people(client, world):
+    acc, ids = world
+    client.post("/api/v1/tasks", json=_task_body(ids), headers=_h(acc["pm_a"]))
+    resp = client.get("/api/v1/audit-logs/export", headers=_h(acc["admin"]))
+    assert resp.status_code == 200, resp.text
+    header = resp.text.splitlines()[0]
+    assert "actor_email" in header and "actor_name" in header
+    assert acc["pm_a"].email in resp.text
+
+
+def test_first_work_activates_planned_project(client, world, factory):
+    from app.models.enums import ProjectStatus
+    from app.models.project import Project
+    acc, ids = world
+    db = factory()
+    task = db.get(Task, ids["task"])
+    task.status = TaskStatus.TODO
+    db.commit()
+    assert db.get(Project, ids["proj_a"]).status == ProjectStatus.PLANNED
+    resp = client.put(
+        f"/api/v1/tasks/{ids['task']}/progress",
+        json={"status": "IN_PROGRESS", "progress_pct": 10}, headers=_h(acc["dev"]),
+    )
+    assert resp.status_code == 200, resp.text
+    db = factory()
+    assert db.get(Project, ids["proj_a"]).status == ProjectStatus.ACTIVE

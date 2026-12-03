@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import List, Optional
 
 from fastapi import HTTPException, status
+import csv
+from datetime import datetime, timezone
+from io import StringIO
+
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet
@@ -18,6 +22,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 from sqlalchemy.orm import Session
 
 from app.core.audit import write_audit_log
+from app.core.timefmt import company_time
 from app.core.notification_types import DELIVERABLE_SHARED
 from app.features.client_portal.repository import ClientPortalRepository
 from app.features.client_portal.schemas import (
@@ -31,6 +36,7 @@ from app.features.client_portal.schemas import (
     MilestoneSummaryCount,
 )
 from app.features.notifications.service import NotificationService
+from app.models.client import Client
 from app.models.deliverable import Deliverable, DeliverableFeedback
 from app.models.enums import AuditAction, DeliverableStatus, FeedbackDecision, UserType
 from app.models.user_account import UserAccount
@@ -51,6 +57,13 @@ class ProjectNotFoundForClientError(Exception):
 # ------------------------------------------------------------------
 # Service
 # ------------------------------------------------------------------
+
+
+def _csv_safe(value):
+    """Stop spreadsheet formula injection from user-entered text."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
 
 class ClientPortalService:
     """Orchestrates client-portal queries with strict data isolation."""
@@ -205,19 +218,8 @@ class ClientPortalService:
         return ClientVisibilityResponse.model_validate(updated)
 
     @staticmethod
-    def generate_project_report_pdf(
-        db: Session,
-        project_id: int,
-        current_user: UserAccount,
-        ip_address: Optional[str] = None,
-    ) -> bytes:
-        """
-        Generate a downloadable PDF progress report for a project (US-41).
-
-        Includes Project Title, Overall Progress %, Milestone Roadmap Table,
-        Deliverable Signoff Status, and Project Team (masked when
-        ``is_team_visible_to_client`` is False).
-        """
+    def _report_data(db: Session, project_id: int, current_user: UserAccount) -> dict:
+        """Everything a report shows, shared by the PDF and CSV exports."""
         if current_user.user_type == UserType.CLIENT:
             client = ClientPortalService._resolve_client(db, current_user)
             project = ClientPortalRepository.get_project_by_id_and_client_id(
@@ -249,6 +251,57 @@ class ClientPortalService:
         team_members = ClientPortalRepository.get_project_team_members(
             db, project.project_id
         )
+        feedback_by_deliverable = {}
+        for d in deliverables:
+            feedback_by_deliverable[d.deliverable_id] = (
+                db.query(DeliverableFeedback)
+                .filter(DeliverableFeedback.deliverable_id == d.deliverable_id)
+                .order_by(DeliverableFeedback.given_at.desc())
+                .all()
+            )
+        # US-42: hidden teams stay in the report as anonymised roles (see _mask_role).
+        show_team = True
+
+        return {
+            "project": project,
+            "overall_progress": overall_progress,
+            "total_ms": total_ms,
+            "completed_ms": completed_ms,
+            "milestones": milestones,
+            "deliverables": deliverables,
+            "feedback": feedback_by_deliverable,
+            "team_members": team_members,
+            "show_team": show_team,
+            "generated_on": datetime.now(timezone.utc),
+        }
+
+    @staticmethod
+    def report_filename(project, ext: str) -> str:
+        """e.g. PRJ-01_Progress_Report_2026-12-03.pdf (R2-50)."""
+        code = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in (project.project_code or "Project"))
+        return f"{code}_Progress_Report_{datetime.now(timezone.utc):%Y-%m-%d}.{ext}"
+
+    @staticmethod
+    def generate_project_report_pdf(
+        db: Session,
+        project_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> bytes:
+        """
+        Generate a downloadable PDF progress report for a project (US-41).
+
+        Includes Project Title, Overall Progress %, Milestone Roadmap Table,
+        Deliverable Signoff Status, and Project Team (masked when
+        ``is_team_visible_to_client`` is False).
+        """
+        data = ClientPortalService._report_data(db, project_id, current_user)
+        project = data["project"]
+        overall_progress = data["overall_progress"]
+        total_ms, completed_ms = data["total_ms"], data["completed_ms"]
+        milestones = data["milestones"]
+        deliverables = data["deliverables"]
+        team_members = data["team_members"]
 
         buffer = BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter, title=f"Project Report - {project.name}")
@@ -257,6 +310,9 @@ class ClientPortalService:
 
         # 1. Project Title & Overall Progress %
         elements.append(Paragraph(f"Project Progress Report: {project.name}", styles["Title"]))
+        elements.append(
+            Paragraph(f"Generated on {company_time(data['generated_on'])}", styles["Normal"])
+        )
         elements.append(Spacer(1, 8))
         proj_status = project.status.value if hasattr(project.status, "value") else str(project.status)
         elements.append(
@@ -296,15 +352,18 @@ class ClientPortalService:
 
         # 3. Deliverable Signoff Status
         elements.append(Paragraph("Deliverable Signoff Status", styles["Heading2"]))
-        deliv_rows = [["Deliverable", "Version", "Signoff Status"]]
+        deliv_rows = [["Deliverable", "Version", "Signoff", "Rating", "Client feedback"]]
         if deliverables:
             for d in deliverables:
                 d_status = d.status.value if hasattr(d.status, "value") else str(d.status)
-                deliv_rows.append([d.title, f"v{d.version}", d_status])
+                latest = (data["feedback"].get(d.deliverable_id) or [None])[0]
+                rating = f"{latest.rating}/5" if latest else "-"
+                comment = Paragraph(escape(latest.comments or "-"), styles["Normal"]) if latest else "-"
+                deliv_rows.append([d.title, f"v{d.version}", d_status, rating, comment])
         else:
-            deliv_rows.append(["No deliverables submitted yet", "-", "-"])
+            deliv_rows.append(["No deliverables submitted yet", "-", "-", "-", "-"])
 
-        deliv_table = Table(deliv_rows, colWidths=[260, 80, 160])
+        deliv_table = Table(deliv_rows, colWidths=[130, 40, 90, 40, 200])
         deliv_table.setStyle(
             TableStyle(
                 [
@@ -313,44 +372,46 @@ class ClientPortalService:
                     ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
                     ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
                     ("PADDING", (0, 0), (-1, -1), 6),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ]
             )
         )
         elements.append(deliv_table)
         elements.append(Spacer(1, 16))
 
-        # 4. Project Team (anonymized when is_team_visible_to_client == False)
-        elements.append(Paragraph("Project Team", styles["Heading2"]))
-        if project.is_team_visible_to_client:
-            team_rows = [["Member Name", "Role / Designation"]]
-            if team_members:
-                for full_name, role_label in team_members:
-                    team_rows.append([full_name, role_label])
+        if data["show_team"]:
+            # 4. Project Team (anonymized when is_team_visible_to_client == False)
+            elements.append(Paragraph("Project Team", styles["Heading2"]))
+            if project.is_team_visible_to_client:
+                team_rows = [["Member Name", "Role / Designation"]]
+                if team_members:
+                    for full_name, role_label in team_members:
+                        team_rows.append([full_name, role_label])
+                else:
+                    team_rows.append(["No active team members", "-"])
             else:
-                team_rows.append(["No active team members", "-"])
-        else:
-            team_rows = [["Role", "Visibility"]]
-            if team_members:
-                for _, role_label in team_members:
-                    team_rows.append(
-                        [ClientPortalService._mask_role(role_label), "Anonymized"]
-                    )
-            else:
-                team_rows.append(["No active team members", "Anonymized"])
+                team_rows = [["Role", "Visibility"]]
+                if team_members:
+                    for _, role_label in team_members:
+                        team_rows.append(
+                            [ClientPortalService._mask_role(role_label), "Anonymized"]
+                        )
+                else:
+                    team_rows.append(["No active team members", "Anonymized"])
 
-        team_table = Table(team_rows, colWidths=[260, 240])
-        team_table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F2937")),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-                    ("PADDING", (0, 0), (-1, -1), 6),
-                ]
+            team_table = Table(team_rows, colWidths=[260, 240])
+            team_table.setStyle(
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F2937")),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                        ("PADDING", (0, 0), (-1, -1), 6),
+                    ]
+                )
             )
-        )
-        elements.append(team_table)
+            elements.append(team_table)
 
         doc.build(elements)
         pdf_bytes = buffer.getvalue()
@@ -369,6 +430,64 @@ class ClientPortalService:
             ip_address=ip_address,
         )
         return pdf_bytes
+
+    @staticmethod
+    def generate_project_report_csv(
+        db: Session,
+        project_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> bytes:
+        """Spreadsheet version of the progress report (R2-49, US-41)."""
+        data = ClientPortalService._report_data(db, project_id, current_user)
+        project = data["project"]
+        out = StringIO()
+        writer = csv.writer(out)
+        proj_status = project.status.value if hasattr(project.status, "value") else str(project.status)
+        writer.writerow(["Project", project.name])
+        writer.writerow(["Code", project.project_code])
+        writer.writerow(["Status", proj_status])
+        writer.writerow(["Overall progress", f"{data['overall_progress']}% ({data['completed_ms']}/{data['total_ms']} milestones)"])
+        writer.writerow(["Generated", company_time(data["generated_on"])])
+        writer.writerow([])
+        writer.writerow(["Milestones"])
+        writer.writerow(["Milestone", "Target date", "Status"])
+        for m in data["milestones"]:
+            m_status = m.status.value if hasattr(m.status, "value") else str(m.status)
+            writer.writerow([_csv_safe(m.title), str(m.target_date), m_status.upper()])
+        writer.writerow([])
+        writer.writerow(["Deliverables"])
+        writer.writerow(["Deliverable", "Version", "Signoff", "Rating", "Client feedback"])
+        for d in data["deliverables"]:
+            d_status = d.status.value if hasattr(d.status, "value") else str(d.status)
+            latest = (data["feedback"].get(d.deliverable_id) or [None])[0]
+            writer.writerow([
+                _csv_safe(d.title), f"v{d.version}", d_status,
+                f"{latest.rating}/5" if latest else "", _csv_safe(latest.comments or "") if latest else "",
+            ])
+        if data["show_team"]:
+            writer.writerow([])
+            writer.writerow(["Project team"])
+            if project.is_team_visible_to_client:
+                writer.writerow(["Member", "Role"])
+                for full_name, role_label in data["team_members"]:
+                    writer.writerow([_csv_safe(full_name), role_label])
+            else:
+                writer.writerow(["Role", "Visibility"])
+                for _, role_label in data["team_members"]:
+                    writer.writerow([ClientPortalService._mask_role(role_label), "Anonymized"])
+        payload = ("\ufeff" + out.getvalue()).encode("utf-8")
+        write_audit_log(
+            db=db,
+            action=AuditAction.EXPORT,
+            entity_name="CLIENT_PROJECT_REPORT",
+            entity_ref_id=str(project_id),
+            account_id=current_user.account_id,
+            old_value=None,
+            new_value={"project_id": project_id, "format": "csv", "byte_size": len(payload)},
+            ip_address=ip_address,
+        )
+        return payload
 
     # ------------------------------------------------------------------
     # Deliverable & Signoff methods (US-22)
@@ -459,6 +578,19 @@ class ClientPortalService:
         return buffer.getvalue(), sheet_name, "application/pdf"
 
     @staticmethod
+    def _signer_name(deliverable: Deliverable, feedback: DeliverableFeedback) -> Optional[str]:
+        """Who signed off, e.g. 'Asha Rao (Acme Ltd)' (R2-52)."""
+        from sqlalchemy.orm import object_session
+
+        session = object_session(deliverable)
+        if session is None:
+            return None
+        client = session.get(Client, feedback.given_by_client_id)
+        if client is None:
+            return None
+        return f"{client.contact_person} ({client.company_name})" if client.contact_person else client.company_name
+
+    @staticmethod
     def _to_deliverable_out(
         deliverable: Deliverable,
         feedbacks: List[DeliverableFeedback],
@@ -490,6 +622,7 @@ class ClientPortalService:
                     comments=fb.comments,
                     rating=fb.rating,
                     given_at=fb.given_at,
+                    signed_by=ClientPortalService._signer_name(deliverable, fb),
                 )
                 for fb in feedbacks
             ],

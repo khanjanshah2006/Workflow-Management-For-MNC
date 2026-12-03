@@ -61,6 +61,8 @@ class AuditService:
             "log_id",
             "created_at",
             "account_id",
+            "actor_email",
+            "actor_name",
             "action",
             "entity_name",
             "entity_ref_id",
@@ -75,13 +77,17 @@ class AuditService:
 
         # Stream records
         for chunk in AuditRepository.stream_audit_logs(db, filters, chunk_size=500):
+            actors = _actor_details(db, {log.account_id for log in chunk if log.account_id})
             for log in chunk:
+                actor_email, actor_name = actors.get(log.account_id, (None, None))
                 action_str = log.action.value if hasattr(log.action, "value") else str(log.action)
                 created_at_str = log.created_at.isoformat() if log.created_at else ""
                 writer.writerow([
                     log.log_id,
                     created_at_str,
                     str(log.account_id) if log.account_id else "",
+                    actor_email or "",
+                    actor_name or "",
                     action_str,
                     log.entity_name,
                     log.entity_ref_id,

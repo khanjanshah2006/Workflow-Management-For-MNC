@@ -171,6 +171,7 @@ class DeliverableFeedbackOut(BaseModel):
     comments: Optional[str] = None
     rating: int
     given_at: datetime
+    signed_by: Optional[str] = None
 
 
 class DeliverableOut(BaseModel):
