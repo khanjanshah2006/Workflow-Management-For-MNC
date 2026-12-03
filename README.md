@@ -62,7 +62,7 @@ If `DATABASE_URL` is unset the script uses `sqlite:///wms_dev.db` (it ignores th
 - **SQLite** (the default): `SEED_PASSWORD` is optional. If it is unset, all accounts use the built-in demo password.
 - **Any other database**, such as PostgreSQL: run `alembic upgrade head` first, because the script does not create tables there. Set `SEED_ALLOW_NON_SQLITE=1` and a `SEED_PASSWORD` that is not a public demo password. The script refuses to run otherwise.
 
-Executive report files go to `REPORTS_DIR`, default `backend/uploads/reports`; set a custom value as an absolute path. Re-running it refreshes the data (dates move with the day you seed) instead of duplicating it. All accounts use `SEED_PASSWORD`. Production seeding is in [docs/deployment.md](docs/deployment.md).
+Executive report files go to `REPORTS_DIR`, default `backend/uploads/reports`; set a custom value as an absolute path. Re-running it refreshes the data (dates move with the day you seed) instead of duplicating it. All accounts use `SEED_PASSWORD`. Production seeding is in [docs/reference/deployment.md](docs/reference/deployment.md).
 
 | Login | Role | What to look at |
 |---|---|---|
@@ -103,7 +103,7 @@ Data summary (Wave 3 rows included): 42 accounts across all 9 roles, 6 departmen
 
 ## Deployment
 
-Production runs on Render (API), Vercel (frontend, same origin as the API through a rewrite) and Supabase (PostgreSQL), all in Singapore. The runbook is in [docs/deployment.md](docs/deployment.md): release flow, environment variables, go-live checklist, rollback, backups and troubleshooting.
+Production runs on Render (API), Vercel (frontend, same origin as the API through a rewrite) and Supabase (PostgreSQL), all in Singapore. The runbook is in [docs/reference/deployment.md](docs/reference/deployment.md): release flow, environment variables, go-live checklist, rollback, backups and troubleshooting.
 
 | Service | URL |
 |---|---|

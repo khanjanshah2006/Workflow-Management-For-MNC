@@ -118,3 +118,17 @@
   border: 1px solid var(--ws-warning-fg, #b45309); background: var(--ws-warning-bg, #fef3c7);
   color: var(--ws-text); border-radius: var(--ws-radius-m); padding: 12px 14px; margin-bottom: 16px; font: var(--ws-ui);
 }
+
+@media (max-width: 640px) {
+  .account-security-card {
+    padding: 16px;
+  }
+  .account-security-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .account-security-enroll,
+  .account-password-form {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,10 @@
+=== WorkSphere Group 6 Live Security Verification ===
+[PASS] SEC-01 (API without token): expected=HTTP 401 Unauthorized | actual=/auth/me -> 401, /tasks/my-tasks -> 401
+[PASS] SEC-02 (Role access by URL): expected=EMPLOYEE->403, CLIENT->403, SYSTEM_ADMIN /audit-logs->200 | actual=EMP /admin/users=403, EMP /audit-logs=403, CLI /employees=403, SYS /audit-logs=200
+[PASS] SEC-03 (Client data isolation): expected=Client 1 blocked (403/404) from Client 2 projects | actual=Client 1 -> Client 2 project 2: /milestones=404, /report/export=404
+[PASS] SEC-04 (.exe & 6 MB upload refused): expected=HTTP 400/413 Bad Request for .exe and 6 MB file | actual=.exe -> 400 (File type not allowed. Allowed types: .docx, .jpeg, .jp), 6 MB PDF -> 400 (File size exceeds the 5MB limit. Current size: 6291465 )
+[PASS] SEC-05 (Lockout after 5 wrong passwords): expected=HTTP 423 Locked after 5 failures | actual=5 bad logins=[401, 401, 401, 401, 401], valid pass after lockout=423 (Account locked. Try again after 12:31 UTC )
+[PASS] SEC-06 (Login rate limit (HTTP 429)): expected=HTTP 429 after 20 requests/60s from same IP | actual=Triggered HTTP 429 on burst (429 count=1, total process logins ~20 limit; tail codes=[423, 423, 423, 423, 429])
+[PASS] SEC-07 (Admin MFA enforced): expected=mfa_setup_required=True + blocked admin endpoints without TOTP | actual=login status=200, mfa_setup_required=True, access_token=None, /admin/users=401
+[PASS] SEC-08 (No secrets in repo): expected=0 hardcoded secrets / tracked .env files | actual=SAST findings=0/283 files; tracked .env=none
+[PASS] SEC-09 (HTTPS in production + Secure cookies): expected=Live HTTPS 200 & COOKIE_SECURE=true | actual=https://worksphere-api-ku9x.onrender.com/health -> 200 (701.59 ms, {"status":"healthy","db":"ok"}); COOKIE_SECURE=True; local dev=http://localhost
