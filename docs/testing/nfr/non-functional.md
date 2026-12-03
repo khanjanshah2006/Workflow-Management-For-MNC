@@ -30,7 +30,7 @@ Evaluate and harden WorkSphere's non-functional qualities—performance under mu
 
 | Component | Tool & Version | Target / Configuration |
 | :--- | :--- | :--- |
-| **Load Generator** | Locust `2.48.0` ([`locustfile.py`](results/locustfile.py)) | Local Uvicorn (`http://127.0.0.1:8014`, `TESTING=0`, SQLite seeded via `seed_rich_demo.py`) & Live Render (`https://worksphere-api-ku9x.onrender.com`) |
+| **Load Generator** | Locust `2.48.0` ([`locustfile.py`](locustfile.py)) | Local Uvicorn (`http://127.0.0.1:8014`, `TESTING=0`, SQLite seeded via `seed_rich_demo.py`) & Live Render (`https://worksphere-api-ku9x.onrender.com`) |
 | **Concurrency / Scale Harness** | `httpx` `0.28.1` + SQLAlchemy `2.1.4` | Single-process Uvicorn (`127.0.0.1:8011`) + `10,000`-account SQLite scale benchmark |
 | **Backend Automated Suite** | `pytest` `9.2.0` (`TESTING=1`) | Python `3.14.6` on Windows, FastAPI `0.143.0`, in-memory SQLite |
 | **Frontend Suite & Build** | `node --test` (Node.js) + `oxlint` + Vite `8.3.4` | Code-split production bundle served at `http://localhost:5173` via `vite preview` |
