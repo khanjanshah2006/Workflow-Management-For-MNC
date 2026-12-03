@@ -13,7 +13,7 @@
 
 | Document | File |
 | --- | --- |
-| System design | [design/system-design/](design/system-design/system-design.md) (+ PDF) |
+| System design | [design/system-design/](design/system-design/SystemDesign.md) (+ PDF) |
 | Object design | [design/object-design/](design/object-design/ObjectDesign.md) (+ PDF) |
 | Sprint details (Sprints 1–5, with a sequence and class diagram for each) | [design/sprint-details/](design/sprint-details/SprintDetails.md) (+ PDF) |
 | Design document (class, sequence, activity and state diagrams) | [design/design-document/](design/design-document/DesignDocument.md) (+ PDF) |
@@ -26,7 +26,7 @@
 | White-box testing | [testing/white-box/](testing/white-box/) *(to be added)* |
 | Black-box, system and acceptance testing | [testing/black-box/](testing/black-box/system-testing.md) |
 | GUI testing | [testing/gui/](testing/gui/gui-testing.md) |
-| Mutation testing | [testing/mutation/](testing/mutation/) *(to be added)* |
+| Mutation testing | [testing/mutation/](testing/mutation/backend-mutation-testing.md) |
 | Non-functional testing | [testing/nfr/](testing/nfr/non-functional.md) |
 
 ## Artifacts
