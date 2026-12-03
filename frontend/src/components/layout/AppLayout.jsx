@@ -134,6 +134,9 @@ export default function AppLayout() {
         mobileOpen ? "mobile-nav-open" : ""
       }`}
     >
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       {mobileOpen && (
         <button
           className="mobile-backdrop"
@@ -257,7 +260,7 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

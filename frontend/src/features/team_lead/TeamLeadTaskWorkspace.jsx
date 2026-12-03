@@ -290,6 +290,7 @@ export default function TeamLeadTaskWorkspace() {
             onChange={(e) => setSelectedProjectId(e.target.value)}
             disabled={isLoadingProjects || projects.length === 0}
             title="Switch project workspace"
+            aria-label="Project"
           >
             {!activeProjectId && <option value="">Select a project</option>}
             {projects.map((p) => (
@@ -409,6 +410,7 @@ export default function TeamLeadTaskWorkspace() {
                 className="form-control form-control-sm"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
+                aria-label="Filter by status"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="TODO">To Do</option>
@@ -424,6 +426,7 @@ export default function TeamLeadTaskWorkspace() {
                 className="form-control form-control-sm"
                 value={selectedPriority}
                 onChange={(e) => setSelectedPriority(e.target.value)}
+                aria-label="Filter by priority"
               >
                 <option value="ALL">All Priorities</option>
                 <option value="LOW">Low</option>
@@ -437,6 +440,7 @@ export default function TeamLeadTaskWorkspace() {
                 className="form-control form-control-sm"
                 value={selectedAssignee}
                 onChange={(e) => setSelectedAssignee(e.target.value)}
+                aria-label="Filter by team member"
               >
                 <option value="ALL">All Team Members</option>
                 <option value="UNASSIGNED">Unassigned</option>

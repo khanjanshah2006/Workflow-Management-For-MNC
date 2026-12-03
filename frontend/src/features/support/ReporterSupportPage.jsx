@@ -291,7 +291,7 @@ export default function ReporterSupportPage() {
       )}
 
       {/* Summary KPI Cards */}
-      <div className="support-metrics-strip" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+      <div className="support-metrics-strip support-metrics-strip-3">
         <div className="metric-card">
           <div className="metric-icon-bubble metric-bubble-open" aria-hidden="true"><WsIcon name="report" size={18} /></div>
           <div className="metric-details">

@@ -13,6 +13,7 @@ import {
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import ToastProvider from "./components/common/Toast";
+import { useDialogA11y } from "./components/common/useDialogA11y";
 import LoginPage from "./features/auth/LoginPage";
 import LandingPage from "./features/landing/LandingPage";
 import AppLayout from "./components/layout/AppLayout";
@@ -128,6 +129,7 @@ function NotFound() {
 }
 
 function App() {
+  useDialogA11y();
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>

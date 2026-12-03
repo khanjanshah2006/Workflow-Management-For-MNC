@@ -1567,3 +1567,11 @@
 .support-dashboard-page button:focus-visible, .reporter-support-page button:focus-visible, .ticket-drawer button:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 @keyframes it-drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes it-modal-in { from { transform: scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Phone widths: cards and tables stay inside the screen (G-35) */
+.support-metrics-strip { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.support-metrics-strip-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .support-metrics-strip-3 { grid-template-columns: minmax(0, 1fr); }
+}
+.table-responsive-wrapper { max-width: 100%; overflow-x: auto; }

@@ -1067,3 +1067,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Phone widths: tabs and the view toggle wrap onto two lines */
+.workspace-tabs-bar { flex-wrap: wrap; gap: 8px; }
