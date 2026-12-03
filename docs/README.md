@@ -13,6 +13,7 @@
 
 | Document | File |
 | --- | --- |
+| WorkSphere UI/UX process and reconstructed prompts | [design/](design/README.md) |
 | System design | [design/system-design/](design/system-design/system-design.md) (+ PDF) |
 | Object design | [design/object-design/](design/object-design/ObjectDesign.md) (+ PDF) |
 | Sprint details (Sprints 1–5, with a sequence and class diagram for each) | [design/sprint-details/](design/sprint-details/SprintDetails.md) (+ PDF) |
@@ -31,7 +32,7 @@
 
 ## Artifacts
 
-Design file, user guide and demo video: see [artifacts/](artifacts/README.md) *(to be added)*.
+The current deliverable status, including the verified Figma link and reconstructed Claude prompts, is tracked in [artifacts/](artifacts/README.md).
 
 ## Reference
 
