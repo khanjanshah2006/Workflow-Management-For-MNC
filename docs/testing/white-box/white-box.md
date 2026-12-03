@@ -1,26 +1,21 @@
-# White-Box Testing Report — Group 2
+# WorkSphere - White-Box Testing Report 
 
-**Tester / Author:** Ridhang Jain  
-**Repository:** WorkSync (`Workflow-Management-For-MNC`)  
-**Branch / Base Commit:** `test/white-box-testing` (branched from `develop` at `ebde37d`)  
-**Date:** 2026-12-03
 
----
 
 ## 1. Objective
 
-The objective of Group 2 white-box testing is to inspect the internal control flow, branch conditions, role-authorization paths, boundary conditions, and exception-handling behavior of critical WorkSync backend business logic, verify independent basis-path coverage via McCabe's Cyclomatic Complexity, add PyTest path and boundary tests for all uncovered paths, and resolve every structural defect discovered during code-level analysis.
+The objective of white-box testing is to inspect the internal control flow, branch conditions, role-authorization paths, boundary conditions, and exception-handling behavior of critical WorkSphere backend business logic, verify independent basis-path coverage via McCabe's Cyclomatic Complexity, add PyTest path and boundary tests for all uncovered paths, and resolve every structural defect discovered during code-level analysis.
 
 ---
 
 ## 2. Scope
 
-In accordance with the WorkSphere Group 2 Testing Guide, structural control-flow analysis targeted three core backend functions, plus surrounding security and workflow modules audited during path tracing:
+In accordance with the WorkSphere testing guide, structural control-flow analysis targeted three core backend functions, plus surrounding security and workflow modules audited during path tracing:
 
-1. **Auth Account Lockout Counter** — `_record_failed_attempt` in [`backend/app/features/auth/service.py`](../../backend/app/features/auth/service.py#L78-L101)
-2. **Leave Application Validation** — `LeaveService.validate_leave_application` in [`backend/app/features/leave/service.py`](../../backend/app/features/leave/service.py#L55-L152)
-3. **Task Review Evaluation Engine** — `TaskReviewService.review_task` in [`backend/app/features/tasks/service.py`](../../backend/app/features/tasks/service.py#L1134-L1374)
-4. **Adjacent Inspected Modules (Defect Resolution)** — [`backend/app/core/files.py`](../../backend/app/core/files.py), [`backend/app/features/tasks/router.py`](../../backend/app/features/tasks/router.py), `TaskSubmissionService` (`tasks/service.py`), and [`backend/app/features/leave/review_service.py`](../../backend/app/features/leave/review_service.py)
+1. **Auth Account Lockout Counter** — `_record_failed_attempt` in [`backend/app/features/auth/service.py`](../../../backend/app/features/auth/service.py#L78-L101)
+2. **Leave Application Validation** — `LeaveService.validate_leave_application` in [`backend/app/features/leave/service.py`](../../../backend/app/features/leave/service.py#L55-L152)
+3. **Task Review Evaluation Engine** — `TaskReviewService.review_task` in [`backend/app/features/tasks/service.py`](../../../backend/app/features/tasks/service.py#L1134-L1374)
+4. **Adjacent Inspected Modules (Defect Resolution)** — [`backend/app/core/files.py`](../../../backend/app/core/files.py), [`backend/app/features/tasks/router.py`](../../../backend/app/features/tasks/router.py), `TaskSubmissionService` (`tasks/service.py`), and [`backend/app/features/leave/review_service.py`](../../../backend/app/features/leave/review_service.py)
 
 ---
 
@@ -43,7 +38,7 @@ In accordance with the WorkSphere Group 2 Testing Guide, structural control-flow
 2. **Cyclomatic Complexity Calculation ($V(G)$):** Verified independently using both standard formulas:
    - Graph formula: $V(G) = E - N + 2$ (where $E$ is edges and $N$ is nodes)
    - Predicate formula: $V(G) = D + 1$ (where $D$ is binary decision outcomes)
-3. **Basis-Path Derivation & Mapping:** Derived $V(G)$ independent basis paths covering every edge at least once, mapped each path to existing unit/integration tests, and added PyTest tests in [`backend/tests/test_whitebox_paths.py`](../../backend/tests/test_whitebox_paths.py) for uncovered paths, boundary conditions, and newly uncovered defects.
+3. **Basis-Path Derivation & Mapping:** Derived $V(G)$ independent basis paths covering every edge at least once, mapped each path to existing unit/integration tests, and added PyTest tests in [`backend/tests/test_whitebox_paths.py`](../../../backend/tests/test_whitebox_paths.py) for uncovered paths, boundary conditions, and newly uncovered defects.
 4. **Defect Remediation & Regression:** Fixed all 7 white-box defects (`WB-DEF-01` through `WB-DEF-07`), added dedicated regression tests, and re-ran the full backend and frontend suites.
 
 ---
@@ -58,13 +53,13 @@ In accordance with the WorkSphere Group 2 Testing Guide, structural control-flow
 | `LeaveService.validate_leave_application` | `backend/app/features/leave/service.py:55-152` | 20 | 28 | 9 | **10** | **10** | 10 | 10 tests in `test_whitebox_paths.py` |
 | `TaskReviewService.review_task` | `backend/app/features/tasks/service.py:1134-1374` | 51 | 77 | 27 | **28** | **28** | 28 | 8 tests in `test_whitebox_paths.py` (+ existing suites) |
 
-| Suite / Check | Baseline (`origin/develop` @ `ebde37d`) | After White-Box Fixes & Additions |
+| Suite / Check | Baseline (`origin/develop` @ `ebde37d`) | After White-Box Fixes & `develop` (`b453d1d`) Sync |
 | :--- | :--- | :--- |
 | **Backend targeted (`test_whitebox_paths.py`)** | N/A | **27 passed, 0 failed** (`9.66s`) |
-| **Backend full (`pytest -q`)** | `749 passed, 1 failed` (`319.05s`) — `test_core_files.py:126` failed (`WB-DEF-04`) | **777 passed, 0 failed** (`353.83s`) |
-| **Frontend unit (`npm test`)** | `474 passed, 0 failed` (`101` suites, `2359.15ms`) | **474 passed, 0 failed** (`101` suites, `2670.44ms`) |
-| **Frontend lint (`npm run lint`)** | Not run at baseline | **0 errors, 28 warnings** (`189` files, `933ms`) |
-| **Frontend build (`npm run build`)** | Not run at baseline | **Passed** (`283` modules transformed in `2.01s`) |
+| **Backend full (`pytest -q`)** | `749 passed, 1 failed` (`319.05s`) — `test_core_files.py:126` failed (`WB-DEF-04`) | **789 passed, 0 failed** (`478.73s`) |
+| **Frontend unit (`npm test`)** | `474 passed, 0 failed` (`101` suites, `2359.15ms`) | **474 passed, 0 failed** (`101` suites, `2969.10ms`) |
+| **Frontend lint (`npm run lint`)** | Not run at baseline | **0 errors, 28 warnings** (`189` files, `904ms`) |
+| **Frontend build (`npm run build`)** | Not run at baseline | **Passed** (`283` modules transformed in `2.38s`) |
 
 ---
 
@@ -110,8 +105,8 @@ flowchart TD
 | Path | Node Sequence | Situation | Expected Outcome | Test Mapping |
 | :--- | :--- | :--- | :--- | :--- |
 | **P1** | `N1 → N2 → N3 → N10` | `failed_count < 5` (attempts 1–4) | Returns `{}`; `locked_until` stays `None` | `tests/test_whitebox_paths.py::test_record_failed_attempt_p1_below_threshold`; `tests/test_security_hardening.py::test_lockout_after_threshold_returns_423` |
-| **P2** | `N1 → N2 → N4 → N5 → N10` | `failed_count >= 5` while `locked_until > now` | Returns `{}`; preserves existing lock and sends 0 new alerts | `tests/test_whitebox_paths.py::test_record_failed_attempt_p2_already_locked` *(Added)* |
-| **P3** | `N1 → N2 → N4 → N6 → N7 → N9 → N10` | `failed_count >= 5`, unlocked, 0 active platform admins | Locks account for 15 min, creates 0 notifications, returns `account_locked: True` | `tests/test_whitebox_paths.py::test_record_failed_attempt_p3_no_active_admins` *(Added)* |
+| **P2** | `N1 → N2 → N4 → N5 → N10` | `failed_count >= 5` while `locked_until > now` | Returns `{}`; preserves existing lock and sends 0 new alerts | `tests/test_whitebox_paths.py::test_record_failed_attempt_p2_already_locked` *(Added uncovered path)* |
+| **P3** | `N1 → N2 → N4 → N6 → N7 → N9 → N10` | `failed_count >= 5`, unlocked, 0 active platform admins | Locks account for 15 min, creates 0 notifications, returns `account_locked: True` | `tests/test_whitebox_paths.py::test_record_failed_attempt_p3_no_active_admins` *(Added uncovered path)* |
 | **P4** | `N1 → N2 → N4 → N6 → N7 → N8 → N7 → N9 → N10` | `failed_count >= 5`, unlocked, >=1 active admin/sysadmin | Locks account and creates `SECURITY_ALERT` notifications for active admins | `tests/test_whitebox_paths.py::test_record_failed_attempt_p4_locks_and_notifies_active_admins`; `tests/test_security_hardening.py::test_lockout_notifies_admins_and_appears_in_alerts` |
 | **Edge** | `N1 → N2 → N4(F) → N6 → N7 → N8 → N7 → N9 → N10` | Expired `locked_until <= now` at threshold | `_as_utc(locked_until) > now` is `False`; re-locks account and alerts | `tests/test_whitebox_paths.py::test_record_failed_attempt_expired_lock_relocks` *(Added)* |
 
@@ -325,7 +320,7 @@ collecting ... collected 27 items
 #### Full Backend Suite (`pytest -q`)
 ```text
 $ $env:TESTING="1"; Set-Location backend; .\venv\Scripts\python.exe -m pytest -q
-777 passed, 6 warnings in 353.83s (0:05:53)
+789 passed, 6 warnings in 478.73s (0:07:58)
 ```
 
 #### Frontend Regression Suite (`npm test`, `npm run lint`, `npm run build`)
@@ -338,15 +333,15 @@ $ Set-Location frontend; npm test
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2670.4448
+ℹ duration_ms 2969.0979
 
 $ npm run lint
 Found 28 warnings and 0 errors.
-Finished in 933ms on 189 files with 104 rules using 12 threads.
+Finished in 904ms on 189 files with 104 rules using 12 threads.
 
 $ $env:VITE_API_BASE_URL="https://api.worksync.example.com"; npm run build
 ✓ 283 modules transformed.
-✓ built in 2.01s
+✓ built in 2.38s
 ```
 
 ---
@@ -367,4 +362,4 @@ $ $env:VITE_API_BASE_URL="https://api.worksync.example.com"; npm run build
 
 ### Conclusions
 
-White-box CFG testing highlighted a sharp structural contrast across the three target functions: `_record_failed_attempt` ($V(G)=4$) and `LeaveService.validate_leave_application` ($V(G)=10$) remain cleanly testable, whereas `TaskReviewService.review_task` exhibits high cyclomatic complexity ($V(G)=28$), which obscured subtle authorization bypasses (`WB-DEF-01`–`03`). Refactoring `review_task` into smaller single-purpose authorization, milestone-transition, and notification helpers would lower its complexity and prevent future regression gaps. With all 7 defects resolved and 27 new basis-path and regression tests added, the full suite now passes at **777/777 backend tests** and **474/474 frontend tests**.
+White-box CFG testing highlighted a sharp structural contrast across the three target functions: `_record_failed_attempt` ($V(G)=4$) and `LeaveService.validate_leave_application` ($V(G)=10$) remain cleanly testable, whereas `TaskReviewService.review_task` exhibits high cyclomatic complexity ($V(G)=28$), which obscured subtle authorization bypasses (`WB-DEF-01`–`03`). Refactoring `review_task` into smaller single-purpose authorization, milestone-transition, and notification helpers would lower its complexity and prevent future regression gaps. With all 7 defects resolved and 27 new basis-path and regression tests added, the full suite now passes at **789/789 backend tests** and **474/474 frontend tests**.
