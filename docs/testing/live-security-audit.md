@@ -33,12 +33,13 @@ Audit the deployed WorkSphere application (`https://worksphere-mnc.vercel.app`) 
 | **VULN-03** | **Medium** | `CLIENT` got `200 OK` on `/api/v1/departments` and `/api/v1/leave/policies`. | `departments/router.py` (`list_departments`, `get_department`) and `leave/policies_router.py` (`list_policies`) used `Depends(get_current_user)` instead of `require_role(roles.INTERNAL)`. | **Fixed** |
 | **VULN-04** | **Medium** | Live API responses omitted `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy` headers. | `backend/app/main.py` had no HTTP security-headers middleware. | **Fixed** |
 | **BUG-01** | **High** | `meera.nair@worksphere.ac.in` (`EMPLOYEE`) got `500 Internal Server Error` on `GET /api/v1/projects`. | Deployed `main` ran `db.query(ProjectRepository.get_employee_by_id(db, 0).__class__)` -> `db.query(NoneType)` (already fixed on `develop` to `db.query(Employee)`). | **Fixed on `develop` + Verified** |
-| **VULN-05** | **Medium** | `GET /docs` and `GET /openapi.json` returned `200 OK` publicly on live. | `ENABLE_DOCS` is enabled in the live Render environment (`main.py` gates docs via `settings.enable_docs`). | **Env Config Note** |
-| **BUG-02** | **Medium** | `GET /api/v1/teams/1/tasks` returned `[]` despite project `1` having tasks with `team_id: 1`. | Live seed data has `team_id: 1` with `project_id: null`. | **Seed Data Note** |
+| **VULN-05** | **Medium** | `GET /docs` and `GET /openapi.json` returned `200 OK` publicly on live. | `config.py` defaulted `enable_docs` to `True` even when `ENV=production`. | **Fixed** (`False` in prod) |
+| **BUG-02** | **Medium** | `GET /api/v1/teams/1/tasks` returned `[]` despite project `1` having tasks with `team_id: 1`. | `departments/service.py:get_team_tasks` was an unimplemented stub (`return []`). | **Fixed** |
+| **BUG-03** | **Low** | `GET /api/v1/projects/1/deliverables` returned `405 Method Not Allowed`. | `project_deliverables_router` only registered `POST`, not `GET`. | **Fixed** |
 
 ---
 
 ## 4. Verification Summary
 
-* **Regression Suite (`backend/tests/test_live_audit_fixes.py`):** **10 / 10 passed** verifying `CLIENT` receives `403 Forbidden` on `/api/v1/projects`, `/projects/1`, `/projects/1/tasks`, `/employees`, `/employees/1`, `/departments`, `/departments/1`, `/leave/policies`; `EMPLOYEE` receives `200 OK` on `/api/v1/projects`; and security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`) are present.
+* **Regression Suite (`backend/tests/test_live_audit_fixes.py`):** **12 / 12 passed** (`76 / 76` across `test_live_audit_fixes.py`, `test_config.py`, `test_team_members.py`, `test_departments_crud.py`, `test_deliverables_signoff.py`).
 * **Full Backend Test Suite (`TESTING=1 python3 -m pytest backend/tests/ -q`):** **767 / 767 passed** (`0` failed) in `272.96s`.

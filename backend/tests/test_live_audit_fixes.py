@@ -129,3 +129,22 @@ def test_security_headers_present(audit_client):
     assert resp.headers.get("x-content-type-options") == "nosniff"
     assert resp.headers.get("x-frame-options") == "DENY"
     assert resp.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+
+def test_docs_disabled_by_default_in_production():
+    """ENABLE_DOCS defaults to False when ENV=production."""
+    from app.core.config import Settings
+
+    assert Settings.from_env({"ENV": "production"}).enable_docs is False
+    assert Settings.from_env({"ENV": "production", "ENABLE_DOCS": "true"}).enable_docs is True
+    assert Settings.from_env({"ENV": "development"}).enable_docs is True
+
+
+def test_get_project_deliverables_route_registered(audit_client):
+    """GET /api/v1/projects/{id}/deliverables no longer returns 405 Method Not Allowed."""
+    client, client_token, _ = audit_client
+    resp = client.get(
+        "/api/v1/projects/1/deliverables",
+        headers={"Authorization": f"Bearer {client_token}"},
+    )
+    assert resp.status_code == 403
