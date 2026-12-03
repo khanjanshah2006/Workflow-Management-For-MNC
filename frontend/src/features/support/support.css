@@ -1579,3 +1579,9 @@
 /* Ticket number and date stay on their own lines, not one word per line (G-54) */
 .td-ticket { min-width: 120px; }
 .td-ticket .ticket-number-badge { white-space: nowrap; }
+
+/* Dialog footers sit flush with the form, not as a separate strip below it, and
+   the ticket summary puts subject and details on their own lines (R2-20, R2-22, R2-23). */
+.modal-form .modal-footer { margin-top: 0; background: transparent; border-radius: 0 0 var(--ws-radius-l) var(--ws-radius-l); }
+.ticket-summary-box { display: flex; flex-direction: column; gap: 4px; }
+.ticket-summary-box .summary-subject { font-weight: 600; }

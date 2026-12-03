@@ -124,6 +124,8 @@ class TaskReviewQueueItem(BaseModel):
     deliverable_file_url: Optional[str] = None
     deliverable_file_name: Optional[str] = None
     project_name: Optional[str] = None
+    rejection_count: int = 0
+    rejection_feedback: Optional[str] = None
     submission_timestamp: Optional[datetime] = None
     created_at: Optional[datetime] = None
     due_date: Optional[date] = None

@@ -22,8 +22,10 @@ function readSidebarWidth() {
 }
 
 function initialsOf(user) {
-  const name = user?.full_name || user?.email || "";
-  const parts = name.split(/[\s@.]+/).filter(Boolean);
+  // With no name, use only the part of the email before "@" (adminkhanjanshah@worksphere
+  // gave "AW", mixing in the company domain, G-8).
+  const name = user?.full_name || (user?.email || "").split("@")[0];
+  const parts = name.split(/[\s._-]+/).filter(Boolean);
   return ((parts[0]?.[0] || "U") + (parts[1]?.[0] || "")).toUpperCase();
 }
 
@@ -100,6 +102,10 @@ export default function AppLayout() {
       ? "User Admin"
       : location.pathname.startsWith("/account/security")
       ? "Account Security"
+      : location.pathname.startsWith("/notifications")
+      ? "Notifications"
+      : location.pathname.startsWith("/executive")
+      ? "Executive Console"
       : "Home");
 
   const displayName = user?.full_name || user?.email || "Signed in";

@@ -388,9 +388,9 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
           >
             <WsIcon name="shield" size={14} />
           </div>
-          <h4 style={{ margin: 0, fontSize: "15px", color: "var(--ws-text)" }}>
+          <h3 style={{ margin: 0, fontSize: "15px", color: "var(--ws-text)" }}>
             No active elevated access grants
-          </h4>
+          </h3>
           <p
             style={{
               margin: 0,

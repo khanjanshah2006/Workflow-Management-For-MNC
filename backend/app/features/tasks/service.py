@@ -402,6 +402,8 @@ class TaskService:
                     deliverable_file_url=submission.file_url if submission else None,
                     deliverable_file_name=submission.file_name if submission else None,
                     project_name=task.project_name,
+                    rejection_count=task.rejection_count or 0,
+                    rejection_feedback=task.rejection_feedback,
                     submission_timestamp=submission.submitted_at if submission else None,
                     created_at=task.created_at,
                     due_date=task.due_date,

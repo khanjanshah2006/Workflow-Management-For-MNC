@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { navConfig, filterNavForRole } from "./navConfig";
 import Icon from "../ui/Icon";
+import { useFirstName } from "../../hooks/useFirstName";
 
 /*
  * Each role's Home page lives in its own feature folder and is owned by whoever builds that area.
@@ -56,7 +57,7 @@ function greeting() {
 function GenericHome() {
   const { user, role } = useAuth();
   const links = filterNavForRole(navConfig, role).filter((i) => i.path !== "/dashboard");
-  const first = (user?.full_name || "").split(" ")[0];
+  const first = useFirstName(user);
   return (
     <section className="page ws-home">
       <header className="ws-home-head">

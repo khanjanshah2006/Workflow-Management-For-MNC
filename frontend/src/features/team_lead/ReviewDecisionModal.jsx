@@ -198,6 +198,15 @@ export default function ReviewDecisionModal({
             {/* Deliverable File / URL */}
             <div className="inspection-link-section">
               <span className="inspection-subhead">Deliverable Link / File:</span>
+              {Number(task?.rejection_count) > 0 && (
+                <div className="review-attempt-banner" role="status">
+                  <strong>Attempt {Number(task.rejection_count) + 1}.</strong> Returned{" "}
+                  {task.rejection_count === 1 ? "once" : `${task.rejection_count} times`} before.
+                  {task.rejection_feedback && (
+                    <span className="review-attempt-feedback">Last feedback: {task.rejection_feedback}</span>
+                  )}
+                </div>
+              )}
               {deliverableUrl ? (
                 <button
                   type="button"

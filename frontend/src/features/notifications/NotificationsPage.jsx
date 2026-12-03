@@ -192,7 +192,12 @@ export default function NotificationsPage() {
       {/* Filter and Category Toolbar */}
       <div className="notifications-toolbar">
         <div className="notifications-category-tabs" role="tablist" aria-label="Notification Categories">
-          {NOTIFICATION_CATEGORY_LIST.map((category) => {
+          {/* Clients only get project and security notices, so they see only those tabs (R2-54). */}
+          {NOTIFICATION_CATEGORY_LIST.filter(
+            (category) =>
+              role !== "CLIENT" ||
+              [NOTIFICATION_CATEGORIES.ALL, NOTIFICATION_CATEGORIES.SECURITY, NOTIFICATION_CATEGORIES.PROJECTS_CLIENTS].includes(category)
+          ).map((category) => {
             const isActive = selectedCategory === category;
             return (
               <button

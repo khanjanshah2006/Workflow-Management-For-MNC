@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ROLE_OPTIONS } from "./roleOptions.js";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
+import PasswordInput from "../../components/common/PasswordInput";
 const AVAILABLE_ROLES = ROLE_OPTIONS;
 
 export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = false }) => {
@@ -89,6 +90,7 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
               <input
                 id="create-user-email"
                 type="email"
+                maxLength={254}
                 className={`form-input ${errors.email ? "form-input-error" : ""}`}
                 placeholder="e.g. new.employee@worksphere.com"
                 value={email}
@@ -160,9 +162,11 @@ export const CreateUserModal = ({ isOpen, onClose, onSubmit, isSubmitting = fals
                   Generate Strong Password
                 </button>
               </div>
-              <input
+              {/* Masked like any password, with Show to read it back (G-41); length capped (G-40). */}
+              <PasswordInput
                 id="create-user-password"
-                type="text"
+                maxLength={128}
+                autoComplete="new-password"
                 className={`form-input ${errors.password ? "form-input-error" : ""}`}
                 placeholder="Minimum 8 characters"
                 value={password}

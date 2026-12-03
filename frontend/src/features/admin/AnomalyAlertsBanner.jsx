@@ -95,9 +95,9 @@ export function AnomalyAlertsBanner() {
             <WsIcon name="alert" size={14} />
           </span>
           <div className="anomaly-alert-body">
-            <h4 className="anomaly-alert-title">
+            <h3 className="anomaly-alert-title">
               Security alerts didn't load
-            </h4>
+            </h3>
             <p className="anomaly-alert-description">
               We couldn't check for new security alerts just now. Try again in a moment.
             </p>

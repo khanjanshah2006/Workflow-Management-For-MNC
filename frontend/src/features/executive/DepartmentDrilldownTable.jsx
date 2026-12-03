@@ -64,6 +64,10 @@ function DepartmentDetailPanel({ deptId, deptName }) {
       {/* 1. Projects Section */}
       <div className="exec-drilldown-section">
         <h4 className="exec-drilldown-heading">Department Projects ({projects.length})</h4>
+        {/* Explain why these numbers differ from the department's own headcount (R2-27). */}
+        <p className="exec-empty-subtext">
+          Projects led from this department. "Assigned staff" counts everyone on the project, from any department.
+        </p>
         {projects.length === 0 ? (
           <p className="exec-empty-subtext">No projects attributed to this department.</p>
         ) : (
@@ -124,6 +128,9 @@ function DepartmentDetailPanel({ deptId, deptName }) {
       {/* 2. Teams Section */}
       <div className="exec-drilldown-section">
         <h4 className="exec-drilldown-heading">Assigned Teams ({teams.length})</h4>
+        <p className="exec-empty-subtext">
+          Teams working on those projects. A team's headcount and open tasks include members from other departments.
+        </p>
         {teams.length === 0 ? (
           <p className="exec-empty-subtext">No active teams under department projects.</p>
         ) : (

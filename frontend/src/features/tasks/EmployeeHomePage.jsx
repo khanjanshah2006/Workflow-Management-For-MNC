@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useFirstName } from "../../hooks/useFirstName";
 import { fetchAllMyTasks, computeTaskMetrics } from "../../api/tasksApi";
 import { getMyLeaveBalances } from "../../api/leaveApi";
 import { useAuth } from "../../context/AuthContext";
@@ -50,7 +51,7 @@ export default function EmployeeHomePage() {
   }, [tasks]);
 
   const balances = leaveQ.data?.balances || (Array.isArray(leaveQ.data) ? leaveQ.data : []);
-  const first = (user?.full_name || "").split(" ")[0];
+  const first = useFirstName(user);
 
   return (
     <section className="page ws-home">

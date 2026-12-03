@@ -77,7 +77,7 @@ export default function ReopenTicketModal({
             </div>
           </div>
 
-          <footer className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "20px" }}>
+          <footer className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
             <button
               type="button"
               className="btn-secondary"

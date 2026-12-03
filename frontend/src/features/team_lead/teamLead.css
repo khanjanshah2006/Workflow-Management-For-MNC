@@ -1076,3 +1076,7 @@
 .card-due-overdue, .badge-overdue-inline { color: var(--ws-late-fg, var(--ws-danger-fg)); font-weight: 600; }
 
 .alert-banner-warning { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 10px 12px; border-radius: var(--ws-radius-m); background: var(--ws-warn-bg); color: var(--ws-warn-fg); font-size: 13px; }
+
+/* Resubmission context in the review dialog (R2-46) */
+.review-attempt-banner { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--ws-radius-m); background: var(--ws-warn-bg); color: var(--ws-warn-fg); font-size: 13px; }
+.review-attempt-feedback { color: var(--ws-text); }

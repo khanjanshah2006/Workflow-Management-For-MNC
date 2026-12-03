@@ -486,3 +486,8 @@
     justify-content: flex-start;
   }
 }
+
+/* Approve / reject dialogs open on top of the conflict drawer, not dimmed behind it,
+   and the radio buttons are real, visible, clickable controls (R2-40). */
+.leave-decision-backdrop { z-index: 1300; }
+.action-radio-label input[type="radio"] { position: static; opacity: 1; width: 14px; height: 14px; margin: 0; accent-color: var(--ws-accent); pointer-events: auto; }

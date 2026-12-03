@@ -2599,3 +2599,26 @@ a.sidebar-user:focus-visible { outline: 2px solid var(--ws-accent); }
    widening the whole table and pushing every row's actions out of view (G-37, G-38). */
 td, th { overflow-wrap: anywhere; }
 .adm-table td, .ticket-queue-table td { max-width: 420px; }
+
+/* Keyboard focus is visible on the "Go to a page" box (G-48) */
+.page-search:focus-within { outline: 2px solid var(--ws-focus); outline-offset: 2px; border-radius: var(--ws-radius-m); }
+
+/* Native dropdowns match the app's other inputs (G-25) */
+select.form-control,
+.toolbar-filter-group select,
+.workspace-header-actions select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 32px;
+  padding: 0 32px 0 10px;
+  border: 1px solid var(--ws-border-control);
+  border-radius: var(--ws-radius-m);
+  background-color: var(--ws-surface);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ws-text-2) 50%), linear-gradient(135deg, var(--ws-text-2) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--ws-text);
+  font: var(--ws-ui);
+}
+select.form-control:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 1px; }

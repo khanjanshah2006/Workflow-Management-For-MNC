@@ -46,6 +46,10 @@ export const LoginPage = () => {
   const isCoolingDown = lockSecondsLeft > 0 || throttleSecondsLeft > 0;
 
   useEffect(() => {
+    document.title = "Sign in · WorkSphere";
+  }, []);
+
+  useEffect(() => {
     if (!isCoolingDown) return undefined;
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
