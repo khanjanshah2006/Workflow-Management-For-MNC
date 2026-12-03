@@ -1,6 +1,7 @@
 from datetime import date, datetime, timezone
 from typing import Optional, List, Tuple
 from uuid import UUID
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.project import Project, ProjectAssignment
@@ -608,6 +609,47 @@ class ProjectService:
             raise TeamNotFoundError(team_id)
         members = ProjectRepository.list_team_members(db, team_id)
         return [TeamMemberResponse.model_validate(m) for m in members]
+
+    @staticmethod
+    def remove_team_member(
+        db: Session,
+        project_id: int,
+        team_id: int,
+        emp_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> None:
+        """Remove an employee from a project team (US-07 / D-20)."""
+        project = ProjectRepository.get_project_by_id(db, project_id)
+        if not project:
+            raise ProjectNotFoundError(project_id)
+
+        role = current_user.user_type.value if hasattr(current_user.user_type, "value") else str(current_user.user_type)
+        if role == "PM":
+            pm = ProjectRepository.get_pm_by_account_id(db, current_user.account_id)
+            if not pm or project.pm_id != pm.pm_id:
+                raise UnauthorizedProjectAccessError("Only the assigned PM or Admin can remove members from this project team.")
+
+        team = ProjectRepository.get_team_by_id(db, team_id)
+        if not team or team.project_id != project_id:
+            raise TeamNotFoundError(team_id)
+
+        member = ProjectRepository.get_team_member(db, team_id, emp_id)
+        if not member:
+            raise HTTPException(status_code=404, detail=f"Employee {emp_id} is not a member of team {team_id}.")
+
+        db.delete(member)
+        write_audit_log(
+            db=db,
+            action=AuditAction.DELETE,
+            entity_name="TEAM_MEMBER",
+            entity_ref_id=str(member.team_member_id),
+            account_id=current_user.account_id,
+            old_value={"team_id": team_id, "emp_id": emp_id},
+            ip_address=ip_address,
+            commit=False,
+        )
+        db.commit()
 
     # ------------------------------------------
     # Milestone Operations (US-08)

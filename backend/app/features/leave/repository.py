@@ -69,6 +69,7 @@ class LeaveRepository:
         yearly_quota: int,
         is_paid: bool,
         description: Optional[str],
+        region: Optional[str] = None,
     ) -> LeaveType:
         """Add a new active leave type and flush to get its ID. The caller commits."""
         leave_type = LeaveType(
@@ -76,6 +77,7 @@ class LeaveRepository:
             yearly_quota=yearly_quota,
             is_paid=is_paid,
             description=description,
+            region=region,
             is_active=True,
         )
         db.add(leave_type)

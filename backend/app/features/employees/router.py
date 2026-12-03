@@ -10,6 +10,7 @@ from app.models.user_account import UserAccount
 from app.models.enums import CommonStatus, UserType
 from app.features.employees.schemas import (
     EmployeeCreate,
+    EmployeeUpdate,
     EmployeeStatusUpdate,
     EmployeeSummaryResponse,
     EmployeeDetailResponse,
@@ -72,6 +73,34 @@ def get_employee(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         ) from exc
+
+
+@router.put(
+    "/{emp_id}",
+    response_model=EmployeeDetailResponse,
+    summary="Update employee record (US-04 / D-07)",
+    description="Update employee name, phone, designation, or department. Restricted to HR, ADMIN, and SYSTEM_ADMIN.",
+)
+def update_employee(
+    emp_id: int,
+    payload: EmployeeUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(require_role([roles.HR, roles.ADMIN, roles.SYSTEM_ADMIN])),
+) -> EmployeeDetailResponse:
+    client_ip = request.client.host if request.client else None
+    try:
+        return EmployeeService.update_employee(
+            db=db,
+            emp_id=emp_id,
+            payload=payload,
+            actor_account_id=current_user.account_id,
+            ip_address=client_ip,
+        )
+    except EmployeeNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except DepartmentNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @router.get(
