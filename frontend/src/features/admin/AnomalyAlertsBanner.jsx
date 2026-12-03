@@ -2,7 +2,8 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { adminApi } from "../../api/adminApi";
 import { useToast } from "../../components/common/Toast";
-import { ACCOUNT_LOCKED_ALERT, formatLockedUntil } from "./lockState";
+import { ACCOUNT_LOCKED_ALERT } from "./lockState";
+import { formatLocalDateTime, localizeUtcInText } from "../../utils/dateTime";
 import useUnlockAccount from "./useUnlockAccount";
 import "./admin.css";
 
@@ -23,18 +24,8 @@ const ALERT_TYPE_META = {
  */
 function formatAlertTime(isoStr) {
   if (!isoStr) return "Just now";
-  try {
-    const d = new Date(isoStr);
-    if (isNaN(d.getTime())) return String(isoStr);
-    return d.toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return String(isoStr);
-  }
+  // Server times are UTC; show them in the viewer's zone like every other time (G-61).
+  return formatLocalDateTime(isoStr) || String(isoStr);
 }
 
 /**
@@ -213,7 +204,7 @@ export function AnomalyAlertsBanner() {
                 </div>
 
                 <p className="anomaly-alert-description">
-                  {alert.description}
+                  {localizeUtcInText(alert.description)}
                 </p>
 
                 {/* Metadata Row: Source IP, Target Account, Attempts, Timestamp */}
@@ -254,7 +245,7 @@ export function AnomalyAlertsBanner() {
                     <div className="anomaly-meta-item">
                       <span className="anomaly-meta-label">Locked Until:</span>
                       <span className="anomaly-meta-val">
-                        {formatLockedUntil(alert.last_timestamp)}
+                        {formatLocalDateTime(alert.last_timestamp)}
                       </span>
                     </div>
                   )}

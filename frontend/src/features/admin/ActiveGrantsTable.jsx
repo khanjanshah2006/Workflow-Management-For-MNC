@@ -114,11 +114,30 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
     staleTime: 15 * 1000,
   });
 
+  // Grants carry only the account id; look up the person's name and email so the
+  // table, dialog and toast never show a bare UUID (G-5).
+  const { data: userPage } = useQuery({
+    queryKey: ["admin", "users", "grant-names"],
+    queryFn: () => adminApi.getUsers({ page: 1, limit: 100 }),
+    enabled: Array.isArray(grants) && grants.length > 0,
+    staleTime: 60 * 1000,
+  });
+
   // Filter only unrevoked grants for active table view
   const activeGrants = useMemo(() => {
     if (!Array.isArray(grants)) return [];
-    return grants.filter((g) => !g.revoked_at);
-  }, [grants]);
+    const people = new Map((userPage?.items || []).map((u) => [String(u.account_id), u]));
+    return grants
+      .filter((g) => !g.revoked_at)
+      .map((g) => {
+        const person = people.get(String(g.user_id));
+        return {
+          ...g,
+          user_email: g.user_email || person?.email || null,
+          user_name: g.user_name || person?.full_name || null,
+        };
+      });
+  }, [grants, userPage]);
 
   // Revoke elevated access mutation: DELETE /api/v1/admin/elevated-access/{grant_id}
   const revokeMutation = useMutation({
@@ -132,7 +151,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
       setConfirmRevokeTarget(null);
       setActionFeedback({
         type: "success",
-        message: `Revoked ${grant.granted_role} access for ${grant.user_email || grant.user_id}.`,
+        message: `Revoked ${grant.granted_role} access for ${grant.user_name || grant.user_email || "this account"}.`,
       });
       setTimeout(() => setActionFeedback(null), 6000);
     },
@@ -278,7 +297,7 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                 <strong>{confirmRevokeTarget.granted_role}</strong> elevated
                 privilege for user{" "}
                 <strong>
-                  {confirmRevokeTarget.user_email || confirmRevokeTarget.user_id}
+                  {confirmRevokeTarget.user_name || confirmRevokeTarget.user_email || "this account"}
                 </strong>
                 ?
               </p>
@@ -418,16 +437,10 @@ export function ActiveGrantsTable({ onOpenGrantModal }) {
                   <tr key={grant.id}>
                     <td>
                       <div style={{ fontWeight: 600, color: "var(--ws-text)" }}>
-                        {grant.user_email || "User"}
+                        {grant.user_name || grant.user_email || "Unknown account"}
                       </div>
-                      <div
-                        style={{
-                          fontSize: "11px",
-                          color: "var(--ws-text-3)",
-                          fontFamily: "monospace",
-                        }}
-                      >
-                        {grant.user_id}
+                      <div style={{ fontSize: "11px", color: "var(--ws-text-3)" }}>
+                        {grant.user_name ? grant.user_email : ""}
                       </div>
                     </td>
                     <td>

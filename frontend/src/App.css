@@ -2588,3 +2588,7 @@ a.sidebar-user:focus-visible { outline: 2px solid var(--ws-accent); }
 }
 .skip-link:focus, .skip-link:focus-visible { transform: none; outline: 2px solid var(--ws-focus); outline-offset: 2px; }
 .main-content:focus { outline: none; }
+
+/* "No access" page: a way out even when shown outside the app shell (G-58) */
+.no-access-page { padding: 32px 24px; max-width: 720px; margin: 0 auto; }
+.no-access-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }

@@ -225,7 +225,7 @@ export default function ReporterSupportPage() {
       {/* Page Header */}
       <header className="support-header">
         <div className="support-header-info">
-          <div className="page-eyebrow">EMPLOYEE SELF-SERVICE</div>
+          <div className="page-eyebrow">HELP DESK</div>
           <div className="support-title-row">
             <h1>My Support Tickets</h1>
           </div>

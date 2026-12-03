@@ -4,21 +4,9 @@ import NotificationBell from "../common/NotificationBell";
 import Icon, { LogoMark } from "../ui/Icon";
 import { useTheme } from "../ui/useTheme";
 import { useAuth } from "../../context/AuthContext";
-import { navConfig, filterNavForRole } from "./navConfig";
+import { navConfig, filterNavForRole, hideUnusableNavItems, ROLE_LABELS } from "./navConfig";
 import { ROUTES } from "../../routes";
 import PageSearch from "./PageSearch";
-
-const ROLE_LABELS = {
-  EMPLOYEE: "Employee",
-  TEAM_LEAD: "Team Lead",
-  PM: "Project Manager",
-  HR: "HR Manager",
-  IT_SUPPORT: "IT Support",
-  ADMIN: "Admin",
-  SYSTEM_ADMIN: "System Admin",
-  MNC_EXECUTIVE: "Executive",
-  CLIENT: "Client",
-};
 
 const SIDEBAR_WIDTH_KEY = "ws-sidebar-width";
 const SIDEBAR_MIN = 200;
@@ -86,7 +74,7 @@ export default function AppLayout() {
     await logout();
   };
 
-  const activeNavigation = filterNavForRole(navConfig, role);
+  const activeNavigation = hideUnusableNavItems(filterNavForRole(navConfig, role), user);
 
   const currentPage =
     activeNavigation.find((item) => item.path === location.pathname)?.label ??

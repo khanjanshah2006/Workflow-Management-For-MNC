@@ -400,7 +400,7 @@ export default function ProfilePage() {
       <section className="page profile-page-container">
         <div className="profile-header-row">
           <div className="profile-header-info">
-            <div className="page-eyebrow">WORKSPACE / EMPLOYEE SELF-SERVICE</div>
+            <div className="page-eyebrow">MY ACCOUNT</div>
             <h1>Employee Profile</h1>
           </div>
         </div>
@@ -425,7 +425,7 @@ export default function ProfilePage() {
       <section className="page profile-page-container">
         <div className="profile-header-row">
           <div className="profile-header-info">
-            <div className="page-eyebrow">WORKSPACE / EMPLOYEE SELF-SERVICE</div>
+            <div className="page-eyebrow">MY ACCOUNT</div>
             <h1>Employee Profile</h1>
             <p className="page-description">
               View your organizational profile and manage your personal contact information.
@@ -495,7 +495,7 @@ export default function ProfilePage() {
       {/* Page Header */}
       <div className="profile-header-row">
         <div className="profile-header-info">
-          <div className="page-eyebrow">WORKSPACE / EMPLOYEE SELF-SERVICE</div>
+          <div className="page-eyebrow">MY ACCOUNT</div>
           <h1>My Profile</h1>
           <p className="page-description">
             Review organizational assignment details and maintain your self-service contact records.

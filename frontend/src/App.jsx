@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   Navigate,
+  Link,
   useLocation,
 } from "react-router-dom";
 import {
@@ -99,32 +100,19 @@ function RoleShell() {
   return isClient(role) ? <ClientPortalLayout /> : <AppLayout />;
 }
 
-function PagePlaceholder({ title, description }) {
+function NotFound() {
+  const { role } = useAuth();
   return (
-    <section className="page">
-      <div className="page-eyebrow">WORKSPACE</div>
-      <h1>{title}</h1>
-      <p className="page-description">{description}</p>
-
-      <div className="placeholder-panel">
-        <div className="placeholder-symbol">✳</div>
-        <h2>{title} page</h2>
-        <p>
-          The shared layout and routing are ready. Feature-specific content
-          will be added in the relevant development task.
-        </p>
-        <span className="status-label">Foundation in progress</span>
+    <section className="page no-access-page">
+      <div className="page-eyebrow">NOT FOUND</div>
+      <h1>Page not found</h1>
+      <p className="page-description">There is no page at this address. Check the link, or go back home.</p>
+      <div className="no-access-actions" style={{ justifyContent: "flex-start" }}>
+        <Link className="btn btn-primary" to={getHomeRouteForRole(role) || "/"}>
+          Go to my home page
+        </Link>
       </div>
     </section>
-  );
-}
-
-function NotFound() {
-  return (
-    <PagePlaceholder
-      title="Page not found"
-      description="The requested route does not exist."
-    />
   );
 }
 
@@ -173,6 +161,9 @@ function App() {
               >
                 <Route path="/account/security" element={<AccountSecurityPage />} />
                 <Route path={ROUTES.NOTIFICATIONS} element={<NotificationsPage />} />
+                {/* Unknown address: "Page not found" in the user's own shell, for every
+                    role (a client used to get "403", R2-55). */}
+                <Route path="*" element={<NotFound />} />
               </Route>
 
               {/* Guarded Internal Application Shell: requires internal role */}
@@ -420,8 +411,6 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
-
-                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
             </Suspense>
