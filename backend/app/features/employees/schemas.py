@@ -101,14 +101,6 @@ class EmployeeStatusUpdate(BaseModel):
     status: CommonStatus = Field(..., description="Target employment status")
 
 
-class EmployeeUpdate(BaseModel):
-    """Payload to update employee record details (US-04 / D-07)."""
-    full_name: Optional[str] = Field(None, min_length=2, max_length=150)
-    phone: Optional[str] = Field(None, max_length=50)
-    designation: Optional[str] = Field(None, min_length=2, max_length=100)
-    dept_id: Optional[int] = Field(None, ge=1)
-
-
 class EmployeeSummaryResponse(BaseModel):
     """Summary item for employee directory browsing."""
     model_config = ConfigDict(from_attributes=True)
