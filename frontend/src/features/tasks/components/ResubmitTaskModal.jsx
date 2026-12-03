@@ -1,6 +1,18 @@
 import { useState, useRef, useEffect } from "react";
-import { resubmitTask, isValidUrl } from "../../../api/tasksApi";
+import {
+  resubmitTask,
+  isValidUrl,
+  validateDeliverableFile,
+  ALLOWED_FILE_EXTENSIONS,
+} from "../../../api/tasksApi";
 import Icon from "../../../components/ui/Icon";
+
+function formatFileSize(bytes) {
+  if (!bytes || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  return `${(bytes / Math.pow(1024, i)).toFixed(1)} ${units[i]}`;
+}
 
 /**
  * ResubmitTaskModal Component (US-13)
@@ -20,11 +32,16 @@ import Icon from "../../../components/ui/Icon";
 export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
   const [revisedRemarks, setRevisedRemarks] = useState("");
   const [newFileUrl, setNewFileUrl] = useState("");
+  const [file, setFile] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
   const remarksRef = useRef(null);
   const urlInputRef = useRef(null);
+  const fileInputRef = useRef(null);
+
+  const acceptAttribute = ALLOWED_FILE_EXTENSIONS.join(",");
 
   useEffect(() => {
     remarksRef.current?.focus();
@@ -60,11 +77,20 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
       return;
     }
 
+    if (file) {
+      const check = validateDeliverableFile(file);
+      if (!check.valid) {
+        setErrorMessage(check.error);
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const result = await resubmitTask(task.task_id, {
         revised_remarks: trimmedRemarks,
         new_file_url: trimmedUrl || null,
+        file: file || undefined,
       });
 
       if (onSuccess) {
@@ -175,6 +201,108 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
               />
             </div>
 
+            {/* Revised Deliverable File Upload (US-13 / D-15) */}
+            <div className="form-group">
+              <label className="form-label">
+                <span>Updated Deliverable File (Optional)</span>
+                <span style={{ fontSize: 11, fontWeight: 500, color: "var(--ws-text-2)" }}>
+                  Max 5 MB
+                </span>
+              </label>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept={acceptAttribute}
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0];
+                  if (!chosen) return;
+                  const check = validateDeliverableFile(chosen);
+                  if (!check.valid) {
+                    setFile(null);
+                    setErrorMessage(check.error);
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                    return;
+                  }
+                  setErrorMessage(null);
+                  setFile(chosen);
+                }}
+                disabled={isSubmitting}
+                style={{ display: "none" }}
+                id="resubmit-file-input"
+              />
+              {!file ? (
+                <div
+                  className={`file-dropzone ${isDragging ? "dragging" : ""}`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!isSubmitting) setIsDragging(true);
+                  }}
+                  onDragLeave={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsDragging(false);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsDragging(false);
+                    if (isSubmitting) return;
+                    const dropped = e.dataTransfer?.files?.[0];
+                    if (!dropped) return;
+                    const check = validateDeliverableFile(dropped);
+                    if (!check.valid) {
+                      setFile(null);
+                      setErrorMessage(check.error);
+                      return;
+                    }
+                    setErrorMessage(null);
+                    setFile(dropped);
+                  }}
+                  onClick={() => fileInputRef.current?.click()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  aria-label="Upload revised deliverable file"
+                >
+                  <div className="file-dropzone-icon" aria-hidden="true">
+                    <Icon name="report" size={14} />
+                  </div>
+                  <p className="file-dropzone-text">
+                    <strong>Click to browse</strong> or drag and drop revised deliverable
+                  </p>
+                  <p className="file-dropzone-hint">
+                    Supported: PDF, ZIP, TAR.GZ, PNG, JPG, JPEG, DOCX (up to 5MB)
+                  </p>
+                </div>
+              ) : (
+                <div className="file-preview-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <strong>{file.name}</strong>{" "}
+                    <span style={{ fontSize: 12, color: "var(--ws-text-2)" }}>
+                      ({formatFileSize(file.size)})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-xs"
+                    disabled={isSubmitting}
+                    onClick={() => {
+                      setFile(null);
+                      if (fileInputRef.current) fileInputRef.current.value = "";
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
+
             {/* Revised Deliverable URL Input */}
             <div className="form-group">
               <label htmlFor="resubmit-url" className="form-label">
@@ -190,16 +318,9 @@ export default function ResubmitTaskModal({ task, onClose, onSuccess }) {
                 onChange={(e) => setNewFileUrl(e.target.value)}
                 disabled={isSubmitting}
               />
-              <div className="resubmit-url-notice">
-                <span className="resubmit-url-notice-icon" aria-hidden="true">
-                  ℹ️
-                </span>
-                <div>
-                  <strong>Backend Deliverable Contract:</strong> The backend resubmission endpoint
-                  currently accepts deliverables via URL reference (e.g. GitHub Pull Request, Cloud Storage link,
-                  or deployment preview). Direct binary file upload for resubmission is tracked as a pending backend capability.
-                </div>
-              </div>
+              <span className="field-hint">
+                Attach a revised file above, provide an updated URL link, or both.
+              </span>
             </div>
           </div>
 

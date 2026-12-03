@@ -415,6 +415,10 @@ class TaskService:
         task_id: int,
         payload: TaskResubmitSchema,
         current_user: Any,
+        file: Optional[UploadFile] = None,
+        file_bytes: Optional[bytes] = None,
+        original_filename: Optional[str] = None,
+        ip_address: Optional[str] = None,
     ) -> TaskResubmitResponse:
         task = TaskRepository.get_task_by_id(db, task_id)
         if task is None:
@@ -440,6 +444,25 @@ class TaskService:
                 detail=f"Task must currently have status == 'REJECTED' to resubmit. Current status: '{current_task_status}'.",
             )
 
+        stored_file_id = None
+        final_file_name = None
+        final_file_size = None
+        if file or file_bytes:
+            upload_payload = file if file is not None else (
+                original_filename or "deliverable",
+                file_bytes,
+                "application/octet-stream",
+            )
+            stored = save_file(
+                db=db,
+                purpose="TASK_SUBMISSION",
+                upload=upload_payload,
+                uploaded_by=current_user,
+            )
+            stored_file_id = stored.file_id
+            final_file_name = stored.filename
+            final_file_size = stored.size_bytes
+
         TaskRepository.update_task_status(db, task, TaskStatus.IN_REVIEW)
 
         submission = TaskRepository.create_submission(
@@ -448,7 +471,16 @@ class TaskService:
             submitted_by=emp_id,
             remarks=payload.revised_remarks,
             file_url=payload.new_file_url,
+            file_name=final_file_name,
+            file_size_bytes=final_file_size,
+            file_id=stored_file_id,
         )
+
+        if stored_file_id:
+            submission.file_url = (
+                f"/api/v1/tasks/{task.task_id}/submissions/{submission.submission_id}/file"
+            )
+            db.flush()
 
         cls._notify_team_lead(db, task)
 
@@ -464,8 +496,10 @@ class TaskService:
                 "status": TaskStatus.IN_REVIEW.value,
                 "submission_id": submission.submission_id,
                 "revised_remarks": payload.revised_remarks,
-                "new_file_url": payload.new_file_url,
+                "new_file_url": submission.file_url,
+                "file_name": final_file_name,
             },
+            ip_address=ip_address,
         )
 
         db.commit()
@@ -481,6 +515,8 @@ class TaskService:
             submission_id=submission.submission_id,
             revised_remarks=submission.remarks,
             new_file_url=submission.file_url,
+            file_name=submission.file_name,
+            file_size_bytes=submission.file_size_bytes,
             message="Task resubmitted successfully",
         )
 
@@ -587,6 +623,8 @@ class TaskService:
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Assignee is not an active member of the specified team.",
                 )
+        else:
+            assignee = None
 
         task = Task(
             project_id=payload.project_id,
@@ -621,6 +659,16 @@ class TaskService:
             ip_address=ip_address,
         )
 
+        if assignee is not None and assignee.account_id:
+            NotificationService.create_notification(
+                db=db,
+                user_id=assignee.account_id,
+                type=TASK_ASSIGNED,
+                title="New Task Assigned",
+                message=f"You have been assigned to task #{task.task_id}: '{task.title}'",
+                link=f"/tasks/{task.task_id}",
+            )
+
         db.commit()
         return TaskRepository.get_task_by_id(db, task.task_id) or task
 
@@ -643,6 +691,9 @@ class TaskService:
         page: int = 1,
         limit: int = 20,
     ) -> Tuple[List[Task], int]:
+        from app.features.tasks.overdue import OverdueService
+
+        OverdueService.ensure_upcoming_deadline_reminders_for_user(db, getattr(actor, "account_id", None))
         actor_emp = TaskRepository.get_employee_by_account_id(db, actor.account_id)
         if not actor_emp:
             return [], 0
@@ -662,6 +713,7 @@ class TaskService:
         team_id: Optional[int] = None,
         milestone_id: Optional[int] = None,
         status_filter: Optional[TaskStatus] = None,
+        overdue_only: bool = False,
         page: int = 1,
         limit: int = 20,
     ) -> Tuple[List[Task], int]:
@@ -677,6 +729,7 @@ class TaskService:
             team_id=team_id,
             milestone_id=milestone_id,
             status=status_filter,
+            overdue_only=overdue_only,
             page=page,
             limit=limit,
         )
@@ -859,6 +912,16 @@ class TaskSubmissionService:
             },
             ip_address=ip_address,
         )
+
+        if assignee is not None and assignee.account_id:
+            NotificationService.create_notification(
+                db=db,
+                user_id=assignee.account_id,
+                type=TASK_ASSIGNED,
+                title="New Task Assigned",
+                message=f"You have been assigned to task #{task.task_id}: '{task.title}'",
+                link=f"/tasks/{task.task_id}",
+            )
 
         db.commit()
         db.refresh(submission)
@@ -1121,6 +1184,16 @@ class TaskProgressService:
             },
             ip_address=ip_address,
         )
+
+        if assignee is not None and assignee.account_id:
+            NotificationService.create_notification(
+                db=db,
+                user_id=assignee.account_id,
+                type=TASK_ASSIGNED,
+                title="New Task Assigned",
+                message=f"You have been assigned to task #{task.task_id}: '{task.title}'",
+                link=f"/tasks/{task.task_id}",
+            )
 
         db.commit()
         db.refresh(task)

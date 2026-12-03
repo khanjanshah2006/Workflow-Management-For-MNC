@@ -179,6 +179,7 @@ export default function ProjectDetailPage() {
 
   const [activeTab, setActiveTab] = useState("milestones"); // 'milestones' | 'staffing'
   const [isAddMilestoneOpen, setIsAddMilestoneOpen] = useState(false);
+  const [editingMilestone, setEditingMilestone] = useState(null);
   const [pendingStatusChange, setPendingStatusChange] = useState(null); // target status to confirm
   const [statusActionError, setStatusActionError] = useState("");
   const [statusSuccessMessage, setStatusSuccessMessage] = useState("");
@@ -430,7 +431,14 @@ export default function ProjectDetailPage() {
             projectId={project.project_id}
             project={project}
             canManage={canManageProject}
-            onAddMilestone={() => setIsAddMilestoneOpen(true)}
+            onAddMilestone={() => {
+              setEditingMilestone(null);
+              setIsAddMilestoneOpen(true);
+            }}
+            onEditMilestone={(milestone) => {
+              setEditingMilestone(milestone);
+              setIsAddMilestoneOpen(true);
+            }}
           />
         </div>
       )}
@@ -442,11 +450,15 @@ export default function ProjectDetailPage() {
         </div>
       )}
 
-      {/* Add Milestone Modal Dialog (US-08) */}
+      {/* Add / Edit Milestone Modal Dialog (US-08) */}
       <AddMilestoneModal
         isOpen={isAddMilestoneOpen}
-        onClose={() => setIsAddMilestoneOpen(false)}
+        onClose={() => {
+          setIsAddMilestoneOpen(false);
+          setEditingMilestone(null);
+        }}
         project={project}
+        milestone={editingMilestone}
       />
 
       {/* Status Confirmation Modal Dialog (US-36) */}

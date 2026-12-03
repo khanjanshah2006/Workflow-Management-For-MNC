@@ -107,3 +107,7 @@ class TaskSubmission(Base):
     @property
     def new_file_url(self) -> str | None:
         return self.file_url
+
+    @property
+    def submitter_name(self) -> str | None:
+        return self.submitter.full_name if self.submitter else None

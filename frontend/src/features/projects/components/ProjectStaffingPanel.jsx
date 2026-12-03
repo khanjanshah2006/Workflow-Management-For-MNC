@@ -93,6 +93,28 @@ export default function ProjectStaffingPanel({ projectId }) {
     },
   });
 
+  // 4. Mutation: Remove / release employee from project roster (US-07 / D-20)
+  const removeMutation = useMutation({
+    mutationFn: (empId) => projectsApi.removeProjectAssignment(projectId, empId),
+    onSuccess: (_, empId) => {
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "eligible-employees"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "assignments"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "team-workload"] });
+      setActionMessage({
+        type: "success",
+        text: `Removed employee #${empId} from active project roster.`,
+      });
+      setTimeout(() => setActionMessage(null), 5000);
+    },
+    onError: (err) => {
+      setActionMessage({
+        type: "error",
+        text: err?.message || "Failed to remove team member from project.",
+      });
+      setTimeout(() => setActionMessage(null), 7000);
+    },
+  });
+
   const handleRoleChange = (empId, value) => {
     setRoleInputs((prev) => ({
       ...prev,
@@ -382,6 +404,7 @@ export default function ProjectStaffingPanel({ projectId }) {
                     <th>Role in Project</th>
                     <th>Assigned On</th>
                     <th>Status</th>
+                    <th className="th-action">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -414,6 +437,20 @@ export default function ProjectStaffingPanel({ projectId }) {
                           <span className="status-dot-active" />
                           {assignment.released_on ? "Released" : "Active Roster"}
                         </span>
+                      </td>
+                      <td className="action-cell">
+                        {!assignment.released_on && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            style={{ padding: "4px 10px", fontSize: "12px", color: "var(--ws-danger-fg)" }}
+                            disabled={removeMutation.isPending}
+                            onClick={() => removeMutation.mutate(assignment.emp_id)}
+                            data-testid={`remove-roster-emp-${assignment.emp_id}`}
+                          >
+                            Remove
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

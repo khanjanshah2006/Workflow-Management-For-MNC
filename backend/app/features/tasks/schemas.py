@@ -73,6 +73,7 @@ class TaskSubmissionResponse(BaseModel):
     file_name: Optional[str] = Field(None, description="Original filename of attached deliverable")
     file_size_bytes: Optional[int] = Field(None, description="Size of uploaded deliverable in bytes")
     file_id: Optional[int] = Field(None, description="Stored file identifier")
+    submitter_name: Optional[str] = Field(None, description="Full name of submitter")
     submitted_at: datetime = Field(..., description="Timestamp when the deliverable was submitted")
 
     model_config = ConfigDict(from_attributes=True)
@@ -138,7 +139,14 @@ class TaskResubmitResponse(BaseModel):
     submission_id: Optional[int] = None
     revised_remarks: Optional[str] = None
     new_file_url: Optional[str] = None
+    file_name: Optional[str] = None
+    file_size_bytes: Optional[int] = None
     message: str = "Task resubmitted successfully"
+
+
+class DeadlineReminderSweepResponse(BaseModel):
+    evaluated_tasks: int
+    reminders_sent: int
 
     model_config = ConfigDict(from_attributes=True)
 

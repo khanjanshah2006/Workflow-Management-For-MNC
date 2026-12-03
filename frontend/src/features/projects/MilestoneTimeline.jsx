@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { projectsApi } from "../../api/projectsApi";
 
 import { WsIcon } from "./ws/WsUi.jsx";
@@ -24,7 +24,14 @@ function formatDate(dateStr) {
  * Displays a chronological vertical timeline of milestones with status indicators.
  * Distinguishes pending vs completed milestones.
  */
-export default function MilestoneTimeline({ projectId, project, canManage, onAddMilestone }) {
+export default function MilestoneTimeline({
+  projectId,
+  project,
+  canManage,
+  onAddMilestone,
+  onEditMilestone,
+}) {
+  const queryClient = useQueryClient();
   const {
     data: milestones = [],
     isLoading,
@@ -36,6 +43,15 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
     queryFn: () => projectsApi.getMilestones(projectId),
     enabled: Boolean(projectId),
     retry: 1,
+  });
+
+  const toggleStatusMutation = useMutation({
+    mutationFn: ({ milestoneId, nextStatus }) =>
+      projectsApi.updateMilestone(projectId, milestoneId, { status: nextStatus }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId, "milestones"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId] });
+    },
   });
 
   // Sort milestones strictly chronologically by target_date ASC, then id ASC
@@ -188,17 +204,49 @@ export default function MilestoneTimeline({ projectId, project, canManage, onAdd
                       <p className="milestone-card-desc">{milestone.description}</p>
                     )}
 
-                    <div className="milestone-card-footer">
-                      <span className="milestone-id-tag">ID #{milestone.id}</span>
-                      {isCompleted && milestone.completed_at && (
-                        <span className="milestone-completed-at">
-                          Achieved on {formatDate(milestone.completed_at.split("T")[0])}
-                        </span>
-                      )}
-                      {!isCompleted && (
-                        <span className="milestone-checkpoint-label">
-                          Phase Checkpoint {idx + 1} of {totalCount}
-                        </span>
+                    <div className="milestone-card-footer" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                        <span className="milestone-id-tag">ID #{milestone.id}</span>
+                        {isCompleted && milestone.completed_at && (
+                          <span className="milestone-completed-at">
+                            Achieved on {formatDate(milestone.completed_at.split("T")[0])}
+                          </span>
+                        )}
+                        {!isCompleted && (
+                          <span className="milestone-checkpoint-label">
+                            Phase Checkpoint {idx + 1} of {totalCount}
+                          </span>
+                        )}
+                      </div>
+                      {canManage && (
+                        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                          {onEditMilestone && (
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              style={{ padding: "4px 10px", fontSize: "12px" }}
+                              onClick={() => onEditMilestone(milestone)}
+                              data-testid={`edit-milestone-${milestone.id}`}
+                            >
+                              Edit
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className={isCompleted ? "btn-secondary" : "btn-primary"}
+                            style={{ padding: "4px 10px", fontSize: "12px" }}
+                            disabled={toggleStatusMutation.isPending}
+                            onClick={() =>
+                              toggleStatusMutation.mutate({
+                                milestoneId: milestone.id,
+                                nextStatus: isCompleted ? "PENDING" : "COMPLETED",
+                              })
+                            }
+                            data-testid={`toggle-milestone-${milestone.id}`}
+                          >
+                            {isCompleted ? "Reopen" : "Mark Completed"}
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>

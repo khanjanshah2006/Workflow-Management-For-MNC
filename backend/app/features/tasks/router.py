@@ -11,6 +11,7 @@ from app.features.tasks.comments import TaskCommentService
 from app.features.tasks.overdue import OverdueService
 from app.features.tasks.repository import TaskRepository
 from app.features.tasks.schemas import (
+    DeadlineReminderSweepResponse,
     OverdueSweepResponse,
     OverdueTasksResponse,
     PaginatedTasksResponse,
@@ -261,6 +262,23 @@ def check_overdue_tasks(
     )
 
 
+@router.post(
+    "/check-deadlines",
+    response_model=DeadlineReminderSweepResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Send 24-hour upcoming task deadline reminders (US-19)",
+    description="Notifies assignees once per due date when non-DONE tasks are due within 24 hours.",
+)
+def check_upcoming_deadlines(
+    today: date = Depends(get_today),
+    current_user: UserAccount = Depends(require_role(["ADMIN", "SYSTEM_ADMIN", "PM", "TEAM_LEAD"])),
+    db: Session = Depends(get_db),
+) -> DeadlineReminderSweepResponse:
+    return DeadlineReminderSweepResponse(
+        **OverdueService.emit_upcoming_deadline_reminders(db=db, today=today, commit=True)
+    )
+
+
 # ── Dynamic Item Routes (/{id}) ─────────────────────────────────────────
 
 @router.get(
@@ -475,21 +493,64 @@ async def submit_task(
     summary="Resubmit revised task after rejection (US-13)",
     description=(
         "Allow employees to resubmit revised work following a rejection. "
-        "Validates task.status == REJECTED, transitions to IN_REVIEW, records a new task_submission, "
-        "and dispatches a notification to the Team Lead."
+        "Accepts either JSON or multipart/form-data with optional file upload, "
+        "validates task.status == REJECTED, transitions to IN_REVIEW, records a new task_submission, "
+        "and notifies the Team Lead."
     ),
 )
-def resubmit_task(
+async def resubmit_task(
     id: int,
-    payload: TaskResubmitSchema,
+    request: Request,
     current_user: UserAccount = Depends(_check_resubmit_access),
     db: Session = Depends(get_db),
 ) -> TaskResubmitResponse:
+    content_type = request.headers.get("content-type", "").lower()
+    file_obj: Optional[UploadFile] = None
+    file_name_val: Optional[str] = None
+
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        remarks_raw = str(form.get("revised_remarks") or form.get("remarks") or "")
+        url_raw = form.get("new_file_url") or form.get("file_url")
+        raw_file = form.get("file")
+        if raw_file is not None and hasattr(raw_file, "filename") and getattr(raw_file, "filename", None):
+            file_obj = raw_file
+            file_name_val = raw_file.filename
+        try:
+            payload = TaskResubmitSchema(
+                revised_remarks=remarks_raw,
+                new_file_url=str(url_raw) if url_raw else None,
+            )
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(exc),
+            ) from exc
+    else:
+        try:
+            body = await request.json()
+        except Exception:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid JSON payload provided.",
+            )
+        try:
+            payload = TaskResubmitSchema.model_validate(body)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(exc),
+            ) from exc
+
+    ip_address = request.client.host if request.client else None
     return TaskService.resubmit_task(
         db=db,
         task_id=id,
         payload=payload,
         current_user=current_user,
+        file=file_obj,
+        original_filename=file_name_val,
+        ip_address=ip_address,
     )
 
 
@@ -604,6 +665,7 @@ def get_project_tasks(
     team_id: Optional[int] = Query(None, ge=1),
     milestone_id: Optional[int] = Query(None, ge=1),
     status_filter: Optional[TaskStatus] = Query(None, alias="status"),
+    overdue_only: bool = Query(False),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
@@ -615,6 +677,7 @@ def get_project_tasks(
         team_id=team_id,
         milestone_id=milestone_id,
         status_filter=status_filter,
+        overdue_only=overdue_only,
         page=page,
         limit=limit,
     )

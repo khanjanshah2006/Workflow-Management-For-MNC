@@ -398,13 +398,71 @@ class ProjectService:
         return ProjectAssignmentResponse.model_validate(assignment)
 
     @staticmethod
-    def list_assignments(db: Session, project_id: int) -> List[ProjectAssignmentResponse]:
-        """List all assignments on a project."""
+    def list_assignments(
+        db: Session, project_id: int, include_released: bool = False
+    ) -> List[ProjectAssignmentResponse]:
+        """List active (or all) assignments on a project."""
         project = ProjectRepository.get_project_by_id(db, project_id)
         if not project:
             raise ProjectNotFoundError(project_id)
-        assignments = ProjectRepository.list_project_assignments(db, project_id)
+        assignments = ProjectRepository.list_project_assignments(
+            db, project_id, include_released=include_released
+        )
         return [ProjectAssignmentResponse.model_validate(a) for a in assignments]
+
+    @staticmethod
+    def remove_employee_from_project(
+        db: Session,
+        project_id: int,
+        emp_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> dict:
+        """Release an employee from a project's active roster and project teams (US-07 / D-20)."""
+        project = ProjectRepository.get_project_by_id(db, project_id)
+        if not project:
+            raise ProjectNotFoundError(project_id)
+
+        ProjectService._verify_pm_ownership(db, project, current_user)
+
+        assignment = ProjectRepository.get_active_assignment(db, project_id, emp_id)
+        if not assignment:
+            raise EmployeeNotFoundError(emp_id)
+
+        release_dt = date.today()
+        ProjectRepository.release_assignment(db, assignment, release_dt)
+
+        # Also remove from any teams scoped strictly to this project
+        for team in ProjectRepository.list_project_teams(db, project_id):
+            ProjectRepository.remove_team_member(db, team.team_id, emp_id)
+
+        write_audit_log(
+            db=db,
+            action=AuditAction.DELETE,
+            entity_name="PROJECT_ASSIGNMENT",
+            entity_ref_id=str(assignment.assignment_id),
+            account_id=current_user.account_id,
+            old_value={
+                "project_id": project_id,
+                "emp_id": emp_id,
+                "role_in_project": assignment.role_in_project,
+                "released_on": None,
+            },
+            new_value={
+                "project_id": project_id,
+                "emp_id": emp_id,
+                "released_on": str(release_dt),
+            },
+            ip_address=ip_address,
+        )
+        db.commit()
+
+        return {
+            "message": f"Employee {emp_id} removed from project {project_id}",
+            "project_id": project_id,
+            "emp_id": emp_id,
+            "released_on": str(release_dt),
+        }
 
     @staticmethod
     def get_eligible_employees(

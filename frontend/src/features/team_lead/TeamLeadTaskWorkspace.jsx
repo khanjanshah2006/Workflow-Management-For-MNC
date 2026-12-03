@@ -9,8 +9,23 @@ import CreateTaskModal from "./CreateTaskModal";
 import ReassignTaskModal from "./ReassignTaskModal";
 import TaskReviewQueue from "./TaskReviewQueue";
 import ReviewDecisionModal from "./ReviewDecisionModal";
+import TaskDetailDrawer from "../tasks/TaskDetailDrawer";
 import "./teamLead.css";
 import Icon from "../../components/ui/Icon";
+
+function getLocalTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function isOverdueTask(task, todayIso) {
+  if (!task?.due_date) return false;
+  if ((task.status || "").toUpperCase() === "DONE") return false;
+  return String(task.due_date).slice(0, 10) < todayIso;
+}
 
 const STATUS_COLUMNS = [
   { key: "TODO", label: "To Do", badgeClass: "badge-status-todo" },
@@ -44,11 +59,13 @@ export default function TeamLeadTaskWorkspace() {
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [selectedPriority, setSelectedPriority] = useState("ALL");
   const [selectedAssignee, setSelectedAssignee] = useState("ALL");
+  const [showOverdueOnly, setShowOverdueOnly] = useState(false);
 
-  // Modal states
+  // Modal & drawer states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [reassigningTask, setReassigningTask] = useState(null);
   const [reviewingTask, setReviewingTask] = useState(null);
+  const [detailTaskId, setDetailTaskId] = useState(null);
 
   // Toast notification state
   const [toastMessage, setToastMessage] = useState(null);
@@ -141,6 +158,8 @@ export default function TeamLeadTaskWorkspace() {
 
   const teamMembers = (rawTeamMembers || []).map((m) => teamApi.normalizeMember(m));
 
+  const todayIso = getLocalTodayIso();
+
   // Compute KPI statistics
   const metrics = useMemo(() => {
     const total = tasks.length;
@@ -148,8 +167,9 @@ export default function TeamLeadTaskWorkspace() {
     const inProgress = tasks.filter((t) => (t.status || "").toUpperCase() === "IN_PROGRESS").length;
     const blocked = tasks.filter((t) => (t.status || "").toUpperCase() === "BLOCKED").length;
     const done = tasks.filter((t) => (t.status || "").toUpperCase() === "DONE").length;
-    return { total, inReview, inProgress, blocked, done };
-  }, [tasks]);
+    const overdue = tasks.filter((t) => isOverdueTask(t, todayIso)).length;
+    return { total, inReview, inProgress, blocked, done, overdue };
+  }, [tasks, todayIso]);
 
   // Filter tasks based on search and dropdown filters
   const filteredTasks = useMemo(() => {
@@ -167,6 +187,10 @@ export default function TeamLeadTaskWorkspace() {
         if (selectedAssignee === "UNASSIGNED" && task.assigned_to) return false;
         if (selectedAssignee !== "UNASSIGNED" && String(task.assigned_to) !== selectedAssignee) return false;
       }
+      // Overdue filter (US-15 / D-06)
+      if (showOverdueOnly && !isOverdueTask(task, todayIso)) {
+        return false;
+      }
       // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -176,7 +200,7 @@ export default function TeamLeadTaskWorkspace() {
       }
       return true;
     });
-  }, [tasks, selectedStatus, selectedPriority, selectedAssignee, searchQuery]);
+  }, [tasks, selectedStatus, selectedPriority, selectedAssignee, showOverdueOnly, searchQuery, todayIso]);
 
   // Group filtered tasks by status column for Kanban
   const kanbanColumns = useMemo(() => {
@@ -326,6 +350,15 @@ export default function TeamLeadTaskWorkspace() {
           <span className="kpi-stat-label">Blocked</span>
           <span className="kpi-stat-value">{metrics.blocked}</span>
         </div>
+        <div
+          className="kpi-stat-card kpi-blocked"
+          style={{ cursor: "pointer" }}
+          onClick={() => setShowOverdueOnly((prev) => !prev)}
+          title="Click to filter overdue tasks"
+        >
+          <span className="kpi-stat-label">Overdue</span>
+          <span className="kpi-stat-value">{metrics.overdue}</span>
+        </div>
         <div className="kpi-stat-card kpi-done">
           <span className="kpi-stat-label">Completed</span>
           <span className="kpi-stat-value">{metrics.done}</span>
@@ -446,6 +479,17 @@ export default function TeamLeadTaskWorkspace() {
                   </option>
                 ))}
               </select>
+
+              {/* Overdue Filter Toggle (US-15 / D-06) */}
+              <button
+                type="button"
+                className={`btn btn-sm ${showOverdueOnly ? "btn-danger" : "btn-secondary"}`}
+                onClick={() => setShowOverdueOnly((prev) => !prev)}
+                aria-pressed={showOverdueOnly}
+                data-testid="filter-overdue-btn"
+              >
+                Overdue Only ({metrics.overdue})
+              </button>
             </div>
           </div>
 
@@ -488,17 +532,45 @@ export default function TeamLeadTaskWorkspace() {
                           const priorityLower = (task.priority || "MEDIUM").toLowerCase();
                           const progressFillClass = getProgressFillClass(task.status);
                           const progressVal = task.progress_pct || 0;
+                          const overdue = isOverdueTask(task, todayIso);
 
                           return (
                             <div key={task.task_id} className="team-task-card">
                               <div className="card-top-meta">
                                 <span className="task-id-tag">#{task.task_id}</span>
-                                <span className={`badge-pill badge-priority-${priorityLower}`}>
-                                  {task.priority || "MEDIUM"}
-                                </span>
+                                <div style={{ display: "flex", gap: "4px", alignItems: "center" }}>
+                                  {overdue && (
+                                    <span className="badge-pill badge-priority-critical" data-testid={`overdue-badge-${task.task_id}`}>
+                                      OVERDUE
+                                    </span>
+                                  )}
+                                  <span className={`badge-pill badge-priority-${priorityLower}`}>
+                                    {task.priority || "MEDIUM"}
+                                  </span>
+                                </div>
                               </div>
 
-                              <h4 className="card-title">{task.title}</h4>
+                              <h4
+                                className="card-title"
+                                style={{ cursor: "pointer" }}
+                                onClick={() => setDetailTaskId(task.task_id)}
+                                title="Open task details & comments"
+                              >
+                                {task.title}
+                              </h4>
+
+                              {task.due_date && (
+                                <div
+                                  style={{
+                                    fontSize: "11.5px",
+                                    color: overdue ? "var(--ws-danger-fg)" : "var(--ws-text-2)",
+                                    fontWeight: overdue ? 600 : 400,
+                                    marginBottom: "6px",
+                                  }}
+                                >
+                                  Due: {task.due_date}
+                                </div>
+                              )}
 
                               <div className="card-assignee-row">
                                 <span className="assignee-chip">
@@ -528,6 +600,16 @@ export default function TeamLeadTaskWorkspace() {
 
                               <div className="card-actions-row">
                                 <button
+                                  type="button"
+                                  className="btn-card-action"
+                                  onClick={() => setDetailTaskId(task.task_id)}
+                                  title="View task details and comments"
+                                  data-testid={`open-comments-${task.task_id}`}
+                                >
+                                  Comments
+                                </button>
+                                <button
+                                  type="button"
                                   className="btn-card-action"
                                   onClick={() => setReassigningTask(task)}
                                   title="Reassign task to another team member"
@@ -580,10 +662,29 @@ export default function TeamLeadTaskWorkspace() {
                       </td>
                     </tr>
                   ) : (
-                    filteredTasks.map((task) => (
+                    filteredTasks.map((task) => {
+                      const overdue = isOverdueTask(task, todayIso);
+                      return (
                       <tr key={task.task_id}>
                         <td className="font-mono text-xs">#{task.task_id}</td>
-                        <td className="font-semibold">{task.title}</td>
+                        <td className="font-semibold">
+                          <button
+                            type="button"
+                            onClick={() => setDetailTaskId(task.task_id)}
+                            style={{
+                              background: "none",
+                              border: "none",
+                              padding: 0,
+                              color: "inherit",
+                              font: "inherit",
+                              cursor: "pointer",
+                              textAlign: "left",
+                              textDecoration: "underline",
+                            }}
+                          >
+                            {task.title}
+                          </button>
+                        </td>
                         <td>
                           {task.assignee?.full_name ||
                             (task.assigned_to ? `Employee #${task.assigned_to}` : "Unassigned")}
@@ -599,10 +700,21 @@ export default function TeamLeadTaskWorkspace() {
                           </span>
                         </td>
                         <td>{task.progress_pct || 0}%</td>
-                        <td>{task.due_date || "—"}</td>
+                        <td style={{ color: overdue ? "var(--ws-danger-fg)" : undefined, fontWeight: overdue ? 600 : undefined }}>
+                          {task.due_date || "—"}
+                          {overdue && " (Overdue)"}
+                        </td>
                         <td>
                           <div style={{ display: "flex", gap: "6px" }}>
                             <button
+                              type="button"
+                              className="btn btn-secondary btn-xs"
+                              onClick={() => setDetailTaskId(task.task_id)}
+                            >
+                              Comments
+                            </button>
+                            <button
+                              type="button"
                               className="btn btn-secondary btn-xs"
                               onClick={() => setReassigningTask(task)}
                             >
@@ -610,6 +722,7 @@ export default function TeamLeadTaskWorkspace() {
                             </button>
                             {task.status === "IN_REVIEW" && (
                               <button
+                                type="button"
                                 className="btn btn-warning btn-xs"
                                 onClick={() => setReviewingTask(task)}
                               >
@@ -619,7 +732,8 @@ export default function TeamLeadTaskWorkspace() {
                           </div>
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -654,10 +768,19 @@ export default function TeamLeadTaskWorkspace() {
 
       {/* Modal: Review Decision */}
       <ReviewDecisionModal
+        key={reviewingTask?.task_id || "none"}
         isOpen={Boolean(reviewingTask)}
         task={reviewingTask}
         onClose={() => setReviewingTask(null)}
         onSuccess={handleReviewDecision}
+      />
+
+      {/* Drawer: Task Details & Comments (US-33 / D-13) */}
+      <TaskDetailDrawer
+        taskId={detailTaskId}
+        readOnlyActions={true}
+        onClose={() => setDetailTaskId(null)}
+        onUpdateProgress={() => {}}
       />
     </div>
   );

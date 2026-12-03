@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List, Optional, Tuple, Union
 from uuid import UUID
 
@@ -203,6 +204,7 @@ class TaskRepository:
         team_id: Optional[int] = None,
         milestone_id: Optional[int] = None,
         status: Optional[TaskStatus] = None,
+        overdue_only: bool = False,
         page: int = 1,
         limit: int = 20,
     ) -> Tuple[List[Task], int]:
@@ -214,6 +216,12 @@ class TaskRepository:
             query = query.filter(Task.milestone_id == milestone_id)
         if status is not None:
             query = query.filter(Task.status == status)
+        if overdue_only:
+            query = query.filter(
+                Task.due_date.is_not(None),
+                Task.due_date < date.today(),
+                Task.status != TaskStatus.DONE,
+            )
 
         total = query.count()
         offset = (page - 1) * limit
@@ -278,12 +286,18 @@ class TaskRepository:
         submitted_by: Optional[int],
         remarks: str,
         file_url: Optional[str] = None,
+        file_name: Optional[str] = None,
+        file_size_bytes: Optional[int] = None,
+        file_id: Optional[int] = None,
     ) -> TaskSubmission:
         submission = TaskSubmission(
             task_id=task_id,
             submitted_by=submitted_by,
             remarks=remarks,
             file_url=file_url,
+            file_name=file_name,
+            file_size_bytes=file_size_bytes,
+            file_id=file_id,
         )
         db.add(submission)
         db.flush()

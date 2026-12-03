@@ -30,6 +30,9 @@ def list_my_notifications(
     current_user: UserAccount = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> PaginatedNotifications:
+    from app.features.tasks.overdue import OverdueService
+
+    OverdueService.ensure_upcoming_deadline_reminders_for_user(db, current_user.account_id)
     items, total = NotificationService.list_my_notifications(
         db=db,
         user_id=current_user.account_id,
@@ -56,6 +59,9 @@ def get_unread_count(
     current_user: UserAccount = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UnreadCountOut:
+    from app.features.tasks.overdue import OverdueService
+
+    OverdueService.ensure_upcoming_deadline_reminders_for_user(db, current_user.account_id)
     count = NotificationService.get_unread_count(db=db, user_id=current_user.account_id)
     return UnreadCountOut(count=count)
 

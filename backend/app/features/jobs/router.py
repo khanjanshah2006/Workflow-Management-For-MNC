@@ -75,6 +75,20 @@ def run_overdue_sweep_job(
     }
 
 
+@router.post(
+    "/deadline-reminders",
+    status_code=status.HTTP_200_OK,
+    summary="Trigger scheduled 24-hour task deadline reminder sweep (US-19)",
+    description="Notifies assignees for non-DONE tasks due within 24 hours. Protected by X-Job-Token.",
+)
+def run_deadline_reminders_job(
+    x_job_token: Optional[str] = Header(None, alias="X-Job-Token"),
+    db: Session = Depends(get_db),
+):
+    _require_job_token(x_job_token)
+    return OverdueService.emit_upcoming_deadline_reminders(db=db, today=date.today(), commit=True)
+
+
 class BackupReport(BaseModel):
     status: Literal["COMPLETED", "FAILED"]
     file_name: Optional[str] = Field(None, max_length=500)

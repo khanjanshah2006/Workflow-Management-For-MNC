@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { reviewTask, validateRejectionFeedback, openDeliverable } from "../../api/tasksApi";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  reviewTask,
+  validateRejectionFeedback,
+  openDeliverable,
+  getTaskSubmissions,
+} from "../../api/tasksApi";
 import Icon from "../../components/ui/Icon";
 
 /**
@@ -20,7 +25,32 @@ export default function ReviewDecisionModal({
   onSuccess,
 }) {
   const queryClient = useQueryClient();
-  const deliverableUrl = task?.deliverable_file_url || task?.file_url;
+
+  const { data: submissions = [], isLoading: isLoadingSubmissions } = useQuery({
+    queryKey: ["task-submissions", task?.task_id],
+    queryFn: () => getTaskSubmissions(task.task_id),
+    enabled: isOpen && Boolean(task?.task_id),
+  });
+
+  const latestSubmission =
+    Array.isArray(submissions) && submissions.length > 0
+      ? submissions[submissions.length - 1]
+      : null;
+
+  const deliverableUrl =
+    latestSubmission?.file_url || task?.deliverable_file_url || task?.file_url || null;
+  const deliverableName = latestSubmission?.file_name || task?.file_name || null;
+  const submissionRemarks =
+    latestSubmission?.remarks || task?.submission_remarks || task?.remarks || null;
+  const submitterName =
+    latestSubmission?.submitter_name ||
+    task?.assignee_name ||
+    task?.assignee?.full_name ||
+    (latestSubmission?.submitted_by
+      ? `Employee #${latestSubmission.submitted_by}`
+      : task?.assigned_to
+      ? `Employee #${task.assigned_to}`
+      : "Team Member");
 
   // Mode: "VIEW" | "REJECT_FORM"
   const [mode, setMode] = useState("VIEW");
@@ -132,7 +162,11 @@ export default function ReviewDecisionModal({
   const isFeedbackValid = charCount >= 10;
 
   // Format submission timestamp
-  const timestamp = task.submission_timestamp || task.updated_at || task.created_at;
+  const timestamp =
+    latestSubmission?.submitted_at ||
+    task.submission_timestamp ||
+    task.updated_at ||
+    task.created_at;
   const formattedTime = timestamp
     ? new Date(timestamp).toLocaleString(undefined, {
         dateStyle: "medium",
@@ -182,7 +216,7 @@ export default function ReviewDecisionModal({
             <div className="inspection-header">
               <div className="inspection-submitter">
                 <span className="submitter-label">Submitted by</span>
-                <strong>{task.assignee_name || task.assignee?.full_name || (task.assigned_to ? `Employee #${task.assigned_to}` : "Team Member")}</strong>
+                <strong>{submitterName}</strong>
               </div>
               <div className="inspection-time">
                 <span className="timestamp-badge"><Icon name="audit" size={14} /> {formattedTime}</span>
@@ -192,7 +226,9 @@ export default function ReviewDecisionModal({
             {/* Deliverable File / URL */}
             <div className="inspection-link-section">
               <span className="inspection-subhead">Deliverable Link / File:</span>
-              {deliverableUrl ? (
+              {isLoadingSubmissions && !deliverableUrl ? (
+                <span className="text-muted-italic">Loading latest submission...</span>
+              ) : deliverableUrl ? (
                 <button
                   type="button"
                   onClick={handleOpenDeliverable}
@@ -218,7 +254,7 @@ export default function ReviewDecisionModal({
                   <span className="link-text">
                     {downloadingUrl === deliverableUrl
                       ? "Downloading deliverable..."
-                      : deliverableUrl}
+                      : deliverableName || deliverableUrl}
                   </span>
                   <span className="link-arrow">↗</span>
                 </button>
@@ -231,7 +267,7 @@ export default function ReviewDecisionModal({
             <div className="inspection-remarks-section">
               <span className="inspection-subhead">Submitter Remarks:</span>
               <div className="remarks-quote-box">
-                {task.submission_remarks || task.remarks || "No additional remarks supplied by submitter."}
+                {submissionRemarks || "No additional remarks supplied by submitter."}
               </div>
             </div>
           </div>

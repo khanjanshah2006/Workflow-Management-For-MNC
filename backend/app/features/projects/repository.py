@@ -113,14 +113,23 @@ class ProjectRepository:
         )
 
     @staticmethod
-    def list_project_assignments(db: Session, project_id: int) -> List[ProjectAssignment]:
-        """List all assignments for a project."""
-        return (
-            db.query(ProjectAssignment)
-            .filter(ProjectAssignment.project_id == project_id)
-            .order_by(ProjectAssignment.assignment_id.asc())
-            .all()
-        )
+    def list_project_assignments(
+        db: Session, project_id: int, include_released: bool = False
+    ) -> List[ProjectAssignment]:
+        """List assignments for a project (active only by default)."""
+        query = db.query(ProjectAssignment).filter(ProjectAssignment.project_id == project_id)
+        if not include_released:
+            query = query.filter(ProjectAssignment.released_on.is_(None))
+        return query.order_by(ProjectAssignment.assignment_id.asc()).all()
+
+    @staticmethod
+    def release_assignment(
+        db: Session, assignment: ProjectAssignment, release_date: date
+    ) -> ProjectAssignment:
+        """Mark an active project assignment as released."""
+        assignment.released_on = release_date
+        db.flush()
+        return assignment
 
     @staticmethod
     def create_team(db: Session, team: Team) -> Team:
@@ -159,6 +168,17 @@ class ProjectRepository:
             .filter(TeamMember.team_id == team_id, TeamMember.emp_id == emp_id)
             .first()
         )
+
+    @staticmethod
+    def remove_team_member(db: Session, team_id: int, emp_id: int) -> int:
+        """Remove an employee from a project team. Returns deleted row count."""
+        deleted = (
+            db.query(TeamMember)
+            .filter(TeamMember.team_id == team_id, TeamMember.emp_id == emp_id)
+            .delete(synchronize_session=False)
+        )
+        db.flush()
+        return deleted
 
     @staticmethod
     def list_team_members(db: Session, team_id: int) -> List[TeamMember]:

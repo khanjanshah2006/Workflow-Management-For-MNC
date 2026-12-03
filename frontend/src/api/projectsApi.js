@@ -120,6 +120,17 @@ export async function assignEmployee(projectId, payload) {
 }
 
 /**
+ * Remove / release an employee from project roster (US-07 / D-20).
+ *
+ * @param {number|string} projectId
+ * @param {number|string} empId
+ * @returns {Promise<Object>}
+ */
+export async function removeProjectAssignment(projectId, empId) {
+  return apiClient.delete(`/api/v1/projects/${projectId}/assignments/${empId}`);
+}
+
+/**
  * List milestones for a project ordered chronologically (US-08).
  * @param {number|string} projectId
  * @returns {Promise<Array<Object>>}
@@ -136,6 +147,27 @@ export async function getMilestones(projectId) {
  */
 export async function createMilestone(projectId, payload) {
   return apiClient.post(`/api/v1/projects/${projectId}/milestones`, payload);
+}
+
+/**
+ * Update a milestone's title, description, target_date, or status (US-08 / D-18, D-19).
+ * @param {number|string} projectId
+ * @param {number|string} milestoneId
+ * @param {{ title?: string, description?: string|null, target_date?: string, status?: "PENDING"|"COMPLETED" }} payload
+ * @returns {Promise<Object>}
+ */
+export async function updateMilestone(projectId, milestoneId, payload) {
+  return apiClient.put(`/api/v1/projects/${projectId}/milestones/${milestoneId}`, payload);
+}
+
+/**
+ * Delete a milestone in a project (US-08).
+ * @param {number|string} projectId
+ * @param {number|string} milestoneId
+ * @returns {Promise<Object>}
+ */
+export async function deleteMilestone(projectId, milestoneId) {
+  return apiClient.delete(`/api/v1/projects/${projectId}/milestones/${milestoneId}`);
 }
 
 /**
@@ -200,8 +232,11 @@ export const projectsApi = {
   getProjectAssignments,
   getEligibleEmployees,
   assignEmployee,
+  removeProjectAssignment,
   getMilestones,
   createMilestone,
+  updateMilestone,
+  deleteMilestone,
   updateProjectStatus,
   getProjectDashboard,
   getProjectRisks,

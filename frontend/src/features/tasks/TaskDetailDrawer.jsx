@@ -109,6 +109,7 @@ export default function TaskDetailDrawer({
   onClose,
   onUpdateProgress,
   onTaskUpdated,
+  readOnlyActions = false,
 }) {
   const queryClient = useQueryClient();
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
@@ -255,41 +256,43 @@ export default function TaskDetailDrawer({
               <div style={{ fontSize: 12, color: "var(--ws-text-2)" }}>
                 <span>Team #{task.team_id}</span>
               </div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                {canUpdateProgress && (
-                  <button
-                    type="button"
-                    className="btn-drawer-primary"
-                    onClick={() => onUpdateProgress(task)}
-                  >
-                    <span aria-hidden="true"><Icon name="board" size={14} /></span> Update Progress
-                  </button>
-                )}
+              {!readOnlyActions && (
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                  {canUpdateProgress && (
+                    <button
+                      type="button"
+                      className="btn-drawer-primary"
+                      onClick={() => onUpdateProgress(task)}
+                    >
+                      <span aria-hidden="true"><Icon name="board" size={14} /></span> Update Progress
+                    </button>
+                  )}
 
-                {/* Submit Task for Review (US-11: visible strictly for IN_PROGRESS) */}
-                {task.status === "IN_PROGRESS" && (
-                  <button
-                    type="button"
-                    className="btn-drawer-submit"
-                    onClick={() => setIsSubmitModalOpen(true)}
-                    aria-label="Submit task deliverable for review"
-                  >
-                    <span aria-hidden="true"><Icon name="export" size={14} /></span> Submit for Review
-                  </button>
-                )}
+                  {/* Submit Task for Review (US-11: visible strictly for IN_PROGRESS) */}
+                  {task.status === "IN_PROGRESS" && (
+                    <button
+                      type="button"
+                      className="btn-drawer-submit"
+                      onClick={() => setIsSubmitModalOpen(true)}
+                      aria-label="Submit task deliverable for review"
+                    >
+                      <span aria-hidden="true"><Icon name="export" size={14} /></span> Submit for Review
+                    </button>
+                  )}
 
-                {/* Revise and Resubmit Task (US-13: visible strictly for REJECTED) */}
-                {task.status === "REJECTED" && (
-                  <button
-                    type="button"
-                    className="btn-drawer-resubmit"
-                    onClick={() => setIsResubmitModalOpen(true)}
-                    aria-label="Revise and resubmit rejected task"
-                  >
-                    <span aria-hidden="true"><Icon name="reassign" size={14} /></span> Revise &amp; Resubmit
-                  </button>
-                )}
-              </div>
+                  {/* Revise and Resubmit Task (US-13: visible strictly for REJECTED) */}
+                  {task.status === "REJECTED" && (
+                    <button
+                      type="button"
+                      className="btn-drawer-resubmit"
+                      onClick={() => setIsResubmitModalOpen(true)}
+                      aria-label="Revise and resubmit rejected task"
+                    >
+                      <span aria-hidden="true"><Icon name="reassign" size={14} /></span> Revise &amp; Resubmit
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Drawer Body */}

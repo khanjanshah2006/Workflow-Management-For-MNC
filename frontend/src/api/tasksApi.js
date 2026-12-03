@@ -502,22 +502,21 @@ export function isValidUrl(urlStr) {
 }
 
 /**
- * Resubmit revised task after rejection (US-13).
+ * Resubmit revised task after rejection (US-13 / D-15).
  *
- * CRITICAL BACKEND CONTRACT:
- * The PUT /api/v1/tasks/{id}/resubmit endpoint exclusively accepts JSON:
- * { revised_remarks: string, new_file_url?: string }
- * It does NOT accept multipart file uploads. File evidence must be supplied via URL.
+ * Accepts either JSON { revised_remarks, new_file_url } when no binary file is attached,
+ * or multipart/form-data when `file` is attached alongside remarks / optional URL.
  *
  * @param {number|string} taskId
  * @param {Object} payload
  * @param {string} payload.revised_remarks Mandatory description of fixes applied
  * @param {string} [payload.new_file_url] Optional URL to updated deliverable or repository
+ * @param {File} [payload.file] Optional attached file (max 5MB)
  * @returns {Promise<Object>} TaskResubmitResponse
  */
 export async function resubmitTask(
   taskId,
-  { revised_remarks, new_file_url } = {}
+  { revised_remarks, new_file_url, file } = {}
 ) {
   if (!taskId) {
     throw new Error("Task ID is required for resubmission.");
@@ -535,6 +534,20 @@ export async function resubmitTask(
     throw new Error(
       "Invalid deliverable URL. URL must start with http:// or https://"
     );
+  }
+
+  if (file) {
+    const check = validateDeliverableFile(file);
+    if (!check.valid) {
+      throw new Error(check.error);
+    }
+    const formData = new FormData();
+    formData.append("revised_remarks", trimmedRemarks);
+    if (trimmedUrl) {
+      formData.append("new_file_url", trimmedUrl);
+    }
+    formData.append("file", file);
+    return apiClient.put(`/api/v1/tasks/${taskId}/resubmit`, formData);
   }
 
   const body = {

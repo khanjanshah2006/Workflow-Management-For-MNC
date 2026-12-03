@@ -207,13 +207,46 @@ def assign_employee_to_project(
 )
 def list_project_assignments(
     project_id: int,
+    include_released: bool = Query(False, description="Include released assignments"),
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(get_current_user),
 ) -> List[ProjectAssignmentResponse]:
     try:
-        return ProjectService.list_assignments(db=db, project_id=project_id)
+        return ProjectService.list_assignments(
+            db=db, project_id=project_id, include_released=include_released
+        )
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.delete(
+    "/{project_id}/assignments/{emp_id}",
+    status_code=status.HTTP_200_OK,
+    summary="Remove/release an employee from project roster (US-07)",
+    description="Marks the active project assignment as released and removes the member from project teams.",
+)
+def remove_employee_from_project(
+    project_id: int,
+    emp_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(pm_or_admin_guard),
+) -> dict:
+    client_ip = request.client.host if request.client else None
+    try:
+        return ProjectService.remove_employee_from_project(
+            db=db,
+            project_id=project_id,
+            emp_id=emp_id,
+            current_user=current_user,
+            ip_address=client_ip,
+        )
+    except ProjectNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except EmployeeNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get(

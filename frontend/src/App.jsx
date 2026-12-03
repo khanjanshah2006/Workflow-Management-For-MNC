@@ -34,6 +34,7 @@ const ProfilePage = lazy(() => import("./features/profile/ProfilePage"));
 const ITSupportDashboard = lazy(() => import("./features/support/ITSupportDashboard"));
 const ReporterSupportPage = lazy(() => import("./features/support/ReporterSupportPage"));
 const MyTasksPage = lazy(() => import("./features/tasks/MyTasksPage"));
+const TaskDetailPage = lazy(() => import("./features/tasks/TaskDetailPage"));
 const TeamLeadTaskWorkspace = lazy(() => import("./features/team_lead/TeamLeadTaskWorkspace"));
 const TeamLeaveTriagePage = lazy(() => import("./features/team_lead/TeamLeaveTriagePage"));
 const LeaveDashboardPage = lazy(() => import("./features/leave/LeaveDashboardPage"));
@@ -254,6 +255,14 @@ function App() {
                   element={
                     <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
                       <MyTasksPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/tasks/:taskId"
+                  element={
+                    <ProtectedRoute allowedRoles={INTERNAL_ROLES}>
+                      <TaskDetailPage />
                     </ProtectedRoute>
                   }
                 />

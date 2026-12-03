@@ -7,14 +7,15 @@ import { WsIcon } from "./ws/WsUi.jsx";
  * Inner dialog component for adding a project milestone.
  * Mounts only when isOpen is true, ensuring fresh state on open.
  */
-function AddMilestoneDialog({ onClose, project }) {
+function AddMilestoneDialog({ onClose, project, milestone = null }) {
   const queryClient = useQueryClient();
   const firstInputRef = useRef(null);
+  const isEdit = Boolean(milestone?.id);
 
   const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    target_date: "",
+    title: milestone?.title || "",
+    description: milestone?.description || "",
+    target_date: milestone?.target_date ? String(milestone.target_date).slice(0, 10) : "",
   });
 
   const [fieldErrors, setFieldErrors] = useState({});
@@ -37,7 +38,10 @@ function AddMilestoneDialog({ onClose, project }) {
   }, [onClose]);
 
   const mutation = useMutation({
-    mutationFn: (payload) => projectsApi.createMilestone(project.project_id, payload),
+    mutationFn: (payload) =>
+      isEdit
+        ? projectsApi.updateMilestone(project.project_id, milestone.id, payload)
+        : projectsApi.createMilestone(project.project_id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["projects", project.project_id, "milestones"],
@@ -45,7 +49,7 @@ function AddMilestoneDialog({ onClose, project }) {
       onClose();
     },
     onError: (err) => {
-      setGeneralError(err?.message || "Failed to create milestone.");
+      setGeneralError(err?.message || `Failed to ${isEdit ? "update" : "create"} milestone.`);
     },
   });
 
@@ -99,6 +103,8 @@ function AddMilestoneDialog({ onClose, project }) {
 
     if (formData.description && formData.description.trim()) {
       payload.description = formData.description.trim();
+    } else if (isEdit) {
+      payload.description = "";
     }
 
     mutation.mutate(payload);
@@ -124,10 +130,12 @@ function AddMilestoneDialog({ onClose, project }) {
           <div>
             <div className="modal-eyebrow">MILESTONE ROADMAP</div>
             <h2 id="add-milestone-title" className="modal-title">
-              Add Project Milestone
+              {isEdit ? "Edit Project Milestone" : "Add Project Milestone"}
             </h2>
             <p className="modal-subtitle">
-              Define a major checkpoint or delivery milestone for{" "}
+              {isEdit
+                ? "Update checkpoint details or target delivery date for "
+                : "Define a major checkpoint or delivery milestone for "}
               <strong>{project.project_code}</strong>.
             </p>
           </div>
@@ -241,8 +249,10 @@ function AddMilestoneDialog({ onClose, project }) {
               {mutation.isPending ? (
                 <>
                   <span className="spinner-inline" />
-                  <span>Creating...</span>
+                  <span>{isEdit ? "Saving..." : "Creating..."}</span>
                 </>
+              ) : isEdit ? (
+                "Save Changes"
               ) : (
                 "Create Milestone"
               )}
@@ -257,7 +267,14 @@ function AddMilestoneDialog({ onClose, project }) {
 /**
  * Add Milestone Modal Wrapper Component.
  */
-export default function AddMilestoneModal({ isOpen, onClose, project }) {
+export default function AddMilestoneModal({ isOpen, onClose, project, milestone = null }) {
   if (!isOpen || !project) return null;
-  return <AddMilestoneDialog onClose={onClose} project={project} />;
+  return (
+    <AddMilestoneDialog
+      key={milestone?.id ? `edit-${milestone.id}` : "create"}
+      onClose={onClose}
+      project={project}
+      milestone={milestone}
+    />
+  );
 }

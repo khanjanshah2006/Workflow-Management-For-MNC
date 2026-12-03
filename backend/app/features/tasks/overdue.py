@@ -4,7 +4,7 @@ A task is overdue when it has a due date earlier than ``today``, is not DONE,
 and belongs to a project that is not CANCELLED. ``today`` is always injected so
 that callers (and tests) control the reference date.
 """
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 from uuid import UUID
 
@@ -18,6 +18,7 @@ from app.features.notifications.service import NotificationService
 from app.models.employee import Employee
 from app.models.enums import AuditAction, PriorityLevel, ProjectStatus, TaskStatus, UserType
 from app.models.milestone import ProjectMilestone
+from app.models.notification import Notification
 from app.models.project import Project
 from app.models.task import Task
 from app.models.team import Team
@@ -227,6 +228,98 @@ class OverdueService:
             )
             sent += 1
         return sent
+
+    @staticmethod
+    def emit_upcoming_deadline_reminders(
+        db: Session,
+        today: Optional[date] = None,
+        assignee_emp_id: Optional[int] = None,
+        commit: bool = True,
+    ) -> dict:
+        """Notify assignees once per due date when a non-DONE task is due within 24 hours."""
+        ref_date = today or date.today()
+        horizon = ref_date + timedelta(days=1)
+
+        stmt = (
+            select(Task, Employee.account_id)
+            .join(Project, Project.project_id == Task.project_id)
+            .join(Employee, Employee.emp_id == Task.assigned_to)
+            .where(
+                Task.due_date.is_not(None),
+                Task.due_date >= ref_date,
+                Task.due_date <= horizon,
+                Task.status != TaskStatus.DONE,
+                Project.status != ProjectStatus.CANCELLED,
+                Employee.account_id.is_not(None),
+            )
+            .order_by(Task.task_id)
+        )
+        if assignee_emp_id is not None:
+            stmt = stmt.where(Task.assigned_to == assignee_emp_id)
+
+        rows = db.execute(stmt).all()
+        sent = 0
+        for task, account_id in rows:
+            link = f"/tasks/{task.task_id}"
+            due_str = task.due_date.isoformat()
+            already_sent = (
+                db.query(Notification.id)
+                .filter(
+                    Notification.account_id == account_id,
+                    Notification.type == notification_types.TASK_DEADLINE_UPCOMING,
+                    Notification.link == link,
+                    Notification.message.contains(due_str),
+                )
+                .first()
+                is not None
+            )
+            if already_sent:
+                continue
+
+            NotificationService.create_notification(
+                db=db,
+                user_id=account_id,
+                type=notification_types.TASK_DEADLINE_UPCOMING,
+                title="Task Deadline Within 24 Hours",
+                message=(
+                    f"Reminder: Task #{task.task_id} '{task.title}' is due on "
+                    f"{due_str} (within 24 hours)."
+                ),
+                link=link,
+            )
+            sent += 1
+
+        if commit and sent > 0:
+            db.commit()
+
+        return {"evaluated_tasks": len(rows), "reminders_sent": sent}
+
+    @staticmethod
+    def ensure_upcoming_deadline_reminders_for_user(
+        db: Session,
+        account_id: Optional[UUID],
+        today: Optional[date] = None,
+    ) -> int:
+        """Best-effort idempotent 24h deadline reminder check for the signed-in employee."""
+        if account_id is None:
+            return 0
+        try:
+            emp = (
+                db.query(Employee)
+                .filter(Employee.account_id == account_id)
+                .first()
+            )
+            if not emp:
+                return 0
+            res = OverdueService.emit_upcoming_deadline_reminders(
+                db=db,
+                today=today,
+                assignee_emp_id=emp.emp_id,
+                commit=True,
+            )
+            return res.get("reminders_sent", 0)
+        except Exception:
+            return 0
 
 
 def apply_due_date_change(task: Task, new_due_date: Optional[date]) -> None:
