@@ -95,7 +95,18 @@ export default function ApplyLeaveModal({
   const submitMutation = useMutation({
     mutationFn: submitLeaveRequest,
     onSuccess: (data) => {
-      // Invalidate both leave balances and leave requests history
+      // Show the new request at once in every cached "My requests" list, then
+      // refresh balances and lists from the server (R2-35).
+      if (data && data.leave_id) {
+        queryClient.setQueriesData({ queryKey: ["leave", "requests"] }, (old) => {
+          if (Array.isArray(old?.items)) {
+            if (old.items.some((r) => r.leave_id === data.leave_id)) return old;
+            return { ...old, items: [data, ...old.items], total: (old.total ?? old.items.length) + 1 };
+          }
+          if (Array.isArray(old)) return old.some((r) => r.leave_id === data.leave_id) ? old : [data, ...old];
+          return old;
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ["leave"] });
       resetForm();
       if (onSuccess) {

@@ -122,6 +122,10 @@ class TaskReviewQueueItem(BaseModel):
     assignee_name: Optional[str] = None
     submission_remarks: Optional[str] = None
     deliverable_file_url: Optional[str] = None
+    deliverable_file_name: Optional[str] = None
+    project_name: Optional[str] = None
+    rejection_count: int = 0
+    rejection_feedback: Optional[str] = None
     submission_timestamp: Optional[datetime] = None
     created_at: Optional[datetime] = None
     due_date: Optional[date] = None
@@ -315,6 +319,8 @@ class TaskSummaryResponse(BaseModel):
     updated_at: datetime
     blocker_reason: Optional[str] = None
     rejection_count: int = 0
+    project_name: Optional[str] = None
+    assignee_name: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
 

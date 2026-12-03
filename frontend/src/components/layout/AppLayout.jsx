@@ -4,21 +4,9 @@ import NotificationBell from "../common/NotificationBell";
 import Icon, { LogoMark } from "../ui/Icon";
 import { useTheme } from "../ui/useTheme";
 import { useAuth } from "../../context/AuthContext";
-import { navConfig, filterNavForRole } from "./navConfig";
+import { navConfig, filterNavForRole, hideUnusableNavItems, ROLE_LABELS } from "./navConfig";
 import { ROUTES } from "../../routes";
 import PageSearch from "./PageSearch";
-
-const ROLE_LABELS = {
-  EMPLOYEE: "Employee",
-  TEAM_LEAD: "Team Lead",
-  PM: "Project Manager",
-  HR: "HR Manager",
-  IT_SUPPORT: "IT Support",
-  ADMIN: "Admin",
-  SYSTEM_ADMIN: "System Admin",
-  MNC_EXECUTIVE: "Executive",
-  CLIENT: "Client",
-};
 
 const SIDEBAR_WIDTH_KEY = "ws-sidebar-width";
 const SIDEBAR_MIN = 200;
@@ -34,8 +22,10 @@ function readSidebarWidth() {
 }
 
 function initialsOf(user) {
-  const name = user?.full_name || user?.email || "";
-  const parts = name.split(/[\s@.]+/).filter(Boolean);
+  // With no name, use only the part of the email before "@" (adminkhanjanshah@worksphere
+  // gave "AW", mixing in the company domain, G-8).
+  const name = user?.full_name || (user?.email || "").split("@")[0];
+  const parts = name.split(/[\s._-]+/).filter(Boolean);
   return ((parts[0]?.[0] || "U") + (parts[1]?.[0] || "")).toUpperCase();
 }
 
@@ -86,7 +76,7 @@ export default function AppLayout() {
     await logout();
   };
 
-  const activeNavigation = filterNavForRole(navConfig, role);
+  const activeNavigation = hideUnusableNavItems(filterNavForRole(navConfig, role), user);
 
   const currentPage =
     activeNavigation.find((item) => item.path === location.pathname)?.label ??
@@ -112,6 +102,10 @@ export default function AppLayout() {
       ? "User Admin"
       : location.pathname.startsWith("/account/security")
       ? "Account Security"
+      : location.pathname.startsWith("/notifications")
+      ? "Notifications"
+      : location.pathname.startsWith("/executive")
+      ? "Executive Console"
       : "Home");
 
   const displayName = user?.full_name || user?.email || "Signed in";
@@ -134,6 +128,9 @@ export default function AppLayout() {
         mobileOpen ? "mobile-nav-open" : ""
       }`}
     >
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
       {mobileOpen && (
         <button
           className="mobile-backdrop"
@@ -257,7 +254,7 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="main-content">
+        <main className="main-content" id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

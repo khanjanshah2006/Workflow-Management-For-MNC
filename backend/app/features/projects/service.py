@@ -98,6 +98,16 @@ class EmployeeAlreadyAssignedError(ProjectServiceError):
         super().__init__(f"Employee {emp_id} already holds an active assignment for project {project_id}")
 
 
+class AssignmentNotFoundError(ProjectServiceError):
+    def __init__(self, assignment_id: int):
+        super().__init__(f"Assignment {assignment_id} not found on this project")
+
+
+class AssignmentAlreadyReleasedError(ProjectServiceError):
+    def __init__(self, assignment_id: int):
+        super().__init__(f"Assignment {assignment_id} has already been released")
+
+
 class TeamNotFoundError(ProjectServiceError):
     def __init__(self, team_id: int):
         self.team_id = team_id
@@ -283,7 +293,25 @@ class ProjectService:
         projects, total = ProjectRepository.list_projects(
             db=db, skip=skip, limit=limit, pm_id=pm_id, emp_id=emp_id
         )
-        return [ProjectResponse.model_validate(p) for p in projects], total
+        return ProjectService._with_names(db, projects), total
+
+    @staticmethod
+    def _with_names(db: Session, projects) -> List[ProjectResponse]:
+        """Project rows with client and PM names, so lists don't show "Client #1 / PM #1" (R2-32)."""
+        clients, pms = {}, {}
+        rows = []
+        for p in projects:
+            response = ProjectResponse.model_validate(p)
+            if p.client_id not in clients:
+                client = ProjectRepository.get_client_by_id(db, p.client_id)
+                clients[p.client_id] = client.company_name if client else None
+            if p.pm_id not in pms:
+                pm = ProjectRepository.get_pm_by_id(db, p.pm_id)
+                pms[p.pm_id] = pm.full_name if pm else None
+            response.client_name = clients[p.client_id]
+            response.pm_name = pms[p.pm_id]
+            rows.append(response)
+        return rows
 
     @staticmethod
     def get_project(db: Session, project_id: int) -> ProjectResponse:
@@ -396,6 +424,43 @@ class ProjectService:
         db.commit()
         db.refresh(assignment)
 
+        return ProjectAssignmentResponse.model_validate(assignment)
+
+    @staticmethod
+    def release_assignment(
+        db: Session,
+        project_id: int,
+        assignment_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> ProjectAssignmentResponse:
+        """Take an employee off a project roster: sets released_on = today (US-07)."""
+        project = ProjectRepository.get_project_by_id(db, project_id)
+        if not project:
+            raise ProjectNotFoundError(project_id)
+
+        ProjectService._verify_pm_ownership(db, project, current_user)
+
+        assignment = db.get(ProjectAssignment, assignment_id)
+        if assignment is None or assignment.project_id != project_id:
+            raise AssignmentNotFoundError(assignment_id)
+        if assignment.released_on is not None:
+            raise AssignmentAlreadyReleasedError(assignment_id)
+
+        released_on = max(date.today(), assignment.assigned_on)
+        assignment.released_on = released_on
+        write_audit_log(
+            db=db,
+            action=AuditAction.UPDATE,
+            entity_name="PROJECT_ASSIGNMENT",
+            entity_ref_id=str(assignment.assignment_id),
+            account_id=current_user.account_id,
+            old_value={"released_on": None},
+            new_value={"project_id": project_id, "emp_id": assignment.emp_id, "released_on": released_on.isoformat()},
+            ip_address=ip_address,
+        )
+        db.commit()
+        db.refresh(assignment)
         return ProjectAssignmentResponse.model_validate(assignment)
 
     @staticmethod

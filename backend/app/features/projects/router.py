@@ -38,6 +38,8 @@ from app.features.projects.service import (
     EmployeeNotFoundError,
     EmployeeNotAssignedToProjectError,
     EmployeeAlreadyAssignedError,
+    AssignmentNotFoundError,
+    AssignmentAlreadyReleasedError,
     TeamNotFoundError,
     TeamMemberAlreadyExistsError,
     InvalidDateRangeError,
@@ -196,6 +198,36 @@ def assign_employee_to_project(
     except UnauthorizedProjectAccessError as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except EmployeeAlreadyAssignedError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.put(
+    "/{project_id}/assignments/{assignment_id}/release",
+    response_model=ProjectAssignmentResponse,
+    summary="Release an employee from a project roster (US-07)",
+    description="Ends the assignment (released_on = today). Restricted to the project's PM and Admins.",
+)
+def release_project_assignment(
+    project_id: int,
+    assignment_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(pm_or_admin_guard),
+) -> ProjectAssignmentResponse:
+    client_ip = request.client.host if request.client else None
+    try:
+        return ProjectService.release_assignment(
+            db=db,
+            project_id=project_id,
+            assignment_id=assignment_id,
+            current_user=current_user,
+            ip_address=client_ip,
+        )
+    except (ProjectNotFoundError, AssignmentNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except AssignmentAlreadyReleasedError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
 
 

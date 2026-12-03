@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { reviewTask, validateRejectionFeedback, openDeliverable } from "../../api/tasksApi";
 import Icon from "../../components/ui/Icon";
+import { fileLabel } from "../../utils/fileLabel";
 
 /**
  * ReviewDecisionModal Component (US-12)
@@ -78,9 +79,14 @@ export default function ReviewDecisionModal({
   const reviewMutation = useMutation({
     mutationFn: ({ taskId, payload }) => reviewTask(taskId, payload),
     onSuccess: (data) => {
-      // Invalidate relevant task queries immediately
+      // Drop the decided task from every cached review queue at once, so the queue
+      // and its counter update even before the refetch returns (R2-11).
+      const decidedId = task?.task_id;
+      queryClient.setQueriesData({ queryKey: ["tasks", "review-queue"] }, (old) =>
+        Array.isArray(old) ? old.filter((item) => item.task_id !== decidedId) : old
+      );
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
-      queryClient.invalidateQueries({ queryKey: ["tasks", "review-queue"] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
 
       handleClose();
       if (onSuccess) onSuccess(data);
@@ -192,6 +198,15 @@ export default function ReviewDecisionModal({
             {/* Deliverable File / URL */}
             <div className="inspection-link-section">
               <span className="inspection-subhead">Deliverable Link / File:</span>
+              {Number(task?.rejection_count) > 0 && (
+                <div className="review-attempt-banner" role="status">
+                  <strong>Attempt {Number(task.rejection_count) + 1}.</strong> Returned{" "}
+                  {task.rejection_count === 1 ? "once" : `${task.rejection_count} times`} before.
+                  {task.rejection_feedback && (
+                    <span className="review-attempt-feedback">Last feedback: {task.rejection_feedback}</span>
+                  )}
+                </div>
+              )}
               {deliverableUrl ? (
                 <button
                   type="button"
@@ -218,7 +233,7 @@ export default function ReviewDecisionModal({
                   <span className="link-text">
                     {downloadingUrl === deliverableUrl
                       ? "Downloading deliverable..."
-                      : deliverableUrl}
+                      : task?.deliverable_file_name || fileLabel(deliverableUrl)}
                   </span>
                   <span className="link-arrow">↗</span>
                 </button>

@@ -120,6 +120,15 @@ export async function assignEmployee(projectId, payload) {
 }
 
 /**
+ * Take an employee off the project roster (US-07, R2-29).
+ * @param {number|string} projectId
+ * @param {number|string} assignmentId
+ */
+export async function releaseAssignment(projectId, assignmentId) {
+  return apiClient.put(`/api/v1/projects/${projectId}/assignments/${assignmentId}/release`);
+}
+
+/**
  * List milestones for a project ordered chronologically (US-08).
  * @param {number|string} projectId
  * @returns {Promise<Array<Object>>}
@@ -214,6 +223,7 @@ export const projectsApi = {
   getProjectAssignments,
   getEligibleEmployees,
   assignEmployee,
+  releaseAssignment,
   removeProjectTeamMember,
   getMilestones,
   createMilestone,

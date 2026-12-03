@@ -61,7 +61,8 @@ export const adminApi = {
       total: response?.total ?? (response?.items?.length || 0),
       page: response?.page || params.page || 1,
       limit: response?.limit || params.limit || 20,
-      pages: response?.pages || 1,
+      // The API sends total_pages; reading only `pages` left the list stuck on page 1 (G-1).
+      pages: response?.total_pages || response?.pages || 1,
     };
   },
 

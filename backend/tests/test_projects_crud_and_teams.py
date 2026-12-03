@@ -485,3 +485,33 @@ def test_project_access_and_repository_helpers(env):
     ProjectRepository.delete_milestone(db, m, soft=False)
     db.commit()
     assert ProjectRepository.get_milestone_by_id(db, m.id) is None
+
+
+def test_release_assignment_from_roster(env):
+    """US-07 / R2-29: the PM can take someone off the roster; names come back in the list."""
+    c = env["client"]
+    h = env["headers"]
+    p1_id = _create_project(env, code="PRJ-REL-1").json()["project_id"]
+    assigned = c.post(
+        f"/api/v1/projects/{p1_id}/assign",
+        json={"emp_id": env["emp1"].emp_id, "role_in_project": "Backend Dev"},
+        headers=h(env["pm_acc"]),
+    ).json()
+    roster = c.get(f"/api/v1/projects/{p1_id}/assignments", headers=h(env["pm_acc"])).json()
+    assert roster[0]["employee_name"] == env["emp1"].full_name
+
+    url = f"/api/v1/projects/{p1_id}/assignments/{assigned['assignment_id']}/release"
+    assert c.put(url, headers=h(env["other_pm_acc"])).status_code == 403
+    assert c.put(f"/api/v1/projects/{p1_id}/assignments/99999/release", headers=h(env["pm_acc"])).status_code == 404
+    released = c.put(url, headers=h(env["pm_acc"]))
+    assert released.status_code == 200
+    assert released.json()["released_on"] is not None
+    assert c.put(url, headers=h(env["pm_acc"])).status_code == 409
+
+    # The person can be assigned again after release.
+    again = c.post(
+        f"/api/v1/projects/{p1_id}/assign",
+        json={"emp_id": env["emp1"].emp_id, "role_in_project": "Backend Dev"},
+        headers=h(env["pm_acc"]),
+    )
+    assert again.status_code == 201

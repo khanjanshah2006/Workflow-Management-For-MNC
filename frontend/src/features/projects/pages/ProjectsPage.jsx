@@ -124,11 +124,11 @@ export default function ProjectsPage() {
               </div>
               <div className="metric-box">
                 <span className="metric-box-label">MANAGED BY</span>
-                <strong className="metric-box-val">PM #{activeProject.pm_id}</strong>
+                <strong className="metric-box-val">{activeProject.pm_name || `PM #${activeProject.pm_id}`}</strong>
               </div>
               <div className="metric-box">
                 <span className="metric-box-label">COMMISSIONING CLIENT</span>
-                <strong className="metric-box-val">Client #{activeProject.client_id}</strong>
+                <strong className="metric-box-val">{activeProject.client_name || `Client #${activeProject.client_id}`}</strong>
               </div>
             </div>
           </div>

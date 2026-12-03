@@ -65,7 +65,7 @@ export default function RejectLeaveModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop leave-decision-backdrop"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

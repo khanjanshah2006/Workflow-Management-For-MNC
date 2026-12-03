@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi } from "../../api/notificationsApi";
+import { localizeUtcInText } from "../../utils/dateTime";
 import { useAuth } from "../../context/AuthContext";
 import {
   NOTIFICATION_CATEGORIES,
@@ -191,7 +192,12 @@ export default function NotificationsPage() {
       {/* Filter and Category Toolbar */}
       <div className="notifications-toolbar">
         <div className="notifications-category-tabs" role="tablist" aria-label="Notification Categories">
-          {NOTIFICATION_CATEGORY_LIST.map((category) => {
+          {/* Clients only get project and security notices, so they see only those tabs (R2-54). */}
+          {NOTIFICATION_CATEGORY_LIST.filter(
+            (category) =>
+              role !== "CLIENT" ||
+              [NOTIFICATION_CATEGORIES.ALL, NOTIFICATION_CATEGORIES.SECURITY, NOTIFICATION_CATEGORIES.PROJECTS_CLIENTS].includes(category)
+          ).map((category) => {
             const isActive = selectedCategory === category;
             return (
               <button
@@ -316,7 +322,7 @@ export default function NotificationsPage() {
                     </div>
 
                     <h2 className="notifications-card-title">{item.title}</h2>
-                    <p className="notifications-card-message">{item.message}</p>
+                    <p className="notifications-card-message">{localizeUtcInText(item.message)}</p>
                   </div>
 
                   <div className="notifications-card-controls">

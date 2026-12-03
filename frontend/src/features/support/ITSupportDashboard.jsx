@@ -46,6 +46,26 @@ const STATUS_ORDER = {
   closed: 5,
 };
 
+/**
+ * A ticket returned by an action (escalate, assign, resolve...) may lack the names
+ * the queue row had; keep the known names and department instead of falling back
+ * to "Employee #id" / "IT Specialist" / no department (R2-24).
+ */
+function mergeTicket(prev, next) {
+  if (!prev || !next) return next || prev;
+  const keep = (key, isPlaceholder) => (isPlaceholder(next[key]) && prev[key] ? prev[key] : next[key]);
+  return {
+    ...next,
+    reporter_name: keep("reporter_name", (v) => !v || /^Employee( #|$)/.test(v)),
+    reporter_department: keep("reporter_department", (v) => !v),
+    reporter_email: keep("reporter_email", (v) => !v),
+    assignee_name:
+      next.assigned_to && prev.assigned_to && String(next.assigned_to) !== String(prev.assigned_to)
+        ? next.assignee_name
+        : keep("assignee_name", (v) => !v || v === "IT Specialist"),
+  };
+}
+
 export default function ITSupportDashboard() {
   const session = useSession();
   const auth = useAuth();
@@ -335,9 +355,9 @@ export default function ITSupportDashboard() {
       const updated = await supportApi.assignTicket(ticket.id, payload);
 
       if (updated) {
-        setTickets((prev) => prev.map((t) => (t.id === ticket.id ? updated : t)));
+        setTickets((prev) => prev.map((t) => (t.id === ticket.id ? mergeTicket(t, updated) : t)));
         if (selectedTicket?.id === ticket.id) {
-          setSelectedTicket(updated);
+          setSelectedTicket((prev) => mergeTicket(prev, updated));
         }
       }
 
@@ -360,9 +380,9 @@ export default function ITSupportDashboard() {
       const updated = await supportApi.assignTicket(ticketId, payload);
 
       if (updated) {
-        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? updated : t)));
+        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? mergeTicket(t, updated) : t)));
         if (selectedTicket?.id === Number(ticketId)) {
-          setSelectedTicket(updated);
+          setSelectedTicket((prev) => mergeTicket(prev, updated));
         }
       }
 
@@ -385,9 +405,9 @@ export default function ITSupportDashboard() {
       });
 
       if (updated) {
-        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? updated : t)));
+        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? mergeTicket(t, updated) : t)));
         if (selectedTicket?.id === Number(ticketId)) {
-          setSelectedTicket(updated);
+          setSelectedTicket((prev) => mergeTicket(prev, updated));
         }
       }
 
@@ -409,9 +429,9 @@ export default function ITSupportDashboard() {
       const updated = await supportApi.updateTicketStatus(ticketId, payload);
 
       if (updated) {
-        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? updated : t)));
+        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? mergeTicket(t, updated) : t)));
         if (selectedTicket?.id === Number(ticketId)) {
-          setSelectedTicket(updated);
+          setSelectedTicket((prev) => mergeTicket(prev, updated));
         }
       }
 
@@ -433,9 +453,9 @@ export default function ITSupportDashboard() {
       const updated = await supportApi.updateTicketStatus(ticket.id, payload);
 
       if (updated) {
-        setTickets((prev) => prev.map((t) => (t.id === ticket.id ? updated : t)));
+        setTickets((prev) => prev.map((t) => (t.id === ticket.id ? mergeTicket(t, updated) : t)));
         if (selectedTicket?.id === ticket.id) {
-          setSelectedTicket(updated);
+          setSelectedTicket((prev) => mergeTicket(prev, updated));
         }
       }
 
@@ -456,9 +476,9 @@ export default function ITSupportDashboard() {
       const updated = await supportApi.updateTicketStatus(ticket.id, payload);
 
       if (updated) {
-        setTickets((prev) => prev.map((t) => (t.id === ticket.id ? updated : t)));
+        setTickets((prev) => prev.map((t) => (t.id === ticket.id ? mergeTicket(t, updated) : t)));
         if (selectedTicket?.id === ticket.id) {
-          setSelectedTicket(updated);
+          setSelectedTicket((prev) => mergeTicket(prev, updated));
         }
       }
 
@@ -481,7 +501,7 @@ export default function ITSupportDashboard() {
       // Refresh ticket details to retrieve updated timeline
       const freshTicket = await supportApi.getTicket(ticketId);
       if (freshTicket) {
-        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? freshTicket : t)));
+        setTickets((prev) => prev.map((t) => (t.id === Number(ticketId) ? mergeTicket(t, freshTicket) : t)));
         if (selectedTicket?.id === Number(ticketId)) {
           setSelectedTicket(freshTicket);
         }

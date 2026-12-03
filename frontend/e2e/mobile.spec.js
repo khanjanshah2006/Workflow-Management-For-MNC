@@ -1,4 +1,4 @@
-// GUI tests on a phone-size screen (Pixel 7 viewport).
+// GUI tests on a phone-size screen (Pixel 7 viewport, plus a 375 px phone).
 import { test, expect } from "@playwright/test";
 import { authFile } from "./helpers.js";
 
@@ -15,13 +15,23 @@ test("the menu is hidden behind a button and opens on tap", async ({ page }) => 
   await expect(page).toHaveURL(/\/leave$/);
 });
 
-test("the dashboard fits the screen without sideways scrolling", async ({ page }) => {
-  // Defect G-35: on a phone the hidden menu still takes its width, so the page scrolls sideways.
-  test.fail(true, "G-35: phone layout keeps the sidebar width and scrolls sideways");
-  await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-  );
-  expect(overflow).toBeLessThanOrEqual(1);
-});
+async function sidewaysOverflow(page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+// G-35: the hidden menu must not take width, and no page may scroll sideways.
+for (const width of [412, 375]) {
+  test.describe(`${width} px wide`, () => {
+    test.use({ viewport: { width, height: 800 } });
+    for (const path of ["/dashboard", "/tasks", "/leave", "/support", "/profile", "/team"]) {
+      test(`${path} fits the screen without sideways scrolling`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await page.waitForLoadState("networkidle");
+        const main = await page.locator(".main-column").boundingBox();
+        expect(main.x).toBeLessThanOrEqual(1);
+        expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(1);
+      });
+    }
+  });
+}

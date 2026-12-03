@@ -189,7 +189,7 @@ export default function CreateTicketModal({
             </div>
           </div>
 
-          <footer className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "16px" }}>
+          <footer className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
             <button
               type="button"
               className="btn-secondary"

@@ -858,3 +858,10 @@
 .project-detail-container .modal-card, .modal-overlay .modal-card { background: var(--ws-raised); border: 1px solid var(--ws-border); border-radius: var(--ws-radius-l); box-shadow: var(--ws-elev-3); }
 .modal-title { font: var(--ws-title-m); font-size: 17px; }
 .modal-eyebrow { font: var(--ws-overline); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ws-text-2); }
+
+/* Milestone edit / complete controls (R2-28) */
+.milestone-actions { display: inline-flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.milestone-edit-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
+.milestone-edit-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ws-text-2); }
+.milestone-action-error { color: var(--ws-danger-fg); margin: 8px 0; }
+.btn-sm { min-height: 28px; padding: 0 10px; font-size: 12px; }

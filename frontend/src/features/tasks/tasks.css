@@ -2499,3 +2499,15 @@
 .submission-no-file {
   padding-top: 2px;
 }
+
+/* Card title is the keyboard entry point to the task (the card itself is mouse-only) */
+.kanban-card { cursor: pointer; }
+.kanban-card-open {
+  all: unset;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kanban-card-open:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; border-radius: 4px; }
