@@ -219,6 +219,21 @@ export async function getProjectRisks(projectId, { assignee_id, include_done } =
  * @param {number|string} projectId
  * @returns {Promise<Array<Object>>} List of TeamWorkloadItem
  */
+/**
+ * Update per-project client visibility for team member names (US-42 / D-23).
+ * PUT /api/v1/projects/{id}/client-visibility
+ * Default on project creation is false (team names masked).
+ *
+ * @param {number|string} projectId
+ * @param {boolean} isVisible
+ * @returns {Promise<Object>}
+ */
+export async function updateClientTeamVisibility(projectId, isVisible) {
+  return apiClient.put(`/api/v1/projects/${projectId}/client-visibility`, {
+    is_team_visible_to_client: Boolean(isVisible),
+  });
+}
+
 export async function getProjectTeamWorkload(projectId) {
   if (!projectId) throw new Error("Project ID is required.");
   return apiClient.get(`/api/v1/projects/${projectId}/team-workload`);
@@ -241,6 +256,7 @@ export const projectsApi = {
   getProjectDashboard,
   getProjectRisks,
   getProjectTeamWorkload,
+  updateClientTeamVisibility,
 };
 
 export default projectsApi;

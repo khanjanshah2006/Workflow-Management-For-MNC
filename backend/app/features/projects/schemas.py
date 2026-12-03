@@ -36,6 +36,7 @@ class ProjectResponse(BaseModel):
     status: ProjectStatus
     client_id: int
     pm_id: int
+    is_team_visible_to_client: bool = False
     client_name: Optional[str] = None
     pm_name: Optional[str] = None
 

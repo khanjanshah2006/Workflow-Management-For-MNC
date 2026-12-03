@@ -33,14 +33,14 @@ def upgrade() -> None:
     op.execute(
         sa.text(
             """
-            INSERT INTO system_parameter (param_key, param_value, param_type, description)
+            INSERT INTO system_parameter (key, value, value_type, description)
             SELECT
                 'failed_login_alert_threshold',
                 '5',
                 'integer',
                 'Failed login count per IP/account in 1h before flagging a suspicious anomaly alert'
             WHERE NOT EXISTS (
-                SELECT 1 FROM system_parameter WHERE param_key = 'failed_login_alert_threshold'
+                SELECT 1 FROM system_parameter WHERE key = 'failed_login_alert_threshold'
             )
             """
         )
@@ -48,7 +48,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute(sa.text("DELETE FROM system_parameter WHERE param_key = 'failed_login_alert_threshold'"))
+    op.execute(sa.text("DELETE FROM system_parameter WHERE key = 'failed_login_alert_threshold'"))
     emp_cols = _columns("employee")
     if emp_cols is None or "workload_visibility" in emp_cols:
         op.drop_column("employee", "workload_visibility")

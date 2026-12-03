@@ -234,9 +234,13 @@ def test_admin_system_params_validation_and_backup_paths(env, monkeypatch):
     monkeypatch.setattr(settings, "pg_dump_path", str(tmp / "nonexistent_pg_dump"))
     assert c.post("/api/v1/admin/backup/trigger", headers=h(env["admin"])).status_code == 503
 
-    # Empty production refusal when env=production
+    # D-05: In production when pg_dump is not configured, falls back to logical snapshot (201 COMPLETED)
+    monkeypatch.setattr(settings, "pg_dump_path", None)
     monkeypatch.setattr(settings, "env", "production")
-    assert c.post("/api/v1/admin/backup/trigger", headers=h(env["admin"])).status_code == 503
+    monkeypatch.setattr("app.features.admin.service.shutil.which", lambda _cmd: None)
+    prod_res = c.post("/api/v1/admin/backup/trigger", headers=h(env["admin"]))
+    assert prod_res.status_code == 201
+    assert prod_res.json()["status"] == "COMPLETED"
 
 
 def test_admin_service_status_role_unlock_and_backup_warning(env, monkeypatch):

@@ -512,17 +512,18 @@ def test_health_returns_503_when_db_down(client, db_session, monkeypatch):
     assert resp_down.json() == {"status": "unhealthy", "db": "unreachable"}
 
 
-def test_production_backup_mode(client, test_setup, monkeypatch):
-    """Test that in production ENV, manual backup returns 503 and backup status reports mode: github-actions."""
+def test_production_backup_mode(client, test_setup, monkeypatch, tmp_path):
+    """Test that in production ENV (D-05), manual on-demand backup succeeds alongside scheduled status."""
     headers_admin = {"Authorization": f"Bearer {test_setup['token_admin']}"}
     monkeypatch.setattr(settings, "env", "production")
+    monkeypatch.setattr(settings, "backup_dir", str(tmp_path))
 
-    # POST /api/v1/admin/backup/trigger returns 503: "Backups run nightly via GitHub Actions"
     trig_resp = client.post("/api/v1/admin/backup/trigger", headers=headers_admin)
-    assert trig_resp.status_code == 503
-    assert "Backups run nightly via GitHub Actions" in trig_resp.json()["detail"]
+    assert trig_resp.status_code == 201
+    assert trig_resp.json()["status"] == "COMPLETED"
+    assert trig_resp.json()["file_size_bytes"] > 0
 
-    # GET /api/v1/admin/system/backup-status reports mode: "github-actions"
+    # GET /api/v1/admin/system/backup-status still reports mode: "github-actions"
     status_resp = client.get("/api/v1/admin/system/backup-status", headers=headers_admin)
     assert status_resp.status_code == 200
     assert status_resp.json()["mode"] == "github-actions"

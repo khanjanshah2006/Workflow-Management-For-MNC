@@ -1,19 +1,36 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getClientDeliverables } from "../../api/clientPortalApi";
+import { getClientDeliverables, downloadClientDeliverable } from "../../api/clientPortalApi";
 import { deliverableStatusTone, formatDate } from "./clientPortalUtils";
+import { useToast } from "../../components/common/Toast";
 import SignoffModal from "./SignoffModal";
 
 import { WsIcon } from "../projects/ws/WsUi.jsx";
 /**
- * DeliverableTable Component (US-22)
+ * DeliverableTable Component (US-22 / D-22)
  *
  * Client deliverable review table displaying submitted assets, versions,
- * previous feedback ratings, and providing the "Review & Sign off" action modal.
+ * previous feedback ratings, authenticated file downloads, and "Review & Sign off".
  */
 export default function DeliverableTable({ projectId }) {
   const queryClient = useQueryClient();
+  const toast = useToast();
   const [selectedDeliverable, setSelectedDeliverable] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+
+  const handleDownload = async (del) => {
+    if (!del || downloadingId) return;
+    setDownloadingId(del.deliverable_id);
+    try {
+      const safeName = `${(del.title || "Deliverable").replace(/[^a-zA-Z0-9-_]/g, "_")}_v${del.version || 1}.pdf`;
+      await downloadClientDeliverable(del.deliverable_id, safeName);
+      toast.success(`Downloaded deliverable: ${del.title}`);
+    } catch (err) {
+      toast.error(err?.message || "Failed to download deliverable file.");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const {
     data: deliverables = [],
@@ -120,29 +137,40 @@ export default function DeliverableTable({ projectId }) {
                   <span className="deliverable-version-badge">v{del.version}</span>
                 </td>
 
-                {/* Asset Link */}
+                {/* Asset Download (Authenticated binary file download - never HTML SPA page) */}
                 <td>
-                  {del.file_url ? (
-                    <a
-                      href={del.file_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => handleDownload(del)}
+                      disabled={downloadingId === del.deliverable_id}
+                      data-testid={`download-deliverable-${del.deliverable_id}`}
                       style={{
                         color: "var(--ws-info-fg)",
                         fontWeight: "600",
-                        textDecoration: "none",
                         fontSize: "12px",
+                        padding: "4px 10px",
                         display: "inline-flex",
                         alignItems: "center",
                         gap: "4px",
                       }}
                     >
-                      <span>Download / View</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : (
-                    <span style={{ color: "var(--ws-text-3)", fontSize: "12px" }}>None</span>
-                  )}
+                      <span>{downloadingId === del.deliverable_id ? "Downloading..." : "Download"}</span>
+                      <span aria-hidden="true">↓</span>
+                    </button>
+                    {del.file_url && /^https?:\/\//i.test(del.file_url) && (
+                      <a
+                        href={del.file_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ fontSize: "12px", color: "var(--ws-text-2)" }}
+                        title="Open external reference link"
+                      >
+                        Link ↗
+                      </a>
+                    )}
+                  </div>
                 </td>
 
                 {/* Submitted Date */}

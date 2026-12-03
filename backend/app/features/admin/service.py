@@ -639,6 +639,8 @@ class AdminService:
                 if pg_dump:
                     pg_dump = str(pg_dump).strip().strip('"').strip("'")
                 if not pg_dump or not Path(pg_dump).is_file():
+                    if configured_dump:
+                        raise FileNotFoundError(f"Configured PG_DUMP_PATH is invalid: '{pg_dump}'")
                     if settings.is_production or settings.env == "production":
                         # Render's Python runtime may not bundle pg_dump; fall back to a logical JSON snapshot
                         from app.db.base import Base
@@ -655,8 +657,6 @@ class AdminService:
                             ]
                         target.write_text(json.dumps(snapshot, default=str), encoding="utf-8")
                         pg_dump = None
-                    elif configured_dump:
-                        raise FileNotFoundError(f"Configured PG_DUMP_PATH is invalid: '{pg_dump}'")
                     else:
                         raise FileNotFoundError("pg_dump is not installed or not found on system PATH")
                 if pg_dump:

@@ -59,10 +59,37 @@ export async function exportClientReportPdf(projectId) {
   );
 }
 
+/**
+ * Download authenticated progress report CSV spreadsheet (US-41 / D-21).
+ * @param {number|string} projectId
+ * @returns {Promise<{ blob: Blob, filename: string }>}
+ */
+export async function exportClientReportCsv(projectId) {
+  return downloadAuthenticatedFile(
+    `/api/v1/client/projects/${projectId}/report/export?format=csv`,
+    `Project_Report_${projectId}.csv`
+  );
+}
+
+/**
+ * Download authenticated deliverable binary artifact (never an HTML fallback page) (US-22 / D-22).
+ * @param {number|string} deliverableId
+ * @param {string} [fallbackName]
+ * @returns {Promise<{ blob: Blob, filename: string }>}
+ */
+export async function downloadClientDeliverable(deliverableId, fallbackName) {
+  return downloadAuthenticatedFile(
+    `/api/v1/client/deliverables/${deliverableId}/download`,
+    fallbackName || `Deliverable_${deliverableId}.pdf`
+  );
+}
+
 export const clientPortalApi = {
   getClientProjects,
   getClientMilestones,
   getClientDeliverables,
   submitDeliverableFeedback,
   exportClientReportPdf,
+  exportClientReportCsv,
+  downloadClientDeliverable,
 };

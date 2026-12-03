@@ -913,16 +913,6 @@ class TaskSubmissionService:
             ip_address=ip_address,
         )
 
-        if assignee is not None and assignee.account_id:
-            NotificationService.create_notification(
-                db=db,
-                user_id=assignee.account_id,
-                type=TASK_ASSIGNED,
-                title="New Task Assigned",
-                message=f"You have been assigned to task #{task.task_id}: '{task.title}'",
-                link=f"/tasks/{task.task_id}",
-            )
-
         db.commit()
         db.refresh(submission)
         return submission
@@ -1184,16 +1174,6 @@ class TaskProgressService:
             },
             ip_address=ip_address,
         )
-
-        if assignee is not None and assignee.account_id:
-            NotificationService.create_notification(
-                db=db,
-                user_id=assignee.account_id,
-                type=TASK_ASSIGNED,
-                title="New Task Assigned",
-                message=f"You have been assigned to task #{task.task_id}: '{task.title}'",
-                link=f"/tasks/{task.task_id}",
-            )
 
         db.commit()
         db.refresh(task)

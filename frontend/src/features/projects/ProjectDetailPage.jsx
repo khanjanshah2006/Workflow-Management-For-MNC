@@ -233,6 +233,27 @@ export default function ProjectDetailPage() {
     statusMutation.mutate(status);
   };
 
+  // 3. Per-project Client Team Visibility toggle (US-42 / D-23)
+  const visibilityMutation = useMutation({
+    mutationFn: (isVisible) => projectsApi.updateClientTeamVisibility(projectId, isVisible),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["clientProjects"] });
+      const visibleNow = Boolean(data?.is_team_visible_to_client);
+      setStatusActionError("");
+      setStatusSuccessMessage(
+        visibleNow
+          ? "Client team visibility enabled: employee names are now shown in client reports."
+          : "Client team visibility disabled: employee names remain hidden/anonymized in client reports."
+      );
+      setTimeout(() => setStatusSuccessMessage(""), 5000);
+    },
+    onError: (err) => {
+      setStatusActionError(err?.message || "Failed to update client team visibility setting.");
+    },
+  });
+
   // Loading state
   if (isLoading) {
     return (
@@ -366,6 +387,45 @@ export default function ProjectDetailPage() {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                {/* Per-project Client Team Visibility Toggle (US-42 / D-23) */}
+                <div
+                  style={{
+                    marginTop: "10px",
+                    paddingTop: "10px",
+                    borderTop: "1px solid var(--ws-border)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px",
+                  }}
+                >
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      fontSize: "12.5px",
+                      fontWeight: 600,
+                      color: "var(--ws-text)",
+                      cursor: visibilityMutation.isPending ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(project.is_team_visible_to_client)}
+                      disabled={visibilityMutation.isPending}
+                      onChange={(e) => visibilityMutation.mutate(e.target.checked)}
+                      data-testid="client-team-visibility-toggle"
+                    />
+                    <span>
+                      Show Team Names to Client (
+                      {project.is_team_visible_to_client ? "Visible" : "Hidden"})
+                    </span>
+                  </label>
+                  <span style={{ fontSize: "11px", color: "var(--ws-text-2)" }}>
+                    Default: Hidden (employee names anonymized in client reports).
+                  </span>
                 </div>
               </div>
             )}

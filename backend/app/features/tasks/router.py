@@ -677,7 +677,7 @@ def get_project_tasks(
         team_id=team_id,
         milestone_id=milestone_id,
         status_filter=status_filter,
-        overdue_only=overdue_only,
+        overdue_only=overdue_only if isinstance(overdue_only, bool) else False,
         page=page,
         limit=limit,
     )

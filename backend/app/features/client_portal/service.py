@@ -4,10 +4,11 @@ Service layer for Client Portal (US-20, US-21, US-22, US-41, US-42).
 Business logic lives here; the router stays thin.
 """
 
-from io import BytesIO
+import csv
+from io import BytesIO, StringIO
 from typing import List, Optional
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException, Response, status
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet
@@ -360,6 +361,191 @@ class ClientPortalService:
             ip_address=ip_address,
         )
         return pdf_bytes
+
+    @staticmethod
+    def generate_project_report_csv(
+        db: Session,
+        project_id: int,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> bytes:
+        """Generate a UTF-8 CSV spreadsheet report for a project (US-41 / D-21)."""
+        if current_user.user_type == UserType.CLIENT:
+            client = ClientPortalService._resolve_client(db, current_user)
+            project = ClientPortalRepository.get_project_by_id_and_client_id(
+                db, project_id, client.client_id
+            )
+        else:
+            project = ClientPortalRepository.get_project_by_id(db, project_id)
+
+        if project is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Project not found.",
+            )
+
+        total_ms, completed_ms = ClientPortalRepository.get_milestone_counts_for_project(
+            db, project.project_id
+        )
+        overall_progress = round((completed_ms / total_ms) * 100, 1) if total_ms > 0 else 0.0
+        milestones = ClientPortalRepository.get_milestones_by_project_id(db, project.project_id)
+        deliverables = ClientPortalRepository.get_deliverables_by_project_id(db, project.project_id)
+        team_members = ClientPortalRepository.get_project_team_members(db, project.project_id)
+
+        out = StringIO()
+        writer = csv.writer(out)
+        proj_status = project.status.value if hasattr(project.status, "value") else str(project.status)
+
+        writer.writerow(["Section", "Item", "Target Date / Version", "Status", "Details"])
+        writer.writerow([
+            "Project Summary",
+            f"{project.project_code} - {project.name}",
+            str(project.end_date or ""),
+            proj_status,
+            f"Overall Progress: {overall_progress}% ({completed_ms}/{total_ms} milestones)",
+        ])
+
+        for m in milestones:
+            m_status = m.status.value if hasattr(m.status, "value") else str(m.status)
+            writer.writerow([
+                "Milestone",
+                m.title,
+                str(m.target_date),
+                m_status.upper(),
+                m.description or "",
+            ])
+
+        for d in deliverables:
+            d_status = d.status.value if hasattr(d.status, "value") else str(d.status)
+            writer.writerow([
+                "Deliverable",
+                d.title,
+                f"v{d.version}",
+                d_status,
+                d.description or d.file_url or "",
+            ])
+
+        if project.is_team_visible_to_client:
+            for full_name, role_label in team_members:
+                writer.writerow(["Project Team", full_name, "", role_label, "Visible"])
+        else:
+            for _, role_label in team_members:
+                writer.writerow([
+                    "Project Team",
+                    "Anonymized Member",
+                    "",
+                    ClientPortalService._mask_role(role_label),
+                    "Hidden by project visibility setting",
+                ])
+
+        csv_bytes = ("\ufeff" + out.getvalue()).encode("utf-8")
+        write_audit_log(
+            db=db,
+            action=AuditAction.EXPORT,
+            entity_name="CLIENT_PROJECT_REPORT",
+            entity_ref_id=str(project_id),
+            account_id=current_user.account_id,
+            old_value=None,
+            new_value={
+                "project_id": project_id,
+                "format": "csv",
+                "byte_size": len(csv_bytes),
+            },
+            ip_address=ip_address,
+        )
+        return csv_bytes
+
+    @staticmethod
+    def download_deliverable_artifact(
+        db: Session,
+        deliverable_id: int,
+        current_user: UserAccount,
+    ) -> Response:
+        """
+        Stream a real binary deliverable file (NEVER HTML) for client or PM download (US-22 / D-22).
+        Resolves matching StoredFile when present, or generates a downloadable PDF deliverable dossier.
+        """
+        import re
+        from app.core.files import stream_file
+        from app.models.stored_file import StoredFile
+        from app.models.task import TaskSubmission
+
+        deliverable = ClientPortalRepository.get_deliverable_by_id(db, deliverable_id)
+        if deliverable is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Deliverable not found.",
+            )
+
+        if current_user.user_type == UserType.CLIENT:
+            client = ClientPortalService._resolve_client(db, current_user)
+            project = ClientPortalRepository.get_project_by_id_and_client_id(
+                db, deliverable.project_id, client.client_id
+            )
+        else:
+            project = ClientPortalRepository.get_project_by_id(db, deliverable.project_id)
+
+        if project is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Project not found.",
+            )
+
+        file_url = (deliverable.file_url or "").strip()
+
+        # Check if file_url references an internal submission file (/api/v1/tasks/{id}/submissions/{sid}/file)
+        sub_match = re.search(r"/submissions/(\d+)/file", file_url)
+        if sub_match:
+            sub_id = int(sub_match.group(1))
+            submission = (
+                db.query(TaskSubmission)
+                .filter(TaskSubmission.submission_id == sub_id)
+                .first()
+            )
+            if submission and submission.file_id:
+                stored = db.query(StoredFile).filter(StoredFile.file_id == submission.file_id).first()
+                if stored:
+                    return stream_file(stored)
+
+        # Check if file_url references /api/v1/files/{id}
+        file_match = re.search(r"/api/v1/files/(\d+)", file_url)
+        if file_match:
+            fid = int(file_match.group(1))
+            stored = db.query(StoredFile).filter(StoredFile.file_id == fid).first()
+            if stored:
+                return stream_file(stored)
+
+        # Fallback for seeded/link-based deliverables: generate an authentic PDF summary package
+        # rather than letting the browser fall through to SPA index.html.
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, title=deliverable.title)
+        styles = getSampleStyleSheet()
+        d_status = deliverable.status.value if hasattr(deliverable.status, "value") else str(deliverable.status)
+        elements = [
+            Paragraph(f"Client Deliverable: {deliverable.title}", styles["Title"]),
+            Spacer(1, 10),
+            Paragraph(
+                f"<b>Project:</b> {project.name} ({project.project_code}) &nbsp;|&nbsp; "
+                f"<b>Version:</b> v{deliverable.version} &nbsp;|&nbsp; "
+                f"<b>Status:</b> {d_status}",
+                styles["Normal"],
+            ),
+            Spacer(1, 10),
+        ]
+        if deliverable.description:
+            elements.append(Paragraph(f"<b>Description:</b> {deliverable.description}", styles["Normal"]))
+            elements.append(Spacer(1, 10))
+        if file_url:
+            elements.append(Paragraph(f"<b>Asset Reference:</b> {file_url}", styles["Normal"]))
+        doc.build(elements)
+
+        safe_name = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in deliverable.title)[:60]
+        filename = f"{safe_name or 'Deliverable'}_v{deliverable.version}.pdf"
+        return Response(
+            content=buffer.getvalue(),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
 
     # ------------------------------------------------------------------
     # Deliverable & Signoff methods (US-22)

@@ -11,9 +11,9 @@ Routers exported:
 """
 
 from io import BytesIO
-from typing import List
+from typing import List, Literal
 
-from fastapi import APIRouter, Depends, Request, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -97,24 +97,41 @@ def list_project_milestones(
 @router.get(
     "/projects/{id}/report/export",
     status_code=status.HTTP_200_OK,
-    summary="Export project progress report as PDF (US-41)",
+    summary="Export project progress report as PDF or CSV spreadsheet (US-41)",
     description=(
-        "Generates and streams a downloadable PDF progress report for a project. "
+        "Generates and streams a downloadable PDF or CSV progress report for a project. "
         "Allowed for CLIENT (own projects), PM, and ADMIN. "
         "Masks employee names when is_team_visible_to_client is False."
     ),
 )
 def export_project_report_pdf(
     id: int,
+    format: Literal["pdf", "csv"] = Query("pdf", description="Export format: pdf or csv"),
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_role(["CLIENT", "PM", "ADMIN"])),
     request: Request = None,
 ) -> StreamingResponse:
+    client_ip = request.client.host if request and request.client else None
+    if format == "csv":
+        csv_bytes = ClientPortalService.generate_project_report_csv(
+            db=db,
+            project_id=id,
+            current_user=current_user,
+            ip_address=client_ip,
+        )
+        return StreamingResponse(
+            BytesIO(csv_bytes),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="Project_Report_{id}.csv"'
+            },
+        )
+
     pdf_bytes = ClientPortalService.generate_project_report_pdf(
         db=db,
         project_id=id,
         current_user=current_user,
-        ip_address=request.client.host if request and request.client else None,
+        ip_address=client_ip,
     )
     headers = {
         "Content-Disposition": f'attachment; filename="Project_Report_{id}.pdf"'
@@ -230,4 +247,22 @@ def submit_deliverable_feedback(
         payload=payload,
         current_user=current_user,
         ip_address=client_ip,
+    )
+
+
+@router.get(
+    "/deliverables/{deliverable_id}/download",
+    status_code=status.HTTP_200_OK,
+    summary="Download deliverable binary file or PDF package (US-22 / D-22)",
+    description="Authenticated file download for owning CLIENT, PM, or ADMIN.",
+)
+def download_client_deliverable(
+    deliverable_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(client_or_pm_guard),
+) -> Response:
+    return ClientPortalService.download_deliverable_artifact(
+        db=db,
+        deliverable_id=deliverable_id,
+        current_user=current_user,
     )
