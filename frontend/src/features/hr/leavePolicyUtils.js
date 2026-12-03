@@ -58,6 +58,14 @@ export function validatePolicyForm(values = {}) {
     }
   }
 
+  // 4. Region / Office validation (optional)
+  const rawRegion = values?.region;
+  if (rawRegion !== undefined && rawRegion !== null && typeof rawRegion === "string") {
+    if (rawRegion.trim().length > 100) {
+      errors.region = "Region / office cannot exceed 100 characters.";
+    }
+  }
+
   return {
     isValid: Object.keys(errors).length === 0,
     errors,

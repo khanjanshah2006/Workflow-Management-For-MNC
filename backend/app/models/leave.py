@@ -13,6 +13,7 @@ class LeaveType(Base):
     yearly_quota = Column(Integer, nullable=False)
     is_paid = Column(Boolean, default=True, nullable=False)
     description = Column(Text, nullable=True)
+    region = Column(String(100), nullable=True)
     is_active = Column(Boolean, default=True, server_default=expression.true(), nullable=False)
 
     __table_args__ = (

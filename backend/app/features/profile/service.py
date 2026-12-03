@@ -1,5 +1,6 @@
+import json
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, Optional, Dict
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,9 +26,11 @@ from app.models.employee import Employee
 from app.models.skill import Skill, SkillChangeRequest
 from app.models.team import TeamMember
 from app.features.profile.repository import ProfileRepository
+from app.features.employees.service import parse_workload_visibility
 from app.features.profile.schemas import (
     ProfileResponse,
     ProfileUpdateRequest,
+    WorkloadVisibilityUpdate,
     SkillResponse,
     DepartmentInfo,
     ManagerInfo,
@@ -73,6 +76,7 @@ class ProfileService:
             bio=getattr(employee, "bio", None),
             role=cls._role_of(db, employee),
             teams=cls._teams_of(db, employee),
+            workload_visibility=parse_workload_visibility(getattr(employee, "workload_visibility", None)),
         )
 
     @staticmethod
@@ -144,6 +148,10 @@ class ProfileService:
             new_values["emergency_contact"] = payload.emergency_contact
         if payload.bio is not None:
             new_values["bio"] = payload.bio
+        if payload.workload_visibility is not None:
+            normalized_vis = parse_workload_visibility(json.dumps(payload.workload_visibility))
+            new_values["workload_visibility"] = normalized_vis
+            employee.workload_visibility = json.dumps(normalized_vis)
 
         # Persist permitted update
         updated_employee = ProfileRepository.update_employee_contact(
@@ -170,6 +178,46 @@ class ProfileService:
         )
 
         return cls._build_profile_response(db, updated_employee)
+
+    @classmethod
+    def update_workload_visibility(
+        cls,
+        db: Session,
+        payload: WorkloadVisibilityUpdate,
+        current_user: UserAccount,
+        ip_address: Optional[str] = None,
+    ) -> ProfileResponse:
+        """Update employee's per-role workload percentage visibility settings (US-35)."""
+        employee = ProfileRepository.get_by_account_id(db, current_user.account_id)
+        if not employee:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=NO_EMPLOYEE_PROFILE,
+            )
+
+        old_vis = parse_workload_visibility(getattr(employee, "workload_visibility", None))
+        new_vis = {
+            "team_lead": bool(payload.team_lead),
+            "pm": bool(payload.pm),
+            "hr": bool(payload.hr),
+            "mnc_executive": bool(payload.mnc_executive),
+        }
+        employee.workload_visibility = json.dumps(new_vis)
+        db.commit()
+        db.refresh(employee)
+
+        write_audit_log(
+            db=db,
+            action=AuditAction.UPDATE,
+            entity_name="EMPLOYEE",
+            entity_ref_id=str(employee.emp_id),
+            account_id=current_user.account_id,
+            old_value={"workload_visibility": old_vis},
+            new_value={"workload_visibility": new_vis},
+            ip_address=ip_address,
+        )
+
+        return cls._build_profile_response(db, employee)
 
     @classmethod
     def get_my_skills(cls, db: Session, current_user: UserAccount) -> List[SkillResponse]:

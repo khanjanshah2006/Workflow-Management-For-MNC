@@ -123,6 +123,14 @@ export default function ProfilePage() {
   // Validation errors
   const [fieldErrors, setFieldErrors] = useState({});
 
+  // Workload visibility state (US-35 / D-11)
+  const [workloadVis, setWorkloadVis] = useState({
+    team_lead: true,
+    pm: true,
+    hr: true,
+    mnc_executive: true,
+  });
+
   // Toast state: { type: 'success' | 'error', title: string, message: string, id: number } | null
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -176,7 +184,32 @@ export default function ProfilePage() {
         bio: profile.bio || "",
       });
     }
+    if (profile?.workload_visibility) {
+      setWorkloadVis({
+        team_lead: profile.workload_visibility.team_lead !== false,
+        pm: profile.workload_visibility.pm !== false,
+        hr: profile.workload_visibility.hr !== false,
+        mnc_executive: profile.workload_visibility.mnc_executive !== false,
+      });
+    }
   }, [profile, isEditing]);
+
+  const visibilityMutation = useMutation({
+    mutationFn: (payload) => profileApi.updateWorkloadVisibility(payload),
+    onSuccess: (updatedData) => {
+      queryClient.setQueryData(["profile", "me"], updatedData);
+      queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+      showToast(
+        "success",
+        "Workload Privacy Updated",
+        "Your workload percentage visibility preferences have been saved."
+      );
+    },
+    onError: (err) => {
+      const message = err?.message || err?.data?.detail || "Failed to update workload visibility.";
+      showToast("error", "Update Failed", message);
+    },
+  });
 
   // Focus phone input when entering edit mode
   useEffect(() => {
@@ -1219,6 +1252,77 @@ export default function ProfilePage() {
               onRefresh={refetchSkillRequests}
               onResubmit={handleResubmit}
             />
+          </div>
+
+          {/* ============================================================== */}
+          {/* SECTION 4: WORKLOAD VISIBILITY CONTROLS (US-35 / D-11)         */}
+          {/* ============================================================== */}
+          <div className="profile-skills-card" style={{ marginTop: "20px" }} data-testid="profile-workload-visibility-section">
+            <div className="profile-skills-header">
+              <div className="profile-skills-title-group">
+                <h3>
+                  <span aria-hidden="true"><Icon name="lock" size={14} /></span> Workload Visibility Preferences
+                </h3>
+                <p className="profile-skills-subtitle">
+                  Control which organizational roles can view your cross-project workload percentage and active allocation metrics. Your own view and emergency system admin oversight remain enabled.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={visibilityMutation.isPending}
+                onClick={() => visibilityMutation.mutate(workloadVis)}
+                data-testid="save-workload-visibility-btn"
+              >
+                {visibilityMutation.isPending ? "Saving..." : "Save Visibility"}
+              </button>
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "12px",
+                padding: "16px 20px",
+              }}
+            >
+              {[
+                { key: "team_lead", label: "Team Lead", desc: "Your active team leads" },
+                { key: "pm", label: "Project Manager", desc: "PMs on projects you are staffed on" },
+                { key: "hr", label: "HR Manager", desc: "Human Resources directory & capacity checks" },
+                { key: "mnc_executive", label: "Senior Management", desc: "MNC executive capacity reporting" },
+              ].map((item) => (
+                <label
+                  key={item.key}
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "10px",
+                    padding: "12px",
+                    border: "1px solid var(--ws-border)",
+                    borderRadius: "var(--ws-radius-m)",
+                    background: "var(--ws-canvas)",
+                    cursor: visibilityMutation.isPending ? "not-allowed" : "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(workloadVis[item.key])}
+                    disabled={visibilityMutation.isPending}
+                    onChange={(e) =>
+                      setWorkloadVis((prev) => ({ ...prev, [item.key]: e.target.checked }))
+                    }
+                    data-testid={`workload-vis-${item.key}`}
+                    style={{ marginTop: "3px" }}
+                  />
+                  <span>
+                    <strong style={{ display: "block", fontSize: "13px", color: "var(--ws-text)" }}>
+                      {item.label}
+                    </strong>
+                    <span style={{ fontSize: "12px", color: "var(--ws-text-2)" }}>{item.desc}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
 
           {/* Propose Skill Modal (ADD / UPDATE / REMOVE modes) */}

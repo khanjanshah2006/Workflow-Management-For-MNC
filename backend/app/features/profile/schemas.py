@@ -1,6 +1,6 @@
 import re
 from datetime import date, datetime
-from typing import Optional, List
+from typing import Optional, List, Dict
 from uuid import UUID
 from pydantic import field_validator, BaseModel, ConfigDict, EmailStr, Field
 
@@ -58,6 +58,14 @@ class ProfileResponse(BaseModel):
     bio: Optional[str] = None
     role: Optional[str] = None
     teams: list[TeamInfo] = Field(default_factory=list)
+    workload_visibility: Dict[str, bool] = Field(
+        default_factory=lambda: {
+            "team_lead": True,
+            "pm": True,
+            "hr": True,
+            "mnc_executive": True,
+        }
+    )
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -78,6 +86,18 @@ class ProfileUpdateRequest(BaseModel):
     address: Optional[str] = Field(None, max_length=255, description="Residential contact address")
     emergency_contact: Optional[str] = Field(None, max_length=100, description="Emergency contact person and number")
     bio: Optional[str] = Field(None, max_length=500, description="Short personal biography")
+    workload_visibility: Optional[Dict[str, bool]] = Field(
+        None,
+        description="Per-role workload visibility settings (US-35)",
+    )
+
+
+class WorkloadVisibilityUpdate(BaseModel):
+    """Per-role workload visibility toggles controlled by the employee (US-35)."""
+    team_lead: bool = True
+    pm: bool = True
+    hr: bool = True
+    mnc_executive: bool = True
 
 
 class SkillResponse(BaseModel):

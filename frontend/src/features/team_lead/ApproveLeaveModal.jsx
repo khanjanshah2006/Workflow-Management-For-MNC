@@ -191,7 +191,7 @@ export default function ApproveLeaveModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop leave-triage-modal-backdrop"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

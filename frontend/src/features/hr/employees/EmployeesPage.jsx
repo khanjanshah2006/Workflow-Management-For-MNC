@@ -240,7 +240,13 @@ export default function EmployeesPage() {
         </div>
       )}
 
-      {selectedId !== null && <EmployeeRecordDrawer employeeId={selectedId} onClose={() => setSelectedId(null)} />}
+      {selectedId !== null && (
+        <EmployeeRecordDrawer
+          employeeId={selectedId}
+          departments={departments}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
       {isAddOpen && <AddEmployeeModal departments={departments} onClose={() => setIsAddOpen(false)} />}
     </div>
   );

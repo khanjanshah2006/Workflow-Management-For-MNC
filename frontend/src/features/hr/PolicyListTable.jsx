@@ -60,11 +60,12 @@ export default function PolicyListTable({
       <table className="lp-policy-table" aria-label="Leave Policies Directory">
         <thead>
           <tr>
-            <th scope="col" style={{ width: "24%" }}>Policy Name</th>
-            <th scope="col" style={{ width: "16%" }}>Yearly Quota</th>
-            <th scope="col" style={{ width: "14%" }}>Type</th>
-            <th scope="col" style={{ width: "14%" }}>Status</th>
-            <th scope="col" style={{ width: "20%" }}>Description</th>
+            <th scope="col" style={{ width: "22%" }}>Policy Name</th>
+            <th scope="col" style={{ width: "13%" }}>Yearly Quota</th>
+            <th scope="col" style={{ width: "14%" }}>Region / Office</th>
+            <th scope="col" style={{ width: "11%" }}>Type</th>
+            <th scope="col" style={{ width: "11%" }}>Status</th>
+            <th scope="col" style={{ width: "17%" }}>Description</th>
             <th scope="col" style={{ width: "12%", textAlign: "right" }}>Actions</th>
           </tr>
         </thead>
@@ -83,6 +84,9 @@ export default function PolicyListTable({
                 </td>
                 <td className="lp-cell-quota">
                   <span className="lp-quota-pill">{formatQuotaLabel(policy.yearly_quota)}</span>
+                </td>
+                <td className="lp-cell-region">
+                  <span>{policy.region || "Global"}</span>
                 </td>
                 <td className="lp-cell-type">
                   {policy.is_paid ? (

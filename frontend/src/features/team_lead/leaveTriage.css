@@ -377,6 +377,41 @@
   border-radius: var(--ws-radius-s);
 }
 
+/* Ensure Approve/Reject confirmation modals always layer above .conflict-drawer-backdrop (z-index: 1050)
+   and keep their Confirm footer pinned inside the viewport */
+.leave-triage-modal-backdrop {
+  z-index: 1300;
+}
+
+.leave-triage-modal-backdrop .leave-modal-dialog {
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  z-index: 1310;
+}
+
+.leave-triage-modal-backdrop .leave-modal-dialog > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.leave-triage-modal-backdrop .leave-modal-body {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.leave-triage-modal-backdrop .leave-modal-footer {
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
 /* Reallocation Choices inside Approve Modal */
 .task-reallocation-card {
   background: var(--ws-canvas);

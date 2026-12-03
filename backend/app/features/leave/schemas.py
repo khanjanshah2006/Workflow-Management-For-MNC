@@ -266,6 +266,14 @@ class TaskReallocationBatchOut(BaseModel):
 PolicyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=50)]
 YearlyQuota = Annotated[int, Field(ge=0, le=366)]
 PolicyDescription = Annotated[str, Field(max_length=1000)]
+PolicyRegion = Annotated[str, Field(max_length=100)]
+
+
+def _normalize_region(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    return cleaned or None
 
 
 class LeavePolicyCreate(BaseModel):
@@ -274,6 +282,12 @@ class LeavePolicyCreate(BaseModel):
     yearly_quota: YearlyQuota
     is_paid: bool = True
     description: Optional[PolicyDescription] = None
+    region: Optional[PolicyRegion] = None
+
+    @field_validator("region")
+    @classmethod
+    def clean_region(cls, v: Optional[str]) -> Optional[str]:
+        return _normalize_region(v)
 
 
 class LeavePolicyUpdate(BaseModel):
@@ -282,7 +296,13 @@ class LeavePolicyUpdate(BaseModel):
     yearly_quota: Optional[YearlyQuota] = None
     is_paid: Optional[bool] = None
     description: Optional[PolicyDescription] = None
+    region: Optional[PolicyRegion] = None
     is_active: Optional[bool] = None
+
+    @field_validator("region")
+    @classmethod
+    def clean_region(cls, v: Optional[str]) -> Optional[str]:
+        return _normalize_region(v)
 
     @model_validator(mode="after")
     def reject_null_required_fields(self) -> "LeavePolicyUpdate":
@@ -300,5 +320,6 @@ class LeavePolicyResponse(BaseModel):
     is_paid: bool
     is_active: bool
     description: Optional[str] = None
+    region: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)

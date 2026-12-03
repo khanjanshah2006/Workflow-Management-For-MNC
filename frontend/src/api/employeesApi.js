@@ -50,11 +50,19 @@ export async function createEmployee(payload) {
 
 /**
  * @param {number|string} employeeId
+ * @param {{ full_name?: string, email?: string, phone?: string, designation?: string, dept_id?: number|null, date_of_joining?: string, status?: "ACTIVE"|"INACTIVE" }} payload
+ */
+export async function updateEmployee(employeeId, payload) {
+  return apiClient.put(`/api/v1/employees/${encodeURIComponent(employeeId)}`, payload);
+}
+
+/**
+ * @param {number|string} employeeId
  * @param {"ACTIVE"|"INACTIVE"} status
  */
 export async function updateEmployeeStatus(employeeId, status) {
   return apiClient.patch(`/api/v1/employees/${encodeURIComponent(employeeId)}/status`, { status });
 }
 
-export const employeesApi = { listEmployees, countEmployees, getEmployee, createEmployee, updateEmployeeStatus };
+export const employeesApi = { listEmployees, countEmployees, getEmployee, createEmployee, updateEmployee, updateEmployeeStatus };
 export default employeesApi;

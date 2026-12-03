@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, ForeignKey, Enum
+from sqlalchemy import Column, Integer, String, Date, ForeignKey, Enum, Text
 from sqlalchemy.dialects.postgresql import UUID
 from app.db.base import Base
 from app.models.enums import CommonStatus
@@ -17,3 +17,4 @@ class Employee(Base):
     designation = Column(String(100), nullable=False)
     date_of_joining = Column(Date, nullable=False)
     status = Column(Enum(CommonStatus, name="common_status_enum"), default=CommonStatus.ACTIVE, nullable=False)
+    workload_visibility = Column(Text, nullable=True)

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { reassignTask, validateReassignReason } from "../../api/tasksApi";
 import { teamApi } from "../../api/teamApi";
+import { getProjectTeamWorkload } from "../../api/projectsApi";
 import Icon from "../../components/ui/Icon";
 
 /**
@@ -24,21 +25,54 @@ export default function ReassignTaskModal({
   const [validationError, setValidationError] = useState(null);
 
   const teamId = task?.team_id;
+  const projectId = task?.project_id;
 
   // Fetch live team members for the task's team
   const { data: rawTeamMembers = [], isLoading: isLoadingMembers } = useQuery({
     queryKey: ["teams", teamId, "members"],
-    queryFn: () => teamApi.getTeamMembers(teamId, task?.project_id || null),
+    queryFn: () => teamApi.getTeamMembers(teamId, projectId || null),
     enabled: isOpen && Boolean(teamId),
   });
 
-  const teamMembers = (rawTeamMembers || []).map((m) => teamApi.normalizeMember(m));
+  // Fetch cross-project team workload so PM / Team Lead sees each candidate's current load (US-39 / D-17)
+  const { data: rawWorkload = [] } = useQuery({
+    queryKey: ["projects", projectId, "team-workload"],
+    queryFn: () => getProjectTeamWorkload(projectId),
+    enabled: isOpen && Boolean(projectId),
+  });
+
+  const workloadByEmpId = useMemo(() => {
+    const map = new Map();
+    const rows = Array.isArray(rawWorkload) ? rawWorkload : rawWorkload?.items || [];
+    for (const row of rows) {
+      const id = row.employee_id ?? row.emp_id;
+      if (id !== undefined && id !== null) {
+        map.set(String(id), row);
+      }
+    }
+    return map;
+  }, [rawWorkload]);
+
+  const teamMembers = useMemo(() => {
+    if (rawTeamMembers && rawTeamMembers.length > 0) {
+      return rawTeamMembers.map((m) => teamApi.normalizeMember(m));
+    }
+    // Fallback to project team-workload staff when a PM dashboard task row omits team_id
+    const rows = Array.isArray(rawWorkload) ? rawWorkload : rawWorkload?.items || [];
+    return rows.map((row) => ({
+      emp_id: row.employee_id ?? row.emp_id,
+      id: row.employee_id ?? row.emp_id,
+      name: row.full_name || row.name || `Employee #${row.employee_id ?? row.emp_id}`,
+      role: row.designation || row.role || "Team Member",
+    }));
+  }, [rawTeamMembers, rawWorkload]);
 
   // Filter out the current assignee to avoid no-op reassignment
   const currentAssigneeId = task?.assigned_to || task?.assignee?.emp_id;
   const eligibleAssignees = teamMembers.filter(
     (member) => String(member.emp_id || member.id) !== String(currentAssigneeId)
   );
+  const selectedWorkload = newAssigneeId ? workloadByEmpId.get(String(newAssigneeId)) : null;
 
   const handleClose = () => {
     setNewAssigneeId("");
@@ -162,12 +196,40 @@ export default function ReassignTaskModal({
                     ? "No other team members available in this team"
                     : "-- Select New Assignee --"}
                 </option>
-                {eligibleAssignees.map((member) => (
-                  <option key={member.emp_id || member.id} value={member.emp_id || member.id}>
-                    {member.name} — {member.role || "Team Member"}
-                  </option>
-                ))}
+                {eligibleAssignees.map((member) => {
+                  const id = member.emp_id || member.id;
+                  const wl = workloadByEmpId.get(String(id));
+                  const workloadText = wl
+                    ? ` — ${wl.open_tasks_count ?? 0} open tasks · ${Math.round(wl.utilization_pct ?? 0)}% util`
+                    : "";
+                  return (
+                    <option key={id} value={id}>
+                      {member.name} ({member.role || "Team Member"}){workloadText}
+                    </option>
+                  );
+                })}
               </select>
+              {selectedWorkload && (
+                <div
+                  className="overview-row"
+                  style={{
+                    marginTop: "8px",
+                    padding: "8px 10px",
+                    borderRadius: "var(--ws-radius-m)",
+                    background: "var(--ws-canvas)",
+                    border: "1px solid var(--ws-border)",
+                    fontSize: "12.5px",
+                  }}
+                  data-testid="selected-assignee-workload"
+                >
+                  <span>
+                    Candidate workload:{" "}
+                    <strong>{selectedWorkload.active_projects_count ?? 0}</strong> active project(s) ·{" "}
+                    <strong>{selectedWorkload.open_tasks_count ?? 0}</strong> open task(s) ·{" "}
+                    <strong>{Math.round(selectedWorkload.utilization_pct ?? 0)}%</strong> utilization
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Business Justification Textarea */}

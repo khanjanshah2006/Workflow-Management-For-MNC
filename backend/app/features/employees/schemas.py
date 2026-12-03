@@ -57,6 +57,17 @@ class EmployeeStatusUpdate(BaseModel):
     status: CommonStatus = Field(..., description="Target employment status")
 
 
+class EmployeeUpdate(BaseModel):
+    """Payload to update an employee record (US-04)."""
+    full_name: Optional[str] = Field(None, min_length=2, max_length=150, description="Full name of employee")
+    email: Optional[EmailStr] = Field(None, description="Unique corporate email address")
+    phone: Optional[str] = Field(None, max_length=50, description="Contact phone number")
+    designation: Optional[str] = Field(None, min_length=2, max_length=100, description="Job title / role")
+    dept_id: Optional[int] = Field(None, description="Department ID the employee belongs to")
+    date_of_joining: Optional[date] = Field(None, description="Official date of joining")
+    status: Optional[CommonStatus] = Field(None, description="Employment status")
+
+
 class EmployeeSummaryResponse(BaseModel):
     """Summary item for employee directory browsing."""
     model_config = ConfigDict(from_attributes=True)

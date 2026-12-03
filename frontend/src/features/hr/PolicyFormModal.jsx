@@ -26,6 +26,7 @@ export default function PolicyFormModal({
     name: "",
     yearly_quota: "",
     is_paid: true,
+    region: "",
     description: "",
   });
 
@@ -39,6 +40,7 @@ export default function PolicyFormModal({
           name: policy.name || "",
           yearly_quota: policy.yearly_quota !== undefined ? String(policy.yearly_quota) : "",
           is_paid: policy.is_paid !== undefined ? Boolean(policy.is_paid) : true,
+          region: policy.region || "",
           description: policy.description || "",
         });
       } else {
@@ -46,6 +48,7 @@ export default function PolicyFormModal({
           name: "",
           yearly_quota: "",
           is_paid: true,
+          region: "",
           description: "",
         });
       }
@@ -110,6 +113,7 @@ export default function PolicyFormModal({
       name: formData.name.trim(),
       yearly_quota: parseInt(formData.yearly_quota, 10),
       is_paid: Boolean(formData.is_paid),
+      region: formData.region.trim() || null,
       description: formData.description.trim() || null,
     };
 
@@ -211,6 +215,42 @@ export default function PolicyFormModal({
                   <span className="lp-field-error-msg" role="alert">{fieldErrors.yearly_quota}</span>
                 ) : (
                   <span className="lp-field-hint">Whole integer between 0 and 366 days</span>
+                )}
+              </div>
+            </div>
+
+            {/* Region / Office Setting */}
+            <div className="lp-form-group">
+              <label htmlFor="policy-region" className="lp-form-label">
+                Region / Office <span className="lp-optional-tag">(Optional)</span>
+              </label>
+              <input
+                id="policy-region"
+                type="text"
+                list="lp-region-presets"
+                className={`lp-form-input ${fieldErrors.region ? "lp-input-error" : ""}`}
+                placeholder="e.g. Global, India, United States, EMEA"
+                value={formData.region}
+                onChange={(e) => handleChange("region", e.target.value)}
+                onBlur={() => handleBlur("region")}
+                maxLength={100}
+                disabled={isLoading}
+              />
+              <datalist id="lp-region-presets">
+                <option value="Global" />
+                <option value="India" />
+                <option value="United States" />
+                <option value="United Kingdom" />
+                <option value="EMEA" />
+                <option value="APAC" />
+                <option value="Bangalore HQ" />
+                <option value="New York Office" />
+              </datalist>
+              <div className="lp-form-field-meta">
+                {fieldErrors.region ? (
+                  <span className="lp-field-error-msg" role="alert">{fieldErrors.region}</span>
+                ) : (
+                  <span className="lp-field-hint">Leave blank for company-wide / global eligibility</span>
                 )}
               </div>
             </div>

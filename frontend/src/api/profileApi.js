@@ -107,9 +107,20 @@ export async function rejectSkillRequest(id, remarks) {
   return await apiClient.put(`/api/v1/skill-requests/${id}/reject`, body);
 }
 
+/**
+ * Update the authenticated employee's per-role workload visibility settings (US-35).
+ * Endpoint: PUT /api/v1/profile/me/workload-visibility
+ * @param {{ team_lead: boolean, pm: boolean, hr: boolean, mnc_executive: boolean }} visibility
+ * @returns {Promise<Object>} Updated ProfileResponse
+ */
+export async function updateWorkloadVisibility(visibility) {
+  return await apiClient.put("/api/v1/profile/me/workload-visibility", visibility);
+}
+
 export const profileApi = {
   getMyProfile,
   updateMyProfile,
+  updateWorkloadVisibility,
   getMySkills,
   proposeSkillChange,
   getMySkillRequests,

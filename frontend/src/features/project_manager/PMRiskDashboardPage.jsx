@@ -231,6 +231,7 @@ export default function PMRiskDashboardPage() {
           isOpen={Boolean(taskToReassign)}
           task={{
             ...taskToReassign,
+            project_id: taskToReassign.project_id ?? selectedProjectId,
             assigned_to: taskToReassign.assignee_id,
             assignee: {
               emp_id: taskToReassign.assignee_id,

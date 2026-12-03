@@ -1,6 +1,7 @@
+import json
 import secrets
 import string
-from typing import Optional, Tuple, List
+from typing import Optional, Tuple, List, Dict
 from uuid import UUID
 from sqlalchemy.orm import Session
 
@@ -15,12 +16,36 @@ from app.core.audit import write_audit_log
 from app.features.employees.repository import EmployeeRepository
 from app.features.employees.schemas import (
     EmployeeCreate,
+    EmployeeUpdate,
     EmployeeStatusUpdate,
     EmployeeSummaryResponse,
     EmployeeDetailResponse,
     DepartmentSummary,
     EmployeeWorkloadResponse,
 )
+
+DEFAULT_WORKLOAD_VISIBILITY: Dict[str, bool] = {
+    "team_lead": True,
+    "pm": True,
+    "hr": True,
+    "mnc_executive": True,
+}
+
+
+def parse_workload_visibility(raw: Optional[str]) -> Dict[str, bool]:
+    """Parse stored JSON workload visibility toggles, defaulting safely."""
+    merged = dict(DEFAULT_WORKLOAD_VISIBILITY)
+    if not raw:
+        return merged
+    try:
+        parsed = json.loads(raw) if isinstance(raw, str) else raw
+    except (TypeError, ValueError):
+        return merged
+    if isinstance(parsed, dict):
+        for key in DEFAULT_WORKLOAD_VISIBILITY:
+            if key in parsed and isinstance(parsed[key], bool):
+                merged[key] = parsed[key]
+    return merged
 
 
 class EmployeeServiceError(Exception):
@@ -243,6 +268,87 @@ class EmployeeService:
         )
 
     @staticmethod
+    def update_employee(
+        db: Session,
+        emp_id: int,
+        payload: EmployeeUpdate,
+        actor_account_id: Optional[UUID] = None,
+        ip_address: Optional[str] = None,
+    ) -> EmployeeDetailResponse:
+        """Update editable employee profile fields and sync UserAccount if needed."""
+        employee = EmployeeRepository.get_by_id(db, emp_id)
+        if not employee:
+            raise EmployeeNotFoundError(emp_id)
+
+        old_values = {}
+        new_values = {}
+        data = payload.model_dump(exclude_unset=True)
+
+        if "email" in data and data["email"] is not None:
+            new_email = str(data["email"]).strip().lower()
+            if new_email != employee.email.lower():
+                existing_emp = EmployeeRepository.get_by_email(db, new_email)
+                if existing_emp and existing_emp.emp_id != employee.emp_id:
+                    raise EmployeeEmailAlreadyExistsError(new_email)
+                existing_acc = EmployeeRepository.get_user_account_by_email(db, new_email)
+                if existing_acc and existing_acc.account_id != employee.account_id:
+                    raise EmployeeEmailAlreadyExistsError(new_email)
+                old_values["email"] = employee.email
+                employee.email = new_email
+                new_values["email"] = new_email
+                if employee.account_id:
+                    account = db.get(UserAccount, employee.account_id)
+                    if account:
+                        account.email = new_email
+
+        if "dept_id" in data:
+            new_dept = data["dept_id"]
+            if new_dept is not None and not EmployeeRepository.get_department_by_id(db, new_dept):
+                raise DepartmentNotFoundError(new_dept)
+            if new_dept != employee.dept_id:
+                old_values["dept_id"] = employee.dept_id
+                employee.dept_id = new_dept
+                new_values["dept_id"] = new_dept
+
+        for field in ("full_name", "phone", "designation", "date_of_joining"):
+            if field in data:
+                val = data[field]
+                if field == "full_name" and val is not None:
+                    val = val.strip()
+                elif field == "designation" and val is not None:
+                    val = val.strip()
+                elif field == "phone" and isinstance(val, str):
+                    val = val.strip() or None
+                if field != "date_of_joining" or val is not None:
+                    current_val = getattr(employee, field)
+                    if current_val != val:
+                        old_values[field] = str(current_val) if current_val is not None else None
+                        setattr(employee, field, val)
+                        new_values[field] = str(val) if val is not None else None
+
+        if "status" in data and data["status"] is not None and data["status"] != employee.status:
+            old_status = employee.status
+            EmployeeRepository.update_employee_status(db, employee, data["status"])
+            old_values["status"] = old_status.value if hasattr(old_status, "value") else str(old_status)
+            new_values["status"] = data["status"].value if hasattr(data["status"], "value") else str(data["status"])
+
+        if new_values:
+            db.commit()
+            db.refresh(employee)
+            write_audit_log(
+                db=db,
+                action=AuditAction.UPDATE,
+                entity_name="EMPLOYEE",
+                entity_ref_id=str(employee.emp_id),
+                account_id=actor_account_id,
+                old_value=old_values,
+                new_value=new_values,
+                ip_address=ip_address,
+            )
+
+        return EmployeeService.get_employee(db, emp_id)
+
+    @staticmethod
     def update_employee_status(
         db: Session,
         emp_id: int,
@@ -281,33 +387,38 @@ class EmployeeService:
     def check_workload_access(db: Session, current_user: UserAccount, target_emp_id: int) -> bool:
         """
         US-35: Determine if current_user is authorized to view target employee's workload.
-        Allowed viewers:
-          - Self (caller's emp_id == target_emp_id)
-          - HR and ADMIN (Note: SYSTEM_ADMIN is excluded from workload visibility)
-          - PM managing a project the employee is actively staffed on
-          - Team Lead of an active team the employee belongs to
-        Everyone else is denied (returns False).
+        Respects employee-configured per-role visibility toggles (`workload_visibility`)
+        while preserving self-view, ADMIN emergency access, and SYSTEM_ADMIN/peer isolation.
         """
         from app.core import roles
-
-        if current_user.user_type in (roles.HR, roles.ADMIN):
-            return True
 
         caller_emp = scope.resolve_employee(db, current_user)
         if caller_emp and caller_emp.emp_id == target_emp_id:
             return True
 
-        if caller_emp and scope.is_team_lead_of(db, caller_emp.emp_id, target_emp_id):
+        if current_user.user_type == roles.ADMIN:
             return True
 
+        target_emp = EmployeeRepository.get_by_id(db, target_emp_id)
+        vis = parse_workload_visibility(getattr(target_emp, "workload_visibility", None) if target_emp else None)
+
+        if current_user.user_type == roles.HR:
+            return bool(vis.get("hr", True))
+
+        if current_user.user_type == roles.MNC_EXECUTIVE:
+            return bool(vis.get("mnc_executive", True))
+
+        if caller_emp and scope.is_team_lead_of(db, caller_emp.emp_id, target_emp_id):
+            return bool(vis.get("team_lead", True))
+
         if current_user.account_id in scope.staffing_pm_account_ids_for(db, target_emp_id):
-            return True
+            return bool(vis.get("pm", True))
 
         caller_pm = scope.resolve_pm(db, current_user)
         if caller_pm:
             staffed_projects = scope.staffing_projects_for(db, target_emp_id)
             if any(p.pm_id == caller_pm.pm_id for p in staffed_projects):
-                return True
+                return bool(vis.get("pm", True))
 
         return False
 

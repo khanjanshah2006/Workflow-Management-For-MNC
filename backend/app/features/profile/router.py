@@ -10,6 +10,7 @@ from app.models.user_account import UserAccount
 from app.features.profile.schemas import (
     ProfileResponse,
     ProfileUpdateRequest,
+    WorkloadVisibilityUpdate,
     SkillResponse,
     SkillChangeRequestCreate,
     SkillChangeDecisionIn,
@@ -64,6 +65,28 @@ def update_my_profile(
     """
     ip_address = request.client.host if request.client else None
     return ProfileService.update_my_profile(
+        db=db,
+        payload=payload,
+        current_user=current_user,
+        ip_address=ip_address,
+    )
+
+
+@router.put(
+    "/me/workload-visibility",
+    response_model=ProfileResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Update workload visibility settings (US-35)",
+    description="Configure which organizational roles can view your cross-project workload percentage.",
+)
+def update_my_workload_visibility(
+    payload: WorkloadVisibilityUpdate,
+    request: Request,
+    current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
+    db: Session = Depends(get_db),
+) -> ProfileResponse:
+    ip_address = request.client.host if request.client else None
+    return ProfileService.update_workload_visibility(
         db=db,
         payload=payload,
         current_user=current_user,
