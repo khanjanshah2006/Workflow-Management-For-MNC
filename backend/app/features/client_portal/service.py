@@ -203,6 +203,7 @@ class ClientPortalService:
         db: Session,
         project_id: int,
         current_user: UserAccount,
+        ip_address: Optional[str] = None,
     ) -> bytes:
         """
         Generate a downloadable PDF progress report for a project (US-41).
@@ -343,7 +344,22 @@ class ClientPortalService:
         elements.append(team_table)
 
         doc.build(elements)
-        return buffer.getvalue()
+        pdf_bytes = buffer.getvalue()
+        write_audit_log(
+            db=db,
+            action=AuditAction.EXPORT,
+            entity_name="CLIENT_PROJECT_REPORT",
+            entity_ref_id=str(project_id),
+            account_id=current_user.account_id,
+            old_value=None,
+            new_value={
+                "project_id": project_id,
+                "format": "pdf",
+                "byte_size": len(pdf_bytes),
+            },
+            ip_address=ip_address,
+        )
+        return pdf_bytes
 
     # ------------------------------------------------------------------
     # Deliverable & Signoff methods (US-22)

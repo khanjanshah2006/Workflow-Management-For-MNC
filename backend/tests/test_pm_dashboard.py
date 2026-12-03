@@ -263,6 +263,11 @@ def test_overdue_and_repeated_rejection_counts(setup):
     assert ProjectRiskService.repeatedly_rejected_count(db, project.project_id, threshold=2) == 1
     assert ProjectRiskService.repeatedly_rejected_count(db, project.project_id, threshold=1) == 2
 
+    # Second project with no overdue/rejected tasks verifies project_id scoping and 0 fallback
+    empty_project = _project(db, _pm(db))
+    assert ProjectRiskService.overdue_tasks_count(db, empty_project.project_id, TODAY) == 0
+    assert ProjectRiskService.repeatedly_rejected_count(db, empty_project.project_id, threshold=1) == 0
+
 
 # ------------------------------------------------------------------
 # GET /api/v1/projects/{id}/dashboard

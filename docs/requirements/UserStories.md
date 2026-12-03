@@ -1,4 +1,6 @@
-# Workflow Management For MNC — User Stories
+# WorkSphere — User Stories
+
+Version 2.0 · 2 Dec 2026 · Each story traces to the requirement IDs in [FR_NFR.md](FR_NFR.md) and to the use cases in [UseCases.md](UseCases.md). The traceability matrix at the end lists every functional requirement and the stories that cover it.
 
 
 
@@ -15,7 +17,7 @@
 - Users are redirected to the dashboard according to their role.
 - Passwords must not be stored in plain text.
 
-**Traceability:** FR-E01, NFR-S04
+**Traceability:**  FR-E01, NFR-S01, NFR-S04 · **Use case:** UC-01
 **Priority:** High
 
 ---
@@ -36,7 +38,7 @@
 - System Administrator manages system-level permissions.
 - Unauthorized API requests are rejected.
 
-**Traceability:** NFR-S03, NFR-S04, FR-E01
+**Traceability:**  FR-SA03, NFR-S04, FR-E01 · **Use case:** UC-01
 **Priority:** High
 
 ---
@@ -53,7 +55,7 @@
 - Changes are validated before being saved.
 - Updated information is reflected in the system.
 
-**Traceability:** FR-E02, NFR-DI03
+**Traceability:**  FR-E02, NFR-DI03 · **Use case:** UC-02
 **Priority:** Medium
 
 ---
@@ -70,7 +72,7 @@
 - Employee records contain required organizational information.
 - Unauthorized users cannot modify HR records.
 
-**Traceability:** FR-HR01, NFR-HR01, NFR-HR03
+**Traceability:**  FR-HR01, NFR-HR01, NFR-HR03 · **Use case:** UC-10
 **Priority:** High
 
 ---
@@ -87,7 +89,7 @@
 - Employees can be associated with appropriate teams.
 - Invalid organizational relationships are rejected.
 
-**Traceability:** FR-HR02, FR-HR03, FR-HR04, NFR-HR03
+**Traceability:**  FR-HR02, FR-HR03, FR-HR04, NFR-HR03 · **Use case:** UC-10
 **Priority:** High
 
 ---
@@ -104,7 +106,7 @@
 - A unique project record is created.
 - Project initially receives an appropriate status.
 
-**Traceability:** FR-PM01, NFR-DI02
+**Traceability:**  FR-PM01, NFR-DI02 · **Use case:** UC-03
 **Priority:** High
 
 ---
@@ -121,7 +123,7 @@
 - Inactive employees cannot be assigned.
 - Unauthorized users cannot modify project membership.
 
-**Traceability:** FR-PM03, NFR-DI02, NFR-S04
+**Traceability:**  FR-PM03, NFR-DI02, NFR-S04 · **Use case:** UC-03
 **Priority:** High
 
 ---
@@ -138,7 +140,7 @@
 - Completed and pending milestones can be distinguished.
 - Milestone progress is visible in the project view.
 
-**Traceability:** FR-PM04, FR-PM05
+**Traceability:**  FR-PM04, FR-PM05 · **Use case:** UC-03
 **Priority:** High
 
 ---
@@ -156,7 +158,7 @@
 - Team Lead can specify a deadline.
 - Assigned employee receives a notification.
 
-**Traceability:** FR-TL03, FR-TL04, FR-E03, FR-E10
+**Traceability:**  FR-TL03, FR-TL04, FR-E03, FR-E10 · **Use case:** UC-04
 **Priority:** Critical
 
 ---
@@ -173,7 +175,7 @@
 - Team Lead can see the updated progress.
 - Project-level progress reflects relevant task updates.
 
-**Traceability:** FR-E03, FR-E05, FR-TL10, NFR-P02
+**Traceability:**  FR-E03, FR-E05, FR-TL10, NFR-P02 · **Use case:** UC-05
 **Priority:** Critical
 
 ---
@@ -190,7 +192,7 @@
 - Submission is recorded with user and timestamp.
 - Team Lead receives a review notification.
 
-**Traceability:** FR-E06, FR-E10, NFR-AU01
+**Traceability:**  FR-E06, FR-E10, NFR-AU01 · **Use case:** UC-06
 **Priority:** High
 
 ---
@@ -208,7 +210,7 @@
 - Employee receives the review result.
 - Review action is recorded with user and timestamp.
 
-**Traceability:** FR-TL06, FR-TL07, FR-TL08, FR-E07, NFR-AU01
+**Traceability:**  FR-TL06, FR-TL07, FR-TL08, FR-E07, NFR-AU01 · **Use case:** UC-06
 **Priority:** Critical
 
 ---
@@ -225,7 +227,7 @@
 - Task returns to the review state.
 - Team Lead receives a notification.
 
-**Traceability:** FR-E07, FR-E08
+**Traceability:**  FR-E07, FR-E08 · **Use case:** UC-06
 **Priority:** High
 
 ---
@@ -242,7 +244,7 @@
 - New assignee receives a notification.
 - Reassignment is recorded in the task history.
 
-**Traceability:** FR-TL05, FR-PM08, NFR-AU01
+**Traceability:**  FR-TL05, FR-PM08, NFR-AU01 · **Use case:** UC-04, UC-09
 **Priority:** High
 
 ---
@@ -259,7 +261,7 @@
 - Relevant notifications are generated.
 - Team Lead can reassign or escalate work where appropriate.
 
-**Traceability:** FR-TL09, FR-TL11, FR-PM06
+**Traceability:**  FR-TL09, FR-TL11, FR-PM06 · **Use case:** UC-07
 **Priority:** High
 
 ---
@@ -276,7 +278,7 @@
 - Request is submitted to the appropriate authority.
 - Employee can view request status.
 
-**Traceability:** FR-E12, FR-HR05
+**Traceability:**  FR-E12, FR-E11, FR-HR05 · **Use case:** UC-08
 **Priority:** High
 
 ---
@@ -292,24 +294,24 @@
 - Potential task/deadline conflicts are highlighted.
 - Team Lead can review the request with this context.
 
-**Traceability:** FR-TL12
+**Traceability:**  FR-TL12 · **Use case:** UC-09
 **Priority:** High
 
 ---
 
 ### US-18 — Manage Leave Policies
 
-**As an** HR Manager, **I want to** manage region-specific leave policies, **so that** leave requests follow the applicable organizational rules.
+**As an** HR Manager, **I want to** manage leave types and their yearly quotas, **so that** leave requests follow the organization's rules.
 
 **Acceptance Criteria**
 
-- HR can define leave types.
-- HR can define applicable leave rules.
-- Policies can be associated with the relevant region/office.
-- Leave requests are evaluated against applicable policies.
-- Unauthorized users cannot modify policies.
+- HR can create a leave type with a name, yearly quota and paid / unpaid flag.
+- HR can edit a leave type and activate or deactivate it.
+- A leave request is rejected if it would exceed the remaining yearly quota for its type.
+- Only HR and Admin can change leave types; other roles get HTTP 403.
+- *Deferred:* region- or office-specific policies (FR-HR06, see FR_NFR.md §10).
 
-**Traceability:** FR-HR06, FR-HR05, NFR-HR01
+**Traceability:**  FR-HR06, FR-HR05, NFR-HR01 · **Use case:** UC-10
 **Priority:** High
 
 ---
@@ -321,12 +323,12 @@
 **Acceptance Criteria**
 
 - Employee receives notification when a task is assigned.
-- Employee receives relevant deadline notifications.
+- Employee is notified when a task becomes overdue or misses its deadline. *(A reminder before the deadline is not yet built — FR_NFR.md §10.2.)*
 - Employee receives approval/rejection notifications.
 - Employee receives reassignment notifications.
 - Notifications are associated with the relevant task/workflow.
 
-**Traceability:** FR-E10, FR-E13, FR-E18
+**Traceability:**  FR-E10, FR-E13, FR-E18 · **Use case:** UC-16
 **Priority:** High
 
 ---
@@ -343,7 +345,7 @@
 - Internal employee/HR information is not exposed.
 - Unauthorized access attempts are blocked.
 
-**Traceability:** FR-CL01, FR-CL02, FR-CL08, NFR-S-CL01, NFR-S-CL02
+**Traceability:**  FR-CL01, FR-CL02, FR-CL08, NFR-S-CL01, NFR-S-CL02 · **Use case:** UC-15
 **Priority:** High
 
 ---
@@ -359,7 +361,7 @@
 - Client can view high-level progress.
 - Client cannot view internal task discussions or restricted detail.
 
-**Traceability:** FR-CL03, FR-CL08
+**Traceability:**  FR-CL03, FR-CL08 · **Use case:** UC-15
 **Priority:** High
 
 ---
@@ -376,7 +378,7 @@
 - Client can provide sign-off where applicable.
 - Client actions are recorded.
 
-**Traceability:** FR-CL04, FR-CL05, NFR-AU-CL01
+**Traceability:**  FR-CL04, FR-CL05, NFR-AU-CL01 · **Use case:** UC-15
 **Priority:** High
 
 ---
@@ -393,7 +395,7 @@
 - Delayed/at-risk work is identifiable.
 - PM can access relevant progress detail.
 
-**Traceability:** FR-PM05, FR-PM06, FR-PM09, NFR-P01
+**Traceability:**  FR-PM05, FR-PM06, FR-PM09, NFR-P01 · **Use case:** UC-07
 **Priority:** High
 
 ---
@@ -408,9 +410,10 @@
 - Executive can view high-level project/task KPIs.
 - Delayed or at-risk projects are identifiable.
 - Information can be summarized by department/team.
-- Executive cannot modify operational task information unless separately authorized.
+- Executive can drill down from the organization view to one department.
+- Executive has read-only access: no create, update or delete actions are available.
 
-**Traceability:** FR-EX01–FR-EX05, NFR-S03, NFR-S04
+**Traceability:**  FR-EX01, FR-EX02, FR-EX03, FR-EX04, FR-EX08, NFR-S04 · **Use case:** UC-14
 **Priority:** Medium
 
 ---
@@ -427,7 +430,7 @@
 - Only authorized management data is included.
 - Historical information is preserved where required.
 
-**Traceability:** FR-EX05, NFR-SC02, NFR-AU02
+**Traceability:**  FR-EX05, NFR-SC02, NFR-AU02 · **Use case:** UC-14
 **Priority:** Medium
 
 ---
@@ -445,7 +448,7 @@
 - Ticket records reporter and creation time.
 - IT Support can access the submitted ticket.
 
-**Traceability:** FR-ITS-01
+**Traceability:**  FR-ITS-01, DR-ITS-01, DR-ITS-03 · **Use case:** UC-11
 **Priority:** Medium
 
 ---
@@ -463,7 +466,7 @@
 - IT Support can mark resolved tickets.
 - Ticket history is maintained.
 
-**Traceability:** FR-ITS-02, FR-ITS-03, FR-ITS-04, NFR-ITS-06
+**Traceability:**  FR-ITS-02, FR-ITS-03, FR-ITS-04, FR-ITS-06, DR-ITS-02, NFR-ITS-06 · **Use case:** UC-11
 **Priority:** Medium
 
 ---
@@ -480,7 +483,7 @@
 - System Administrator receives the escalation.
 - Escalation is recorded in ticket history.
 
-**Traceability:** FR-ITS-05
+**Traceability:**  FR-ITS-05, DR-ITS-04 · **Use case:** UC-11
 **Priority:** Medium
 
 ---
@@ -493,11 +496,11 @@
 
 - Admin can create/manage user accounts.
 - Admin can assign appropriate roles.
-- Admin can modify permissions where authorized.
+- Permissions follow the assigned role; changing the role changes the permissions.
 - Deactivated users cannot access the system.
 - Changes to access control are audited.
 
-**Traceability:** FR-SA01, FR-SA02, FR-SA03, NFR-S03, NFR-S04
+**Traceability:**  FR-SA01, FR-SA02, FR-SA03, NFR-S04, NFR-AU04 · **Use case:** UC-12
 **Priority:** High
 
 ---
@@ -511,25 +514,25 @@
 - Important actions record the responsible user.
 - Timestamp is recorded.
 - Important task/workflow changes are traceable.
-- Audit records cannot be casually modified by ordinary users.
+- No page or API lets any user edit or delete an audit record.
 - Authorized administrators can review audit logs.
 
-**Traceability:** NFR-AU01, NFR-AU02, NFR-HR02
+**Traceability:**  NFR-AU01, NFR-AU02, NFR-AU03, NFR-HR02 · **Use case:** UC-13
 **Priority:** High
 
 ---
 
 ### US-31 — Multi-Factor Authentication for Admin Access
 
-**As a** System Administrator, **I want to** MFA required for admin-level logins, **so that** a stolen password alone can't compromise administrative control.
+**As a** System Administrator, **I want** MFA to be required for admin-level sign-ins, **so that** a stolen password alone can't compromise administrative control.
 
 **Acceptance Criteria**
 
-- MFA is required, not optional, for every admin-role login.
+- MFA is required, not optional, for every admin-role sign-in. *(Enforced when `ENFORCE_ADMIN_MFA` is on — FR_NFR.md §10.2.)*
 - No documented flow bypasses it.
 - MFA failure is itself logged as a security event.
 
-**Traceability:** NFR-S02
+**Traceability:**  NFR-S02 · **Use case:** UC-01
 **Priority:** High
 
 ---
@@ -545,7 +548,7 @@
 - Attachments are downloadable directly from the detail view.
 - Missing fields display as empty, not as errors.
 
-**Traceability:** FR-E04
+**Traceability:**  FR-E04 · **Use case:** UC-05
 **Priority:** High
 
 ---
@@ -558,9 +561,9 @@
 
 - Comments are timestamped and attributed to the author.
 - Visible to the Team Lead and Project Manager.
-- No hard limit on comment length within reasonable bounds.
+- A comment of 1 to 2,000 characters is accepted; an empty or longer comment is rejected with a message.
 
-**Traceability:** FR-E09
+**Traceability:**  FR-E09 · **Use case:** UC-05
 **Priority:** Medium
 
 ---
@@ -575,22 +578,22 @@
 - I can see the status of a pending proposal.
 - Approved changes update my profile; rejected ones show a reason.
 
-**Traceability:** FR-E15
+**Traceability:**  FR-E15 · **Use case:** UC-02
 **Priority:** Medium
 
 ---
 
 ### US-35 — Restrict Workload/Utilization Visibility
 
-**As an** Employee, **I want to** my workload/utilization percentage visible only to authorized roles, **so that** my data isn't exposed to people who don't need it.
+**As an** Employee, **I want** my workload to be visible only to authorized roles, **so that** my data isn't exposed to people who don't need it.
 
 **Acceptance Criteria**
 
-- Visibility settings support self, Team Lead, PM, HR, Senior Management as distinct toggles.
-- Unauthorized roles can't see it even via direct link/API.
-- Setting changes take effect immediately.
+- My workload is visible to me, HR, Admin, my Team Lead and the PMs of projects I am staffed on.
+- Everyone else is refused, including through a direct link or the API (HTTP 403).
+- System Administrators without the HR or Admin role cannot see it.
 
-**Traceability:** FR-E17
+**Traceability:**  FR-E17 · **Use case:** UC-02
 **Priority:** Medium
 
 ---
@@ -601,11 +604,11 @@
 
 **Acceptance Criteria**
 
-- Status options reflect the defined project lifecycle.
-- Changes are timestamped.
-- Relevant stakeholders are notified of significant status changes where configured.
+- Status moves only along PLANNED → ACTIVE → ON_HOLD / COMPLETED / CANCELLED; any other transition is rejected with a message.
+- Each change records the user and timestamp in the audit log.
+- *Deferred:* notifying project members of a status change (FR-E18).
 
-**Traceability:** FR-PM02
+**Traceability:**  FR-PM02, NFR-AU01 · **Use case:** UC-03
 **Priority:** High
 
 ---
@@ -618,9 +621,9 @@
 
 - List shows every active member on my team.
 - Task view is filterable by member and by project.
-- Updates in real time as tasks change.
+- Each task shows its current status when the page loads (NFR-P02).
 
-**Traceability:** FR-TL01, FR-TL02
+**Traceability:**  FR-TL01, FR-TL02 · **Use case:** UC-04
 **Priority:** High
 
 ---
@@ -632,11 +635,11 @@
 
 **Acceptance Criteria**
 
-- Threshold for "multiple times" is configurable or clearly defined.
+- "Multiple times" means rejected at least N times; N is the system parameter `REPEATED_REJECTION_THRESHOLD` (default 2).
 - Filterable by project and by employee.
 - Each entry links to the task's rejection history.
 
-**Traceability:** FR-PM07
+**Traceability:**  FR-PM07 · **Use case:** UC-07
 **Priority:** Medium
 
 ---
@@ -651,7 +654,7 @@
 - I see aggregate figures only, not other PMs' project-internal detail.
 - Surfaces before I confirm the assignment.
 
-**Traceability:** FR-PM10
+**Traceability:**  FR-PM10 · **Use case:** UC-03
 **Priority:** High
 
 ---
@@ -666,7 +669,7 @@
 - Identifies the employee, dates, and affected project.
 - Both the relevant PM and Team Lead receive the notification.
 
-**Traceability:** FR-PM11
+**Traceability:**  FR-PM11 · **Use case:** UC-08
 **Priority:** High
 
 ---
@@ -677,11 +680,12 @@
 
 **Acceptance Criteria**
 
-- Produces correctly formatted PDF and spreadsheet options.
+- Produces a PDF progress report for one of my projects.
 - Includes only data I'm authorized to see.
-- Completes within the defined latency window.
+- The PDF is ready within 4 seconds (NFR-P-CL02).
+- *Not yet built:* spreadsheet (CSV) export (FR_NFR.md §10.2).
 
-**Traceability:** FR-CL06, NFR-P-CL02
+**Traceability:**  FR-CL06, NFR-P-CL02 · **Use case:** UC-15
 **Priority:** Medium
 
 ---
@@ -693,10 +697,10 @@
 **Acceptance Criteria**
 
 - Toggle is per-project, not global.
-- Default state is explicitly defined.
+- The default is off: the client sees no team details until the PM turns it on.
 - Client sees the change immediately once toggled.
 
-**Traceability:** FR-CL07
+**Traceability:**  FR-CL07 · **Use case:** UC-03
 **Priority:** Low
 
 ---
@@ -712,7 +716,7 @@
 - Deactivating an account immediately revokes access.
 - Deactivated accounts retain historical data, not active access.
 
-**Traceability:** FR-SA01
+**Traceability:**  FR-SA01 · **Use case:** UC-12
 **Priority:** High
 
 ---
@@ -727,7 +731,7 @@
 - Revoking a role immediately removes associated permissions.
 - Role changes are audited.
 
-**Traceability:** FR-SA02, FR-SA03
+**Traceability:**  FR-SA02, FR-SA03 · **Use case:** UC-12
 **Priority:** High
 
 ---
@@ -742,7 +746,7 @@
 - Privilege reverts automatically at expiry with no manual step.
 - Every grant and its expiry is logged.
 
-**Traceability:** FR-SA04
+**Traceability:**  FR-SA04 · **Use case:** UC-12
 **Priority:** Medium
 
 ---
@@ -753,11 +757,11 @@
 
 **Acceptance Criteria**
 
-- Each parameter has a defined valid range/format.
-- Changes take effect without a restart, or clearly state if one is needed.
+- Each parameter has a key, a value and a value type.
+- Features read parameters when they run, so a change takes effect without a restart.
 - Parameter changes are logged.
 
-**Traceability:** FR-SA05
+**Traceability:**  FR-SA05 · **Use case:** UC-12
 **Priority:** Medium
 
 ---
@@ -768,41 +772,42 @@
 
 **Acceptance Criteria**
 
-- All filter dimensions work independently and combined.
-- Export produces a usable file format.
-- Search performance stays acceptable as log volume grows.
+- Filters (user, date range, action, entity, entity ID, IP address, free text) work alone and combined.
+- Export downloads the filtered records as a CSV file.
+- Results are paginated, at most 100 per page, so search stays fast as the log grows.
 
-**Traceability:** FR-SA06, FR-SA07
+**Traceability:**  FR-SA06, FR-SA07 · **Use case:** UC-13
 **Priority:** Medium
 
 ---
 
 ### US-48 — Account Unlock & Password Recovery
 
-**As a** System Administrator, **I want to** a secure mechanism to unlock accounts and reset/recover passwords, **so that** locked-out users can regain access safely.
+**As a** System Administrator, **I want** a secure way to unlock accounts and reset passwords, **so that** locked-out users can regain access safely.
 
 **Acceptance Criteria**
 
-- Reset requires identity verification before completing.
-- Reset action is logged with who performed it.
-- Temporary credentials expire quickly and force a change on first use.
+- Admin can unlock a locked account; unlocking an account that is not locked is rejected with a message.
+- Admin can set a new password for a user, which also clears any lockout.
+- Both actions are audited with the admin, the IP address and the time; the user is notified when unlocked.
+- *Not yet built:* self-service recovery and temporary passwords that must be changed on first use (FR_NFR.md §10.2).
 
-**Traceability:** FR-SA08
+**Traceability:**  FR-SA08, NFR-AU04 · **Use case:** UC-12
 **Priority:** High
 
 ---
 
 ### US-49 — Real-Time Anomaly Alerts
 
-**As a** System Administrator, **I want to** real-time alerts on anomalous security events (repeated failed logins, brute-force patterns, off-hours admin access), **so that** I can respond to threats as they happen.
+**As a** System Administrator, **I want** real-time alerts on anomalous security events (repeated failed logins, brute-force patterns, off-hours admin access), **so that** I can respond to threats as they happen.
 
 **Acceptance Criteria**
 
-- Alert fires in real time, not on a delayed batch job.
-- Includes enough context to act.
-- Alert thresholds are configurable.
+- An alert is raised as soon as the threshold is crossed, not by a delayed batch job.
+- Each alert shows its type, severity, the account or email involved, the source IP and the time window.
+- Thresholds are set by deployment settings (`FAILED_LOGIN_THRESHOLD`, default 5; `FAILED_LOGIN_WINDOW_MINUTES`, default 15).
 
-**Traceability:** FR-SA09
+**Traceability:**  FR-SA09 · **Use case:** UC-13
 **Priority:** Medium
 
 ---
@@ -817,7 +822,96 @@
 - Status view shows last successful backup time and any failures.
 - Failed scheduled backups trigger their own alert.
 
-**Traceability:** FR-SA10, NFR-BR01, NFR-BR02
+**Traceability:**  FR-SA10, NFR-BR01, NFR-BR02 · **Use case:** UC-13
 **Priority:** High
 
 ---
+
+## Traceability matrix
+
+Every functional requirement in [FR_NFR.md](FR_NFR.md), with the stories and use cases that cover it. Requirements without a story are deferred and are not part of this release.
+
+| Requirement | User stories | Use cases |
+| --- | --- | --- |
+| FR-HR01 | US-04 | UC-10 |
+| FR-HR02 | US-05 | UC-10 |
+| FR-HR03 | US-05 | UC-10 |
+| FR-HR04 | US-05 | UC-10 |
+| FR-HR05 | US-16, US-18 | UC-08, UC-10 |
+| FR-HR06 | US-18 | UC-10 |
+| FR-TL01 | US-37 | UC-04 |
+| FR-TL02 | US-37 | UC-04 |
+| FR-TL03 | US-09 | UC-04 |
+| FR-TL04 | US-09 | UC-04 |
+| FR-TL05 | US-14 | UC-04, UC-09 |
+| FR-TL06 | US-12 | UC-06 |
+| FR-TL07 | US-12 | UC-06 |
+| FR-TL08 | US-12 | UC-06 |
+| FR-TL09 | US-15 | UC-07 |
+| FR-TL10 | US-10 | UC-05 |
+| FR-TL11 | US-15 | UC-07 |
+| FR-TL12 | US-17 | UC-09 |
+| FR-TL13 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-PM01 | US-06 | UC-03 |
+| FR-PM02 | US-36 | UC-03 |
+| FR-PM03 | US-07 | UC-03 |
+| FR-PM04 | US-08 | UC-03 |
+| FR-PM05 | US-08, US-23 | UC-03, UC-07 |
+| FR-PM06 | US-15, US-23 | UC-07 |
+| FR-PM07 | US-38 | UC-07 |
+| FR-PM08 | US-14 | UC-04, UC-09 |
+| FR-PM09 | US-23 | UC-07 |
+| FR-PM10 | US-39 | UC-03 |
+| FR-PM11 | US-40 | UC-08 |
+| FR-PM12 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-ITS-01 | US-26 | UC-11 |
+| FR-ITS-02 | US-27 | UC-11 |
+| FR-ITS-03 | US-27 | UC-11 |
+| FR-ITS-04 | US-27 | UC-11 |
+| FR-ITS-05 | US-28 | UC-11 |
+| FR-ITS-06 | US-27 | UC-11 |
+| FR-SA01 | US-29, US-43 | UC-12 |
+| FR-SA02 | US-29, US-44 | UC-12 |
+| FR-SA03 | US-02, US-29, US-44 | UC-01, UC-12 |
+| FR-SA04 | US-45 | UC-12 |
+| FR-SA05 | US-46 | UC-12 |
+| FR-SA06 | US-47 | UC-13 |
+| FR-SA07 | US-47 | UC-13 |
+| FR-SA08 | US-48 | UC-12 |
+| FR-SA09 | US-49 | UC-13 |
+| FR-SA10 | US-50 | UC-13 |
+| FR-CL01 | US-20 | UC-15 |
+| FR-CL02 | US-20 | UC-15 |
+| FR-CL03 | US-21 | UC-15 |
+| FR-CL04 | US-22 | UC-15 |
+| FR-CL05 | US-22 | UC-15 |
+| FR-CL06 | US-41 | UC-15 |
+| FR-CL07 | US-42 | UC-03 |
+| FR-CL08 | US-20, US-21 | UC-15 |
+| FR-EX01 | US-24 | UC-14 |
+| FR-EX02 | US-24 | UC-14 |
+| FR-EX03 | US-24 | UC-14 |
+| FR-EX04 | US-24 | UC-14 |
+| FR-EX05 | US-25 | UC-14 |
+| FR-EX06 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-EX07 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-EX08 | US-24 | UC-14 |
+| FR-EX09 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-E01 | US-01, US-02 | UC-01 |
+| FR-E02 | US-03 | UC-02 |
+| FR-E03 | US-09, US-10 | UC-04, UC-05 |
+| FR-E04 | US-32 | UC-05 |
+| FR-E05 | US-10 | UC-05 |
+| FR-E06 | US-11 | UC-06 |
+| FR-E07 | US-12, US-13 | UC-06 |
+| FR-E08 | US-13 | UC-06 |
+| FR-E09 | US-33 | UC-05 |
+| FR-E10 | US-09, US-11, US-19 | UC-04, UC-06, UC-16 |
+| FR-E11 | US-16 | UC-08 |
+| FR-E12 | US-16 | UC-08 |
+| FR-E13 | US-19 | UC-16 |
+| FR-E14 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-E15 | US-34 | UC-02 |
+| FR-E16 | — | — (deferred, FR_NFR.md §10.1) |
+| FR-E17 | US-35 | UC-02 |
+| FR-E18 | US-19 | UC-16 |

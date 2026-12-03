@@ -217,6 +217,76 @@ class TestBackupAndAnomalyAlerts(unittest.TestCase):
         self.assertEqual(data["status"], "HEALTHY")
         self.assertIsNotNone(data["last_successful_backup"])
 
+    def test_anomaly_alerts_filters_noise_and_respects_threshold_boundary(self):
+        now = datetime.now(timezone.utc)
+        # Non-LOGIN and non-USER_ACCOUNT and SUCCESS rows before failed burst
+        self.db.add_all([
+            AuditLog(
+                account_id=self.admin.account_id,
+                action=AuditAction.UPDATE,
+                entity_name="USER_ACCOUNT",
+                entity_ref_id="0",
+                new_value='{"status": "FAILED"}',
+                ip_address="203.0.113.9",
+                created_at=now - timedelta(minutes=2),
+            ),
+            AuditLog(
+                account_id=self.admin.account_id,
+                action=AuditAction.LOGIN,
+                entity_name="OTHER_ENTITY",
+                entity_ref_id="0",
+                new_value='{"status": "FAILED"}',
+                ip_address="203.0.113.9",
+                created_at=now - timedelta(minutes=2),
+            ),
+            AuditLog(
+                account_id=self.admin.account_id,
+                action=AuditAction.LOGIN,
+                entity_name="USER_ACCOUNT",
+                entity_ref_id="0",
+                new_value='{"status": "SUCCESS"}',
+                ip_address="203.0.113.9",
+                created_at=now - timedelta(minutes=2),
+            ),
+        ])
+        threshold = settings.failed_login_threshold
+        # Exact threshold (must NOT trigger > threshold)
+        for _ in range(threshold):
+            self.db.add(AuditLog(
+                account_id=None,
+                action=AuditAction.LOGIN,
+                entity_name="USER_ACCOUNT",
+                entity_ref_id="0",
+                new_value='{"status": "FAILED", "attempted_email": "Boundary@Example.com"}',
+                ip_address="198.51.100.10",
+                created_at=now - timedelta(minutes=1),
+            ))
+        # Threshold + 1 (MUST trigger both IP and account alerts)
+        for _ in range(threshold + 1):
+            self.db.add(AuditLog(
+                account_id=None,
+                action=AuditAction.LOGIN,
+                entity_name="USER_ACCOUNT",
+                entity_ref_id="0",
+                new_value='{"status": "FAILED", "attempted_email": "Burst@Example.com"}',
+                ip_address="198.51.100.20",
+                created_at=now - timedelta(minutes=1),
+            ))
+        self.db.commit()
+
+        resp = self.client.get("/api/v1/admin/anomaly-alerts", headers=self.headers(self.admin))
+        self.assertEqual(resp.status_code, 200)
+        alerts = resp.json()["alerts"]
+        ip_alerts = [a for a in alerts if a.get("ip_address") == "198.51.100.20"]
+        boundary_alerts = [a for a in alerts if a.get("ip_address") == "198.51.100.10"]
+        acc_alerts = [a for a in alerts if (a.get("attempted_email") or "").lower() == "burst@example.com"]
+        self.assertEqual(len(ip_alerts), 1)
+        self.assertEqual(ip_alerts[0]["count"], threshold + 1)
+        self.assertEqual(ip_alerts[0]["severity"], "HIGH")
+        self.assertEqual(len(boundary_alerts), 0)
+        self.assertEqual(len(acc_alerts), 1)
+        self.assertIsNone(acc_alerts[0]["account_id"])
+
 
 if __name__ == "__main__":
     unittest.main()

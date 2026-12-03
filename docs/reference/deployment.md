@@ -6,7 +6,7 @@ Production runs on three services, all in Singapore:
 - **Vercel** serves the frontend. `/api/*` is rewritten to Render, so the browser sees one origin.
 - **Supabase** hosts PostgreSQL (project in `ap-southeast-1`).
 
-GitHub Actions runs the overdue-task sweep and the encrypted database backup. Local development is in the [README](../README.md).
+GitHub Actions runs the overdue-task sweep and the encrypted database backup. Local development is in the [README](../../README.md).
 
 ## 1. Overview and release flow
 
@@ -94,7 +94,7 @@ Commands that contain secrets end up in your shell history. Read them without ec
    python scripts/seed_rich_demo.py
    # in a second shell, same DATABASE_URL: uvicorn app.main:app --port 8000
    cd ..
-   npx -y newman@6.2.1 run docs/postman/wms.postman_collection.json -e docs/postman/wms_local.postman_environment.json --env-var demo_password=<local-seed-password>
+   npx -y newman@6.2.1 run docs/reference/postman/wms.postman_collection.json -e docs/reference/postman/wms_local.postman_environment.json --env-var demo_password=<local-seed-password>
    ```
 
 2. **Protect `main`.** Apply the branch protection rules from section 1 to `main` and `develop`.
@@ -143,8 +143,8 @@ Commands that contain secrets end up in your shell history. Read them without ec
 14. **Smoke test** the read-only folder twice: once against Render directly, once through the Vercel rewrite (which also covers the same-origin cookie path).
 
     ```bash
-    npx -y newman@6.2.1 run docs/postman/wms.postman_collection.json -e docs/postman/wms_prod.postman_environment.json --env-var demo_password=<private> --env-var base_url=<render-service-url> --folder "00 Smoke (read-only)"
-    npx -y newman@6.2.1 run docs/postman/wms.postman_collection.json -e docs/postman/wms_prod.postman_environment.json --env-var demo_password=<private> --env-var base_url=<vercel-production-url> --folder "00 Smoke (read-only)"
+    npx -y newman@6.2.1 run docs/reference/postman/wms.postman_collection.json -e docs/reference/postman/wms_prod.postman_environment.json --env-var demo_password=<private> --env-var base_url=<render-service-url> --folder "00 Smoke (read-only)"
+    npx -y newman@6.2.1 run docs/reference/postman/wms.postman_collection.json -e docs/reference/postman/wms_prod.postman_environment.json --env-var demo_password=<private> --env-var base_url=<vercel-production-url> --folder "00 Smoke (read-only)"
     ```
 
     With `ENFORCE_ADMIN_MFA=true`, the admin login returns an MFA step instead of a token, and the smoke folder checks exactly that.

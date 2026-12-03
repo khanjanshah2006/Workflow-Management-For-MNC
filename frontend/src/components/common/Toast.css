@@ -98,3 +98,11 @@
 .wms-toast-close:hover {
   opacity: 1;
 }
+
+@media (max-width: 640px) {
+  .wms-toast-container {
+    top: 12px;
+    right: 12px;
+    width: calc(100% - 24px);
+  }
+}

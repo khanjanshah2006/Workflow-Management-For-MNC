@@ -1,0 +1,3 @@
+# Large generated upload files: regenerate instead of committing
+files/*.pdf
+files/*.exe

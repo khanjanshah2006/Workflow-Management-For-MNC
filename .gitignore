@@ -45,6 +45,7 @@ htmlcov/
 .nox/
 coverage.xml
 *.cover
+docs/testing/nfr/results/
 
 # --- Node.js & Frontend ---
 node_modules/

@@ -590,3 +590,44 @@ def test_department_drilldown_not_found_404(test_setup):
     res = client.get("/api/v1/executive/dashboard/departments/99999")
     assert res.status_code == 404
     assert "not found" in res.json()["detail"].lower()
+
+
+def test_executive_repository_task_kpis_boundaries(test_setup):
+    from app.features.executive.repository import ExecutiveRepository
+
+    db = test_setup["db"]
+    dept = Department(name="KPI Dept")
+    db.add(dept)
+    db.commit()
+    db.refresh(dept)
+    pm = _create_pm(db, dept_id=dept.dept_id)
+    c = _create_client(db)
+    proj = Project(
+        client_id=c.client_id, pm_id=pm.pm_id, project_code="PRJ-KPI", name="KPI Project",
+        status=ProjectStatus.ACTIVE, start_date=date(2026, 6, 1),
+    )
+    db.add(proj)
+    db.commit()
+    db.refresh(proj)
+    team = _create_team(db, proj.project_id)
+
+    now = datetime(2026, 6, 15, 12, 0, tzinfo=timezone.utc)
+    # 1. Open, no due date -> open=1, overdue=0
+    t_no_due = Task(project_id=proj.project_id, team_id=team.team_id, title="No due", priority=PriorityLevel.LOW, status=TaskStatus.TODO)
+    # 2. Open, overdue -> open=1, overdue=1
+    t_overdue = Task(project_id=proj.project_id, team_id=team.team_id, title="Overdue", priority=PriorityLevel.HIGH, status=TaskStatus.IN_PROGRESS, due_date=now - timedelta(days=1))
+    # 3. Open, future due -> open=1, overdue=0
+    t_future = Task(project_id=proj.project_id, team_id=team.team_id, title="Future", priority=PriorityLevel.MEDIUM, status=TaskStatus.TODO, due_date=now + timedelta(days=1))
+    # 4. DONE 29 days ago -> completed_last_30_days=1
+    t_done_recent = Task(project_id=proj.project_id, team_id=team.team_id, title="Done 29d", priority=PriorityLevel.LOW, status=TaskStatus.DONE, completed_at=now - timedelta(days=29))
+    # 5. DONE 31 days ago -> excluded from completed_last_30_days
+    t_done_old = Task(project_id=proj.project_id, team_id=team.team_id, title="Done 31d", priority=PriorityLevel.LOW, status=TaskStatus.DONE, completed_at=now - timedelta(days=31))
+    # 6. DONE with completed_at=None, updated_at=5d ago -> coalesce fallback
+    t_done_coalesce = Task(project_id=proj.project_id, team_id=team.team_id, title="Done coalesce", priority=PriorityLevel.LOW, status=TaskStatus.DONE, completed_at=None, updated_at=now - timedelta(days=5))
+    db.add_all([t_no_due, t_overdue, t_future, t_done_recent, t_done_old, t_done_coalesce])
+    db.commit()
+
+    kpis = ExecutiveRepository.get_task_kpis(db, now)
+    assert kpis["open_tasks"] == 3
+    assert kpis["overdue_tasks"] == 1
+    assert kpis["completed_last_30_days"] == 2

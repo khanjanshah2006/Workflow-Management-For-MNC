@@ -1,8 +1,8 @@
-# Unit Testing & Code Coverage Report — WorkSphere (Group 1)
+# Unit Testing & Code Coverage Report — WorkSphere
 
 **Date:** 2026-12-02  
 **Branch:** `test/unit-testing-coverage-97`  
-**Owner:** Group 1 (Unit Testing + Coverage)  
+**Owner:** Unit testing and coverage team  
 **Contributors:** Divy Modi (`@DivyModi17`), Harshit (`@Harshit28-04`)
 
 ---
@@ -27,7 +27,7 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
   * Security lockout test isolation audit (`test_unlock_and_reset_password_clear_lock` in `backend/tests/test_security_hardening.py`).
   * Full frontend pure-logic unit test suite (`frontend/tests/` executed via `npm test`).
 * **Excluded / Out of Scope:**
-  * End-to-end live browser GUI tests (Group 4: Playwright) and live deployment smoke tests (Group 3 & Group 6).
+  * End-to-end live browser GUI tests (Playwright, see [`../gui/gui-testing.md`](../gui/gui-testing.md)) and tests against the live deployment (see [`../black-box/system-testing.md`](../black-box/system-testing.md) and [`../nfr/non-functional.md`](../nfr/non-functional.md)).
 
 ---
 
@@ -63,7 +63,7 @@ Verify that WorkSphere's individual backend services, repositories, routers, sch
 
 | Metric | Initial Baseline | Final (on `test/unit-testing-coverage-97`) | Net Impact |
 | :--- | :---: | :---: | :---: |
-| **Backend Tests Passed** | `690` (`0` failed) | **`750`** (`0` failed) | **`+39` Group 1 test functions** (`+60` total incl. develop sync) |
+| **Backend Tests Passed** | `690` (`0` failed) | **`750`** (`0` failed) | **`+39` new test functions** (`+60` total incl. develop sync) |
 | **Backend Statement Coverage (`8,384` final)** | `980 / 8,066` missed (`87.85%`) | **`0 / 8,384` missed (`100.00%`)** | **`+12.15%` (`100%` statements across all `118` files)** |
 | **Backend Branch Coverage (`1,900` final)** | `313 / 1,830` partial | **`121 / 1,900` partial (`94%`, `1,779 / 1,900`)** | **`-192` partial branches** |
 | **Backend Combined `--cov-branch` Score** | **`84%`** | **`99%`** (`10,163 / 10,284`) | **`+15%` combined score** |
@@ -162,7 +162,7 @@ Coverage HTML written to dir ../docs/testing/coverage/backend
 ℹ duration_ms 489.896292
 ```
 
-HTML branch coverage report generated locally at `docs/testing/coverage/backend/index.html`.
+The HTML branch coverage report is generated locally at `docs/testing/coverage/backend/index.html` by the command above. It is not committed to the repository; run the command to recreate it.
 
 ---
 
