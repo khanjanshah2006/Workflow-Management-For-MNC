@@ -166,9 +166,10 @@ def test_project_reads_follow_ownership(client, world):
     """E-17 / E-18: other PMs, clients and unrelated staff can't read a project or its roster."""
     acc, ids = world
     a = ids["proj_a"]
-    for who in ("pm_a", "dev", "lead", "client_a", "admin", "exec"):
+    for who in ("pm_a", "dev", "lead", "admin", "exec"):
         assert client.get(f"/api/v1/projects/{a}", headers=_h(acc[who])).status_code == 200, who
-    for who in ("pm_b", "client_b", "outsider", "hr", "it"):
+    # Clients use the client portal (/client/projects); internal project endpoints are 403 for them.
+    for who in ("pm_b", "client_a", "client_b", "outsider", "hr", "it"):
         assert client.get(f"/api/v1/projects/{a}", headers=_h(acc[who])).status_code == 403, who
     for path in (f"/api/v1/projects/{a}/assignments", f"/api/v1/projects/{a}/teams", f"/api/v1/projects/{a}/tasks"):
         assert client.get(path, headers=_h(acc["pm_a"])).status_code == 200, path
@@ -192,9 +193,8 @@ def test_project_list_is_scoped_and_never_500(client, world):
     assert listed("dev") == {ids["proj_a"]}
     assert listed("lead") == {ids["proj_a"]}
     assert listed("outsider") == set()
-    assert listed("client_b") == {ids["proj_b"]}
     assert listed("admin") == {ids["proj_a"], ids["proj_b"]}
-    for who in ("hr", "it"):
+    for who in ("hr", "it", "client_b"):
         assert client.get("/api/v1/projects", headers=_h(acc[who])).status_code == 403
 
 
