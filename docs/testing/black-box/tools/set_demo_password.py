@@ -1,13 +1,13 @@
 """Change the shared password of the demo accounts only.
 
-Touches exactly the accounts marked "live" in docs/testing/test-data/demo-accounts.json; every
+Touches exactly the accounts marked "live" in docs/testing/black-box/test-data/demo-accounts.json; every
 other account (the team's own) is left alone. Nothing else in the database changes, so
 test progress is kept (re-running the seed would reset the demo data instead).
 
 Run from the repository root, with the backend's virtual environment:
 
     read -rs 'NEW_DEMO_PASSWORD?New demo password: ' && export NEW_DEMO_PASSWORD && echo
-    DATABASE_URL=... backend/.venv/bin/python docs/testing/tools/set_demo_password.py
+    DATABASE_URL=... backend/.venv/bin/python docs/testing/black-box/tools/set_demo_password.py
 
 DATABASE_URL is the production session-pooler URL. Add --dry-run to only count the accounts.
 """
@@ -15,7 +15,7 @@ import json
 import os
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "backend"))
 
 from sqlalchemy import create_engine, text  # noqa: E402
@@ -41,7 +41,7 @@ def main():
         if db_password and new == db_password:
             sys.exit("NEW_DEMO_PASSWORD must not be the database password.")
 
-    accounts = json.load(open(os.path.join(ROOT, "docs/testing/test-data/demo-accounts.json")))["accounts"]
+    accounts = json.load(open(os.path.join(ROOT, "docs/testing/black-box/test-data/demo-accounts.json")))["accounts"]
     emails = [a["email"] for a in accounts if a.get("live", True)]
     engine_url = url.replace("postgresql://", "postgresql+psycopg2://", 1).replace("postgres://", "postgresql+psycopg2://", 1)
     engine = create_engine(engine_url)

@@ -1,9 +1,8 @@
 # System Design — WorkSphere (Combined Sprints 1–5)
 
-**Course:** IT314: Software Engineering  
 **Date:** 2026-12-03  
-**Scope:** Combined System Design across Sprint 1 and Sprints 2–5 (Waves 1–4: Scenarios S1–S9, `US-01` to `US-50`)  
-**Contributors (Group 1 / System Design):** Divy Modi (`@DivyModi17`), Harshit (`@Harshit28-04`)
+**Scope:** Combined System Design across Sprints 1–5 (business scenarios S1–S9, `US-01` to `US-50`)  
+**Contributors:** Divy Modi (`@DivyModi17`), Harshit (`@Harshit28-04`)
 
 ---
 
@@ -12,10 +11,10 @@
 WorkSphere is an enterprise workflow, project execution, leave coordination, and security governance platform built for multinational corporations across **8 stakeholders** (9 `UserType` roles: `EMPLOYEE`, `TEAM_LEAD`, `PM`, `HR`, `CLIENT`, `ADMIN`, `IT_SUPPORT`, `SYSTEM_ADMIN`, `MNC_EXECUTIVE`).
 
 * **Sprint 1 (Foundation & Security):** Database schema baseline, JWT auth (`bcrypt`), RBAC guards, redacted audit trail, employee/department/project/profile/admin APIs, and React SPA shell.
-* **Sprint 2 (Wave 1):** Team roster, milestones, cross-project workload, notification service, support ticket submission/escalation, Admin TOTP MFA, audit CSV export, system parameters, and elevated access grants.
-* **Sprint 3 (Wave 2):** Full 6-state task lifecycle, multipart submissions, review engine (auto-completing milestones), comments, client deliverables/sign-off/PDF report, IT triage console, backup triggers, and anomaly alerts.
-* **Sprint 4 (Wave 3):** Leave policies/quotas, conflict detection, batch task reallocation, automated overdue task sweep, PM risk dashboard, executive KPI drilldowns, PDF/CSV management reports, and client portal UI.
-* **Sprint 5 (Wave 4):** Cross-feature RBAC & scope alignment (`app/core/scope.py`, `roles.py`), HR department teams, skill-change proposals, 5-failure lockout + unlock, PostgreSQL `stored_file` persistence, GitHub Actions crons, and live deployment on Vercel, Render, and Supabase.
+* **Sprint 2:** Team roster, milestones, cross-project workload, notification service, support ticket submission/escalation, Admin TOTP MFA, audit CSV export, system parameters, and elevated access grants.
+* **Sprint 3:** Full 6-state task lifecycle, multipart submissions, review engine (auto-completing milestones), comments, client deliverables/sign-off/PDF report, IT triage console, backup triggers, and anomaly alerts.
+* **Sprint 4:** Leave policies/quotas, conflict detection, batch task reallocation, automated overdue task sweep, PM risk dashboard, executive KPI drilldowns, PDF/CSV management reports, and client portal UI.
+* **Sprint 5:** Cross-feature RBAC & scope alignment (`app/core/scope.py`, `roles.py`), HR department teams, skill-change proposals, 5-failure lockout + unlock, PostgreSQL `stored_file` persistence, GitHub Actions crons, and live deployment on Vercel, Render, and Supabase.
 
 ---
 

@@ -7,16 +7,17 @@ their 217 acceptance criteria, and handles invalid input and forbidden actions s
 
 ## 2. Scope
 
-- **In scope:** all 50 user stories in [`docs/UserStories.md`](../UserStories.md) and every one of
+- **In scope:** all 50 user stories in [`docs/requirements/UserStories.md`](../../requirements/UserStories.md) and every one of
   their 217 acceptance criteria (acceptance cases), plus the main forms and workflows: leave
   application, task progress and review, task reassignment, comments, file upload, leave policies,
   login, MFA and lockout (black-box cases).
-- **Out of scope:** load, usability and browser compatibility (covered in `non-functional.md`);
-  visual layout (covered in `gui-testing.md`); internal code paths (covered in `white-box.md`).
+- **Out of scope:** load, usability and browser compatibility (covered in `../nfr/non-functional.md`);
+  visual layout (covered in `../gui/gui-testing.md`); internal code paths (covered in `../white-box/`).
   Three response-time targets that appear in acceptance criteria (NFR-P01, NFR-P02, NFR-P-CL02) are
   measured once with DevTools as part of their acceptance case.
-- **Not testable black-box:** ST-ADM-16 (a *scheduled* backup failure cannot be forced from the UI)
-  and the "as log volume grows" part of ST-AUD-04. They are marked *Not run* with the reason.
+- **Not testable black-box:** the "as log volume grows" part of ST-AUD-04; the case itself passed on
+  the current data volume. ST-ADM-16 could be run, because a scheduled backup had already failed on
+  the live system, and it passed.
 - **Blocked / not run:** ST-ADM-12 (*Blocked*: the Grant Elevated Access button never enables, D-02, so
   no grant could be created to test expiry), ST-PROF-07 (*Blocked*: needs the visibility toggle that does
   not exist, D-11) and BB-STT-16 (*Not run*: no screen lets one employee cancel another's leave request,
@@ -30,7 +31,7 @@ their 217 acceptance criteria, and handles invalid input and forbidden actions s
 | Backend | https://worksphere-api-ku9x.onrender.com (Render free tier, ~1 min cold start); database on Supabase |
 | Browser | Brave (Chromium) on macOS; second login in a Private Window |
 | Test accounts | One demo account per role: Employee, Team Lead, PM, HR, Executive, IT Support, Admin, Client, plus a spare employee for lockout tests |
-| Test case sheet | `docs/testing/system-test-cases.xlsx` |
+| Test case sheet | `docs/testing/black-box/system-test-cases.xlsx` |
 | Test dates | 2 and 3 December 2026 |
 | Tester | Tanvi Kakadiya (single tester) |
 
@@ -45,8 +46,8 @@ a result worked out from those tests, so every criterion is covered and its resu
 Each story then gets a verdict in the *Story summary* tab:
 
 - *Accepted*: all its cases pass.
-- *Partly accepted*: some fail.
-- *Not accepted*: all fail.
+- *Partly accepted*: some pass, and at least one fails or could not be run.
+- *Not accepted*: none pass.
 
 ### 4.2 Black-box techniques
 
@@ -63,7 +64,7 @@ Each story then gets a verdict in the *Story summary* tab:
 Expected results come only from sources a black-box tester can see:
 
 - the user stories and the FR/NFR documents
-- the Group 3 testing brief
+- the team's testing brief
 - the published API documentation (`/docs`)
 - the app's own screens
 
@@ -228,12 +229,12 @@ Screenshots of every failure are in [`screenshots/`](screenshots/), named by tes
 | D-18 | ST-PROJ-07 | Milestones cannot be edited after creation; the card has no edit control | PM can edit a milestone's title (US-08) | Medium | Open |
 | D-19 | ST-PROJ-08 | Milestone cannot be marked completed, so the milestone progress can never advance | PM marks a milestone completed; completed and pending look different (US-08) | High | Open |
 | D-20 | ST-PROJ-05 | A member added to a project team cannot be removed; roster has no remove control | PM removes a member from the project (US-07) | High | Open |
-| D-21 | ST-CLIENT-05 | Client can export the progress report only as PDF; no spreadsheet export | Client can export the progress report as PDF and as spreadsheet (US client export criterion) | Medium | Open |
-| D-22 | ST-CLIENT-04 | Deliverable Download / View link returns an HTML page (538 bytes) instead of the deliverable file | Client downloads the deliverable file (US-client criterion) | Medium | Open |
-| D-23 | ST-CLIENT-09 | PM has no per-project setting for whether clients see team roles, and no default is stated; clients see team names and roles in the PDF | PM screen states the default and has a per-project toggle; client sees exactly that (US client visibility) | Medium | Open |
+| D-21 | ST-CLIENT-05 | Client can export the progress report only as PDF; no spreadsheet export | Client can export the progress report as PDF and as spreadsheet (US-41) | Medium | Open |
+| D-22 | ST-CLIENT-04 | Deliverable Download / View link returns an HTML page (538 bytes) instead of the deliverable file | Client downloads the deliverable file (US-22) | Medium | Open |
+| D-23 | ST-CLIENT-09 | PM has no per-project setting for whether clients see team roles, and no default is stated; clients see team names and roles in the PDF | PM screen states the default and has a per-project toggle; client sees exactly that (US-42) | Medium | Open |
 | D-24 | BB-BVA-25 | On the 5th wrong password that locks the account, the login page shows the normal invalid-credentials error instead of an account-locked message | 5th wrong attempt shows the account-locked message with unlock time | Low | Open |
 
-Open defects are also listed under "requirements not implemented" in the final submission.
+Open defects that are missing features are also listed as deferred or partly met in section 10 of [`FR_NFR.md`](../../requirements/FR_NFR.md).
 
 **Totals:** 186 cases, 183 run, 161 passed, 22 failed, 2 blocked, 1 not run. 24 defects, all open: 4 High, 18 Medium, 2 Low.
 

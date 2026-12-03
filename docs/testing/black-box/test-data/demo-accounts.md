@@ -6,7 +6,7 @@
 - **Atlas Data Warehouse** (`ATLAS-DWH`): client Coromandel Fintech, PM Shalini Gupta, team lead Ritesh Agarwal.
 
 All demo accounts share one private password (ask Tanvi). The team's own accounts are separate and unchanged.
-To change the shared password later, use `docs/testing/tools/set_demo_password.py`; it only touches these accounts.
+To change the shared password later, use `docs/testing/black-box/tools/set_demo_password.py`; it only touches these accounts.
 
 **Suggested split:** tester A uses Sameer Kapoor (team lead) and Amit Verma or Pallavi Sharma (employee).
 Tester B uses Ritesh Agarwal (team lead) and Isha Chatterjee (employee). Spare employee for lockout tests: Deepak Yadav.

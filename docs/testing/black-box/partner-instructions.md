@@ -21,17 +21,17 @@ in order.
 
 1. Fetch and check out the branch `test/system-acceptance-testing`, then pull it.
 2. Read these before doing anything else:
-   - `docs/testing/run-plan.md`: my sessions are B1 to B10 in the "B — partner" table. Follow that
+   - `docs/testing/black-box/run-plan.md`: my sessions are B1 to B10 in the "B — partner" table. Follow that
      order and the hand-off points.
-   - The README tab of `docs/testing/system-test-cases.xlsx`: the rules, where each limit comes
+   - The README tab of `docs/testing/black-box/system-test-cases.xlsx`: the rules, where each limit comes
      from, and the severity definitions.
-   - `docs/testing/test-data/README.md`: which input file each case uses.
+   - `docs/testing/black-box/test-data/README.md`: which input file each case uses.
 3. Make sure `openpyxl` is installed (`python3 -m pip install openpyxl`).
 4. Generate the upload files:
-   `python3 docs/testing/test-data/make_test_files.py`.
+   `python3 docs/testing/black-box/test-data/make_test_files.py`.
 5. Make my own copy of the sheet and record **only** in that copy. Never edit
-   `docs/testing/system-test-cases.xlsx` itself:
-   `cp docs/testing/system-test-cases.xlsx docs/testing/results-partner.xlsx`.
+   `docs/testing/black-box/system-test-cases.xlsx` itself:
+   `cp docs/testing/black-box/system-test-cases.xlsx docs/testing/black-box/results-partner.xlsx`.
 6. Ask me for the live app link and the demo account emails. Tanvi gives these to me.
 
 ## How to record
@@ -39,24 +39,24 @@ in order.
 Every result goes through the helper, with `SHEET` pointing at my copy. Run these from the repo root:
 
 ```bash
-SHEET=docs/testing/results-partner.xlsx python3 docs/testing/tools/record_result.py show ST-LV-01
+SHEET=docs/testing/black-box/results-partner.xlsx python3 docs/testing/black-box/tools/record_result.py show ST-LV-01
 ```
 
 ```bash
-SHEET=docs/testing/results-partner.xlsx python3 docs/testing/tools/record_result.py result ST-LV-01 Pass "Request created, status PENDING"
+SHEET=docs/testing/black-box/results-partner.xlsx python3 docs/testing/black-box/tools/record_result.py result ST-LV-01 Pass "Request created, status PENDING"
 ```
 
 ```bash
-SHEET=docs/testing/results-partner.xlsx python3 docs/testing/tools/record_result.py result BB-BVA-06 Fail "2,001-char reason was accepted" BB-BVA-06.png
+SHEET=docs/testing/black-box/results-partner.xlsx python3 docs/testing/black-box/tools/record_result.py result BB-BVA-06 Fail "2,001-char reason was accepted" BB-BVA-06.png
 ```
 
 ```bash
-SHEET=docs/testing/results-partner.xlsx python3 docs/testing/tools/record_result.py defect BB-BVA-06 Medium "2,001-char reason accepted" "Refused (max 2,000)" BB-BVA-06.png
+SHEET=docs/testing/black-box/results-partner.xlsx python3 docs/testing/black-box/tools/record_result.py defect BB-BVA-06 Medium "2,001-char reason accepted" "Refused (max 2,000)" BB-BVA-06.png
 ```
 
 - **Record as you go:** record each case as soon as it finishes, with what the app actually did in
   Actual.
-- **Failures:** every Fail needs a screenshot saved as `docs/testing/screenshots/<Test ID>.png`
+- **Failures:** every Fail needs a screenshot saved as `docs/testing/black-box/screenshots/<Test ID>.png`
   and a defect row. Choose the severity from the definitions in the README tab.
 - **Blocked and Not run:** use *Blocked* when a case could not run (missing data, page not
   reachable) and *Not run* when it cannot be checked from outside. Give the reason in the 5th
@@ -85,9 +85,9 @@ SHEET=docs/testing/results-partner.xlsx python3 docs/testing/tools/record_result
 
 ## When finished
 
-1. Show me the status: `SHEET=docs/testing/results-partner.xlsx python3
-   docs/testing/tools/record_result.py status`. All 100 of my cases should have a result.
-2. Commit only `docs/testing/results-partner.xlsx` and my new screenshots in
-   `docs/testing/screenshots/`, with the message `test: record tester B system test results`.
+1. Show me the status: `SHEET=docs/testing/black-box/results-partner.xlsx python3
+   docs/testing/black-box/tools/record_result.py status`. All 100 of my cases should have a result.
+2. Commit only `docs/testing/black-box/results-partner.xlsx` and my new screenshots in
+   `docs/testing/black-box/screenshots/`, with the message `test: record tester B system test results`.
    Pull with rebase first, then push to `test/system-acceptance-testing`.
-3. Tell Tanvi it's pushed, so Tanvi can merge it with `docs/testing/tools/merge_results.py`.
+3. Tell Tanvi it's pushed, so Tanvi can merge it with `docs/testing/black-box/tools/merge_results.py`.

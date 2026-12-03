@@ -6,9 +6,9 @@ and shares Bearer tokens across all virtual users.
 
 Modes:
   - Local / authenticated load (default):
-      LOCUST_PASSWORD=Password@123 locust -f docs/testing/non-functional/locustfile.py --host http://127.0.0.1:8012 --headless -u 10 -r 2 -t 2m --csv docs/testing/non-functional/locust_local_10u
+      LOCUST_PASSWORD=Password@123 locust -f docs/testing/nfr/results/locustfile.py --host http://127.0.0.1:8012 --headless -u 10 -r 2 -t 2m --csv docs/testing/nfr/results/locust_local_10u
   - Live read-only /health smoke (when private prod credentials are withheld):
-      LOCUST_MODE=live_public locust -f docs/testing/non-functional/locustfile.py --host https://worksphere-api-ku9x.onrender.com --headless -u 10 -r 2 -t 30s --csv docs/testing/non-functional/locust_live_10u
+      LOCUST_MODE=live_public locust -f docs/testing/nfr/results/locustfile.py --host https://worksphere-api-ku9x.onrender.com --headless -u 10 -r 2 -t 30s --csv docs/testing/nfr/results/locust_live_10u
 """
 
 import os

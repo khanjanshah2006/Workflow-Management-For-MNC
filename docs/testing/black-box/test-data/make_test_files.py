@@ -1,6 +1,6 @@
 """Generate the exact-length inputs and upload files used by the system test cases.
 
-Run from the repository root:  python3 docs/testing/test-data/make_test_files.py
+Run from the repository root:  python3 docs/testing/black-box/test-data/make_test_files.py
 """
 import os
 import struct

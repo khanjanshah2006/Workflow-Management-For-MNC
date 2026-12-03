@@ -1,14 +1,14 @@
 """Record test results into the system test sheet.
 
-Run from the repository root. Uses docs/testing/system-test-cases.xlsx unless the
+Run from the repository root. Uses docs/testing/black-box/system-test-cases.xlsx unless the
 environment variable SHEET points at another copy (the partner uses their own copy):
-    SHEET=docs/testing/results-partner.xlsx python3 docs/testing/tools/record_result.py ...
+    SHEET=docs/testing/black-box/results-partner.xlsx python3 docs/testing/black-box/tools/record_result.py ...
 
-python3 docs/testing/tools/record_result.py result  TEST-ID Pass|Fail|Blocked|"Not run" "actual text" [screenshot.png] [notes]
-python3 docs/testing/tools/record_result.py defect  TEST-ID High|Medium|Low "what happens" "expected" [screenshot.png] [note]
-python3 docs/testing/tools/record_result.py input   TEST-ID "new Input / test data text"
-python3 docs/testing/tools/record_result.py show    TEST-ID
-python3 docs/testing/tools/record_result.py status
+python3 docs/testing/black-box/tools/record_result.py result  TEST-ID Pass|Fail|Blocked|"Not run" "actual text" [screenshot.png] [notes]
+python3 docs/testing/black-box/tools/record_result.py defect  TEST-ID High|Medium|Low "what happens" "expected" [screenshot.png] [note]
+python3 docs/testing/black-box/tools/record_result.py input   TEST-ID "new Input / test data text"
+python3 docs/testing/black-box/tools/record_result.py show    TEST-ID
+python3 docs/testing/black-box/tools/record_result.py status
 """
 import datetime
 import os
@@ -19,8 +19,8 @@ from openpyxl import load_workbook
 from openpyxl.chart import BarChart, Reference
 from openpyxl.chart.series import SeriesLabel
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-XLSX = os.path.abspath(os.environ.get("SHEET", os.path.join(ROOT, "docs/testing/system-test-cases.xlsx")))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
+XLSX = os.path.abspath(os.environ.get("SHEET", os.path.join(ROOT, "docs/testing/black-box/system-test-cases.xlsx")))
 CASE_TABS = ("Acceptance", "Black-box")
 TESTER = subprocess.run(["git", "config", "user.name"], capture_output=True, text=True,
                         cwd=ROOT).stdout.strip() or "Tester"

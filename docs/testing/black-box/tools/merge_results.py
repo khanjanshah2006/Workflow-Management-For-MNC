@@ -1,6 +1,6 @@
-"""Merge the partner's results into docs/testing/system-test-cases.xlsx.
+"""Merge the partner's results into docs/testing/black-box/system-test-cases.xlsx.
 
-    python3 docs/testing/tools/merge_results.py docs/testing/results-partner.xlsx
+    python3 docs/testing/black-box/tools/merge_results.py docs/testing/black-box/results-partner.xlsx
 
 Copies Actual, Result, Tester, Date, Screenshot and Notes for every case the partner ran,
 matched by Test ID. It refuses to overwrite a case that already has a Result in the main
