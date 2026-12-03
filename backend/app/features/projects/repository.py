@@ -1,3 +1,4 @@
+from app.core import access
 from typing import Optional, List, Tuple
 from uuid import UUID
 from sqlalchemy.orm import Session
@@ -43,6 +44,7 @@ class ProjectRepository:
         limit: int = 20,
         pm_id: Optional[int] = None,
         emp_id: Optional[int] = None,
+        client_id: Optional[int] = None,
     ) -> Tuple[List[Project], int]:
         """
         List projects:
@@ -55,12 +57,13 @@ class ProjectRepository:
         if pm_id is not None:
             query = query.filter(Project.pm_id == pm_id)
         elif emp_id is not None:
-            query = query.join(
-                ProjectAssignment, ProjectAssignment.project_id == Project.project_id
-            ).filter(
-                ProjectAssignment.emp_id == emp_id,
-                ProjectAssignment.released_on.is_(None),
+            # A subquery (not a join) so a project shows once however the
+            # employee is linked to it.
+            query = query.filter(
+                Project.project_id.in_(access.visible_project_ids_for_employee(db, emp_id))
             )
+        elif client_id is not None:
+            query = query.filter(Project.client_id == client_id)
 
         total_count = query.count()
         items = query.order_by(Project.project_id.desc()).offset(skip).limit(limit).all()

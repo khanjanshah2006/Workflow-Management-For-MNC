@@ -176,21 +176,31 @@ def get_me(
 def change_password(
     payload: ChangePasswordRequest,
     request: Request,
+    response: Response,
     current_user: UserAccount = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
     """
     Replaces the signed-in user's password after checking the current one.
     Also clears a forced change set by an admin or HR.
+
+    Every earlier session is signed out (E-4). This one continues with the new
+    access token in the body and a new refresh cookie.
     """
-    AuthService.change_password(
+    access_token, refresh_token = AuthService.change_password(
         db=db,
         user=current_user,
         current_password=payload.current_password,
         new_password=payload.new_password,
         ip_address=request.client.host if request.client else None,
     )
-    return {"message": "Password changed."}
+    set_refresh_cookie(response, refresh_token)
+    return {
+        "message": "Password changed.",
+        "access_token": access_token,
+        "token_type": "bearer",
+        "expires_in": settings.access_token_expire_minutes * 60,
+    }
 
 
 @router.get(
@@ -250,10 +260,19 @@ def refresh_token(
     status_code=status.HTTP_200_OK,
     summary="Log out and clear the HttpOnly refresh cookie",
 )
-def logout(response: Response):
+def logout(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+):
     """
-    Clear the HttpOnly refresh token cookie, ending the session.
+    End the session: revoke the account's tokens (E-4) and clear the HttpOnly refresh cookie.
+    The session is found from the refresh cookie or, failing that, the bearer token.
     """
+    auth_header = request.headers.get("authorization", "")
+    bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else None
+    if not AuthService.revoke_session(db, request.cookies.get(REFRESH_COOKIE_NAME)):
+        AuthService.revoke_session(db, bearer)
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
         path=REFRESH_COOKIE_PATH,

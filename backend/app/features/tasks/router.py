@@ -275,7 +275,7 @@ def get_task_detail(
     current_user: UserAccount = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> TaskDetailResponse:
-    return TaskService.get_task(db=db, task_id=id)
+    return TaskService.get_task(db=db, task_id=id, actor=current_user)
 
 
 # ==========================================
@@ -611,6 +611,7 @@ def get_project_tasks(
 ) -> PaginatedTasksResponse:
     items, total = TaskService.list_project_tasks(
         db=db,
+        actor=current_user,
         project_id=project_id,
         team_id=team_id,
         milestone_id=milestone_id,

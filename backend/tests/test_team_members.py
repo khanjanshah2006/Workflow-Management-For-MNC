@@ -36,6 +36,10 @@ from app.models.user_account import UserAccount
 from app.models.department import Department
 from app.models.employee import Employee
 from app.models.team import Team, TeamMember
+from app.models.client import Client
+from app.models.project import Project, ProjectAssignment
+from app.models.project_manager import ProjectManager
+from app.models.task import Task
 from app.features.departments.router import team_router
 
 
@@ -59,6 +63,11 @@ def db_session():
             Employee.__table__,
             Team.__table__,
             TeamMember.__table__,
+            Client.__table__,
+            ProjectManager.__table__,
+            Project.__table__,
+            ProjectAssignment.__table__,
+            Task.__table__,
         ],
     )
     TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -326,12 +335,11 @@ def test_get_team_members_sysadmin_success(client, test_setup):
     assert len(res.json()) == 2
 
 
-def test_get_team_members_pm_success(client, test_setup):
-    """Project Manager can query any team's roster for project staffing -> 200 OK."""
+def test_get_team_members_pm_unrelated_team_forbidden(client, test_setup):
+    """A PM can't read the roster of a team with no link to their projects (E-18) -> 403."""
     team_id = test_setup["team1_id"]
     res = client.get(f"/api/v1/teams/{team_id}/members", headers=test_setup["pm_headers"])
-    assert res.status_code == 200
-    assert len(res.json()) == 2
+    assert res.status_code == 403
 
 
 def test_get_team_members_empty_team_returns_empty_array(client, test_setup):
@@ -446,12 +454,11 @@ def test_get_team_tasks_admin_success(client, test_setup):
     assert res.json() == []
 
 
-def test_get_team_tasks_pm_success(client, test_setup):
-    """Project Manager can query team tasks stub -> 200 OK with []."""
+def test_get_team_tasks_pm_unrelated_team_forbidden(client, test_setup):
+    """A PM can't read the tasks of a team with no link to their projects (E-18) -> 403."""
     team_id = test_setup["team1_id"]
     res = client.get(f"/api/v1/teams/{team_id}/tasks", headers=test_setup["pm_headers"])
-    assert res.status_code == 200
-    assert res.json() == []
+    assert res.status_code == 403
 
 
 def test_get_team_tasks_team_lead_other_team_forbidden(client, test_setup):

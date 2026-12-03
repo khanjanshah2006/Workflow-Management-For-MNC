@@ -52,7 +52,10 @@ class DepartmentNotFoundError(EmployeeServiceError):
 def _generate_default_password(length: int = 10) -> str:
     """Generate a random temporary password (e.g. Temp@x9Kq2!)."""
     alphabet = string.ascii_letters + string.digits + "!@#$%"
-    return "Temp@" + "".join(secrets.choice(alphabet) for _ in range(length))
+    # Always include a digit so the result meets the password policy.
+    body = [secrets.choice(alphabet) for _ in range(length - 1)] + [secrets.choice(string.digits)]
+    secrets.SystemRandom().shuffle(body)
+    return "Temp@" + "".join(body)
 
 
 class EmployeeService:

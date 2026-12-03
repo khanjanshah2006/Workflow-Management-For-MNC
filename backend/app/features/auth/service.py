@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from jose import JWTError
 import pyotp
 
+from app.core.timefmt import company_time
 from app.core.security import (
     hash_password,
     verify_password,
@@ -13,6 +14,8 @@ from app.core.security import (
     create_refresh_token,
     create_mfa_pending_token,
     decode_token,
+    revoke_tokens,
+    token_is_current,
 )
 from app.core import roles
 from app.core.audit import write_audit_log
@@ -70,7 +73,7 @@ def _raise_if_locked(
         db.commit()
         raise HTTPException(
             status_code=status.HTTP_423_LOCKED,
-            detail=f"Account locked. Try again after {locked_until:%H:%M} UTC or contact an administrator.",
+            detail=f"Account locked. Try again after {company_time(locked_until, with_date=False)} or contact an administrator.",
         )
     account.locked_until = None
     account.failed_login_count = 0
@@ -96,7 +99,7 @@ def _record_failed_attempt(db: Session, account: UserAccount, now: datetime) -> 
             title="Account locked",
             message=(
                 f"Account {account.email} was locked after {account.failed_login_count} "
-                f"failed login attempts until {account.locked_until:%Y-%m-%d %H:%M} UTC."
+                f"failed login attempts until {company_time(account.locked_until)}."
             ),
         )
     return {"account_locked": True, "locked_until": account.locked_until.isoformat()}
@@ -164,6 +167,7 @@ class AuthService:
             # Generate short-lived pending MFA token
             mfa_token = create_mfa_pending_token({
                 "sub": str(account.account_id),
+                "tv": account.token_version or 0,
                 "email": account.email,
                 "user_type": user_type_val,
             })
@@ -179,6 +183,7 @@ class AuthService:
             setup_token = create_mfa_pending_token(
                 {
                     "sub": str(account.account_id),
+                    "tv": account.token_version or 0,
                     "email": account.email,
                     "user_type": user_type_val,
                 },
@@ -213,6 +218,7 @@ class AuthService:
         user_type_str = account.user_type.value if hasattr(account.user_type, "value") else str(account.user_type)
         token_payload = {
             "sub": str(account.account_id),
+            "tv": account.token_version or 0,
             "email": account.email,
             "user_type": user_type_str,
         }
@@ -330,6 +336,7 @@ class AuthService:
 
         token_payload = {
             "sub": str(user.account_id),
+            "tv": user.token_version or 0,
             "email": user.email,
             "user_type": user_type_str,
         }
@@ -434,6 +441,7 @@ class AuthService:
         user_type_str = account.user_type.value if hasattr(account.user_type, "value") else str(account.user_type)
         token_payload = {
             "sub": str(account.account_id),
+            "tv": account.token_version or 0,
             "email": account.email,
             "user_type": user_type_str,
         }
@@ -482,6 +490,12 @@ class AuthService:
                 detail="User not found",
                 headers={"WWW-Authenticate": "Bearer"},
             )
+        if not token_is_current(payload, account):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session ended. Sign in again.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
         _raise_if_locked(db, account, account.email, None, datetime.now(timezone.utc))
 
@@ -499,6 +513,7 @@ class AuthService:
 
         token_payload = {
             "sub": str(account.account_id),
+            "tv": account.token_version or 0,
             "email": account.email,
             "user_type": account.user_type.value if hasattr(account.user_type, "value") else str(account.user_type),
         }
@@ -532,6 +547,8 @@ class AuthService:
             )
         user.password_hash = hash_password(new_password)
         user.must_change_password = False
+        # End every other session (E-4); the caller gets fresh tokens below.
+        revoke_tokens(user)
         write_audit_log(
             db=db,
             action=AuditAction.UPDATE,
@@ -544,6 +561,31 @@ class AuthService:
             commit=False,
         )
         db.commit()
+        db.refresh(user)
+        token_payload = {
+            "sub": str(user.account_id),
+            "tv": user.token_version or 0,
+            "email": user.email,
+            "user_type": user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type),
+        }
+        return create_access_token(token_payload), create_refresh_token(token_payload)
+
+    @staticmethod
+    def revoke_session(db: Session, token: str | None) -> bool:
+        """Bump the account's token_version for the session this token belongs to (logout)."""
+        if not token:
+            return False
+        try:
+            payload = decode_token(token)
+            account_id = UUID(str(payload.get("sub")))
+        except (JWTError, ValueError, TypeError):
+            return False
+        account = AuthRepository.get_by_id(db, account_id)
+        if account is None or not token_is_current(payload, account):
+            return False
+        revoke_tokens(account)
+        db.commit()
+        return True
 
     @staticmethod
     def get_me_info(db: Session, user: UserAccount) -> MeResponse:

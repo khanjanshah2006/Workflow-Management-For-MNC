@@ -44,6 +44,9 @@ from app.features.projects.service import (
     UnauthorizedProjectAccessError,
     InvalidProjectStatusTransitionError,
     MilestoneNotFoundError,
+    ProjectHasOpenTasksError,
+    DuplicateMilestoneError,
+    TeamLeadConflictError,
 )
 
 router = APIRouter(prefix="/api/v1/projects", tags=["Projects"])
@@ -87,6 +90,8 @@ def create_project(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ProjectCodeAlreadyExistsError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get(
@@ -102,9 +107,12 @@ def list_projects(
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(get_current_user),
 ) -> List[ProjectResponse]:
-    projects, total_count = ProjectService.list_projects(
-        db=db, current_user=current_user, skip=skip, limit=limit
-    )
+    try:
+        projects, total_count = ProjectService.list_projects(
+            db=db, current_user=current_user, skip=skip, limit=limit
+        )
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     response.headers["X-Total-Count"] = str(total_count)
     return projects
 
@@ -121,9 +129,11 @@ def get_project(
     current_user: UserAccount = Depends(get_current_user),
 ) -> ProjectResponse:
     try:
-        return ProjectService.get_project(db=db, project_id=project_id)
+        return ProjectService.get_project(db=db, project_id=project_id, current_user=current_user)
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.put(
@@ -153,7 +163,10 @@ def update_project_status(
             new_status=payload.status,
             current_user=current_user,
             ip_address=client_ip,
+            confirm=payload.confirm,
         )
+    except ProjectHasOpenTasksError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except InvalidProjectStatusTransitionError as exc:
@@ -211,9 +224,11 @@ def list_project_assignments(
     current_user: UserAccount = Depends(get_current_user),
 ) -> List[ProjectAssignmentResponse]:
     try:
-        return ProjectService.list_assignments(db=db, project_id=project_id)
+        return ProjectService.list_assignments(db=db, project_id=project_id, current_user=current_user)
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 @router.get(
@@ -266,6 +281,8 @@ def create_project_team(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except EmployeeNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except TeamLeadConflictError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except EmployeeNotAssignedToProjectError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except UnauthorizedProjectAccessError as exc:
@@ -284,9 +301,11 @@ def list_project_teams(
     current_user: UserAccount = Depends(get_current_user),
 ) -> List[TeamResponse]:
     try:
-        return ProjectService.list_teams(db=db, project_id=project_id)
+        return ProjectService.list_teams(db=db, project_id=project_id, current_user=current_user)
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 # ==========================================
@@ -343,9 +362,13 @@ def list_team_members(
     current_user: UserAccount = Depends(get_current_user),
 ) -> List[TeamMemberResponse]:
     try:
-        return ProjectService.list_team_members(db=db, project_id=project_id, team_id=team_id)
+        return ProjectService.list_team_members(
+            db=db, project_id=project_id, team_id=team_id, current_user=current_user
+        )
     except TeamNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UnauthorizedProjectAccessError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
 
 # ==========================================
@@ -375,6 +398,8 @@ def create_milestone(
             current_user=current_user,
             ip_address=client_ip,
         )
+    except DuplicateMilestoneError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ProjectNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except InvalidDateRangeError as exc:

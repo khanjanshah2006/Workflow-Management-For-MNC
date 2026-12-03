@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.core import roles
+from app.core import access, roles
 from app.core.deps import get_current_user
 from app.core.rbac import require_role
 from app.models.user_account import UserAccount
@@ -30,7 +30,7 @@ router = APIRouter(prefix="/api/v1/employees", tags=["Employees"])
     "",
     response_model=list[EmployeeSummaryResponse],
     summary="Browse employee directory (paginated)",
-    description="Retrieve list of employees with optional search, department filter, and status filter. Accessible to internal authenticated users.",
+    description="Retrieve list of employees with optional search, department filter, and status filter. HR, admins, executives, PMs and team leads only.",
 )
 def list_employees(
     response: Response,
@@ -42,6 +42,11 @@ def list_employees(
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> list[EmployeeSummaryResponse]:
+    if not access.can_browse_directory(db, current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only HR, admins, executives, PMs and team leads can browse the employee directory.",
+        )
     summaries, total_count = EmployeeService.list_employees(
         db=db,
         skip=skip,
@@ -58,13 +63,19 @@ def list_employees(
     "/{emp_id}",
     response_model=EmployeeDetailResponse,
     summary="Get employee details by ID",
-    description="Retrieve comprehensive employee profile. Accessible to internal authenticated users.",
+    description="Retrieve an employee record. Directory roles see anyone; other staff see themselves and their teammates.",
 )
 def get_employee(
     emp_id: int,
     db: Session = Depends(get_db),
     current_user: UserAccount = Depends(require_role(roles.INTERNAL)),
 ) -> EmployeeDetailResponse:
+    target = EmployeeRepository.get_by_id(db, emp_id)
+    if target is not None and not access.can_view_employee(db, current_user, target):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have access to this employee's record.",
+        )
     try:
         return EmployeeService.get_employee(db=db, emp_id=emp_id)
     except EmployeeNotFoundError as exc:
@@ -160,6 +171,27 @@ def update_employee_status(
     current_user: UserAccount = Depends(require_role([roles.HR, roles.ADMIN])),
 ) -> EmployeeDetailResponse:
     client_ip = request.client.host if request.client else None
+    target = EmployeeRepository.get_by_id(db, emp_id)
+    if target is not None and target.account_id is not None and payload.status == CommonStatus.INACTIVE:
+        # Same rules as User Admin (E-1, E-2): this also turns the account off.
+        if target.account_id == current_user.account_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot deactivate your own record")
+        open_tasks = access.open_task_count_for_account(db, target.account_id)
+        if open_tasks:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"This employee still has {open_tasks} open task(s). Reassign them before deactivating.",
+            )
+        target_account = db.get(UserAccount, target.account_id)
+        if (
+            target_account is not None
+            and access.role_of(target_account) == roles.SYSTEM_ADMIN
+            and access.role_of(current_user) != roles.SYSTEM_ADMIN
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only a System Admin can deactivate a System Admin",
+            )
     try:
         return EmployeeService.update_employee_status(
             db=db,

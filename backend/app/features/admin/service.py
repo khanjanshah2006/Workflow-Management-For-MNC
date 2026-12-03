@@ -19,7 +19,8 @@ from fastapi import HTTPException, status
 from app.models.employee import Employee
 from app.core.pm_profile import ensure_pm_profile
 from app.core.client_link import link_client_account
-from app.core import roles
+from app.core import access, roles
+from app.core.timefmt import company_time
 from app.core.audit import write_audit_log
 from app.core.security import hash_password
 from app.core.config import settings
@@ -121,6 +122,17 @@ def _as_utc(value: datetime) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
+def _role_value(user) -> str:
+    raw = getattr(user, "user_type", None)
+    return (raw.value if hasattr(raw, "value") else str(raw or "")).upper()
+
+
+def assert_can_manage_account(actor: UserAccount, target: UserAccount, action: str) -> None:
+    """Role hierarchy for account changes (E-2): only a System Admin can change a System Admin."""
+    if _role_value(target) == roles.SYSTEM_ADMIN and _role_value(actor) != roles.SYSTEM_ADMIN:
+        raise AdminPermissionError(f"Only a System Admin can {action} a System Admin account")
+
+
 class AdminService:
     """Service layer orchestrating administrator operations on user accounts."""
 
@@ -159,6 +171,8 @@ class AdminService:
     ) -> UserAccountResponse:
         if payload.user_type.value == roles.ADMIN and admin_user.user_type.value != roles.ADMIN:
             raise AdminPermissionError("Only ADMIN can assign the ADMIN role")
+        if payload.user_type.value == roles.SYSTEM_ADMIN and _role_value(admin_user) != roles.SYSTEM_ADMIN:
+            raise AdminPermissionError("Only a System Admin can assign the SYSTEM_ADMIN role")
         existing = AdminRepository.get_by_email(db, email=payload.email)
         if existing:
             raise EmailAlreadyExistsError(f"User with email '{payload.email}' already exists.")
@@ -206,6 +220,17 @@ class AdminService:
         user = AdminRepository.get_by_id(db, account_id=account_id)
         if not user:
             raise UserNotFoundError(f"User account with ID '{account_id}' not found.")
+        if account_id == admin_user.account_id and not is_active:
+            # A sole admin deactivating themself would lock everyone out (E-1).
+            raise AdminPermissionError("You cannot deactivate your own account")
+        assert_can_manage_account(admin_user, user, "change the status of")
+        if not is_active and user.is_active:
+            open_tasks = access.open_task_count_for_account(db, user.account_id)
+            if open_tasks:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"This user still has {open_tasks} open task(s). Reassign them before deactivating.",
+                )
 
         old_status = user.is_active
         updated_user = AdminRepository.update_status(db=db, user=user, is_active=is_active)
@@ -239,6 +264,9 @@ class AdminService:
             raise AdminPermissionError("You cannot change your own role")
         if new_role.value == roles.ADMIN and admin_user.user_type.value != roles.ADMIN:
             raise AdminPermissionError("Only ADMIN can assign the ADMIN role")
+        if new_role.value == roles.SYSTEM_ADMIN and _role_value(admin_user) != roles.SYSTEM_ADMIN:
+            raise AdminPermissionError("Only a System Admin can assign the SYSTEM_ADMIN role")
+        assert_can_manage_account(admin_user, user, "change the role of")
 
         old_role = user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type)
         updated_user = AdminRepository.update_role(db=db, user=user, new_role=new_role)
@@ -274,6 +302,7 @@ class AdminService:
         user = AdminRepository.get_by_id(db, account_id=account_id)
         if not user:
             raise UserNotFoundError(f"User account with ID '{account_id}' not found.")
+        assert_can_manage_account(admin_user, user, "reset the password of")
 
         was_locked = bool(user.locked_until and _as_utc(user.locked_until) > datetime.now(timezone.utc))
         # A reset also clears any lockout; persisted by update_password's commit.
@@ -377,6 +406,10 @@ class AdminService:
         if last_failure and (not last_success or last_failure.created_at > last_success.created_at):
             overall_status = "WARNING"
             status_details += f" Warning: Last backup #{last_failure.backup_id} failed."
+        elif recent_failures_count:
+            # G-7: a success after a failure shouldn't hide that backups failed today.
+            overall_status = "WARNING"
+            status_details += f" Warning: {recent_failures_count} backup failure(s) in the last 24 hours."
         elif last_success:
             status_details += f" Last verified backup #{last_success.backup_id} completed."
 
@@ -489,6 +522,9 @@ class AdminService:
             raise AdminPermissionError("You cannot grant elevated access to yourself")
         if payload.granted_role.strip().upper() == roles.ADMIN and admin_user.user_type.value != roles.ADMIN:
             raise AdminPermissionError("Only ADMIN can assign the ADMIN role")
+        if access.role_of(user) == roles.CLIENT:
+            # G-4: clients are external; elevated internal access must never reach them.
+            raise AdminPermissionError("Elevated access can't be granted to a client account")
 
         # 2. Expiration validation (must be in the future)
         now = datetime.now(timezone.utc)
@@ -516,7 +552,7 @@ class AdminService:
             title="Elevated access granted",
             message=(
                 f"You have been granted temporary {grant.granted_role} access "
-                f"until {expires_at:%Y-%m-%d %H:%M} UTC."
+                f"until {company_time(expires_at)}."
             ),
         )
 
@@ -795,7 +831,7 @@ class AdminService:
             locked_at = account.locked_until - timedelta(minutes=settings.lockout_minutes)
             desc = (
                 f"Account locked after {account.failed_login_count} failed logins "
-                f"until {account.locked_until:%H:%M} UTC."
+                f"until {company_time(_as_utc(account.locked_until), with_date=False)}."
             )
             alerts.append(AnomalyAlert(
                 id=f"ALT-LOCK-{account.account_id.hex[:8]}",

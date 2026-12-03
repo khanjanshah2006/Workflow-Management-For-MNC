@@ -57,7 +57,8 @@ export const adminApi = {
       total: response?.total ?? (response?.items?.length || 0),
       page: response?.page || params.page || 1,
       limit: response?.limit || params.limit || 20,
-      pages: response?.pages || 1,
+      // The API sends total_pages (G-1: reading `pages` always gave 1).
+      pages: response?.total_pages || response?.pages || Math.max(1, Math.ceil((response?.total ?? 0) / (response?.limit || params.limit || 20))),
     };
   },
 

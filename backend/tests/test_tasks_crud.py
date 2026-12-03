@@ -207,8 +207,8 @@ def test_create_task_success_by_pm(db_session, seed_data):
         title="Implement JWT Refresh Token Flow",
         description="Store refresh tokens with rotation and 7-day TTL.",
         priority=PriorityLevel.HIGH,
-        start_date=date(2026, 11, 10),
-        due_date=date(2026, 11, 15),
+        start_date=date(2027, 1, 10),
+        due_date=date(2027, 1, 15),
     )
     task = create_task(
         payload=payload,

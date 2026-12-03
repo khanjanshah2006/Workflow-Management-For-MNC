@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getClientDeliverables } from "../../api/clientPortalApi";
+import { downloadAuthenticatedFile } from "../../api/download.js";
 import { deliverableStatusTone, formatDate } from "./clientPortalUtils";
 import SignoffModal from "./SignoffModal";
 
@@ -14,6 +15,22 @@ import { WsIcon } from "../projects/ws/WsUi.jsx";
 export default function DeliverableTable({ projectId }) {
   const queryClient = useQueryClient();
   const [selectedDeliverable, setSelectedDeliverable] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [downloadError, setDownloadError] = useState("");
+
+  // Files kept on the server need the sign-in token, so they're fetched rather
+  // than opened as a plain link (R2-53).
+  const handleDownload = async (del) => {
+    setDownloadError("");
+    setDownloadingId(del.deliverable_id);
+    try {
+      await downloadAuthenticatedFile(del.download_url, `${del.title || "deliverable"}.pdf`);
+    } catch (err) {
+      setDownloadError(err?.message || "The file couldn't be downloaded.");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const {
     data: deliverables = [],
@@ -71,6 +88,11 @@ export default function DeliverableTable({ projectId }) {
 
   return (
     <div className="client-table-responsive" data-testid="client-deliverables-table">
+      {downloadError && (
+        <p role="alert" style={{ color: "var(--ws-danger-fg)", fontSize: "12px", margin: "0 0 8px" }}>
+          {downloadError}
+        </p>
+      )}
       <table className="client-table">
         <thead>
           <tr>
@@ -122,9 +144,31 @@ export default function DeliverableTable({ projectId }) {
 
                 {/* Asset Link */}
                 <td>
-                  {del.file_url ? (
+                  {del.download_url && !/^https?:\/\//i.test(del.download_url) ? (
+                    <button
+                      type="button"
+                      className="ws-link-button"
+                      onClick={() => handleDownload(del)}
+                      disabled={downloadingId === del.deliverable_id}
+                      style={{
+                        background: "none",
+                        border: 0,
+                        padding: 0,
+                        cursor: "pointer",
+                        color: "var(--ws-info-fg)",
+                        fontWeight: "600",
+                        fontSize: "12px",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <span>{downloadingId === del.deliverable_id ? "Downloading…" : "Download"}</span>
+                      <span aria-hidden="true">↓</span>
+                    </button>
+                  ) : del.download_url || del.file_url ? (
                     <a
-                      href={del.file_url}
+                      href={del.download_url || del.file_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{

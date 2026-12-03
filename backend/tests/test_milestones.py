@@ -36,7 +36,7 @@ from app.models.project_manager import ProjectManager
 from app.models.project import Project, ProjectAssignment
 from app.models.milestone import ProjectMilestone, Milestone
 from app.models.task import Task
-from app.models.team import Team
+from app.models.team import Team, TeamMember
 from app.models.deliverable import Deliverable
 from app.models.audit_log import AuditLog
 from app.features.projects.schemas import (
@@ -77,6 +77,7 @@ def db_session():
             ProjectAssignment.__table__,
             ProjectMilestone.__table__,
             Team.__table__,
+            TeamMember.__table__,
             Task.__table__,
             Deliverable.__table__,
             AuditLog.__table__,

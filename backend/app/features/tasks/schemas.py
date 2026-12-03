@@ -2,6 +2,7 @@ from datetime import date, datetime
 from enum import Enum
 from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from app.core.urls import validate_public_url
 from app.models.enums import PriorityLevel, TaskStatus
 
 from app.models.enums import PriorityLevel, TaskStatus
@@ -105,6 +106,13 @@ class TaskResubmitSchema(BaseModel):
             if "new_file_url" not in data and "file_url" in data:
                 data["new_file_url"] = data["file_url"]
         return data
+
+    @field_validator("new_file_url")
+    @classmethod
+    def safe_file_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or not v.strip():
+            return None
+        return validate_public_url(v)
 
     model_config = ConfigDict(from_attributes=True)
 

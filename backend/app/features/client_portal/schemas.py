@@ -9,7 +9,9 @@ assignments, salaries, and internal comments are never exposed.
 from datetime import date, datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
+
+from app.core.urls import validate_public_url
 
 from app.models.enums import FeedbackDecision
 
@@ -110,10 +112,12 @@ class DeliverableCreateIn(BaseModel):
 
     @field_validator("title", "file_url")
     @classmethod
-    def strip_non_empty(cls, v: str) -> str:
+    def strip_non_empty(cls, v: str, info: ValidationInfo) -> str:
         cleaned = v.strip()
         if not cleaned:
             raise ValueError("Field cannot be blank")
+        if info.field_name == "file_url":
+            return validate_public_url(cleaned)
         return cleaned
 
     @field_validator("description")
@@ -184,6 +188,9 @@ class DeliverableOut(BaseModel):
     title: str
     description: Optional[str] = None
     file_url: str
+    # Where the app should fetch the file: an authorised API path for files
+    # kept on the server, or the link itself for public http(s) links (R2-53).
+    download_url: Optional[str] = None
     version: int
     submitted_at: datetime
     status: str

@@ -1,7 +1,10 @@
 from datetime import date, datetime, timezone
 from typing import Optional, List, Tuple
 from uuid import UUID
+from sqlalchemy import func
 from sqlalchemy.orm import Session
+from app.models.task import Task
+from app.models.enums import TaskStatus
 
 from app.models.project import Project, ProjectAssignment
 from app.models.team import Team, TeamMember
@@ -12,7 +15,7 @@ from app.models.employee import Employee
 from app.models.department import Department
 from app.models.enums import ProjectStatus, TeamStatus, UserType, AuditAction, MilestoneStatus, CommonStatus
 from app.core.pm_profile import ensure_pm_profile
-from app.core import roles
+from app.core import access, roles
 from app.core.audit import write_audit_log
 from app.core.notification_types import PROJECT_ASSIGNED
 from app.features.notifications.service import NotificationService
@@ -125,6 +128,24 @@ class InvalidProjectStatusTransitionError(ProjectServiceError):
         )
 
 
+class ProjectHasOpenTasksError(ProjectServiceError):
+    """E-22: completing a project that still has unfinished tasks needs confirmation."""
+    def __init__(self, open_count: int):
+        self.open_count = open_count
+        super().__init__(
+            f"{open_count} task(s) are still open. Confirm to complete the project anyway."
+        )
+
+
+class TeamLeadConflictError(ProjectServiceError):
+    pass
+
+
+class DuplicateMilestoneError(ProjectServiceError):
+    def __init__(self, title: str):
+        super().__init__(f"A milestone named '{title}' already exists on this project.")
+
+
 class MilestoneNotFoundError(ProjectServiceError):
     def __init__(self, milestone_id: int):
         self.milestone_id = milestone_id
@@ -150,6 +171,9 @@ class ProjectService:
             pm = ProjectRepository.get_pm_by_id(db, payload.pm_id)
             if not pm:
                 raise ProjectManagerNotFoundError(str(payload.pm_id))
+            # E-21: a PM may only create projects under their own profile.
+            if not ProjectService._is_admin(current_user) and getattr(pm, "account_id", None) != current_user.account_id:
+                raise UnauthorizedProjectAccessError("A PM can only create projects for themselves")
             return pm.pm_id
 
         # Otherwise resolve from current_user
@@ -173,25 +197,15 @@ class ProjectService:
 
     @staticmethod
     def _verify_project_access(db: Session, project: Project, current_user: UserAccount) -> None:
-        """Verify user is authorized to access project details/milestones."""
-        if ProjectService._is_admin(current_user):
-            return
+        """Verify user is authorized to read this project (see app.core.access)."""
+        if not access.can_view_project(db, current_user, project):
+            raise UnauthorizedProjectAccessError("You don't have access to this project")
 
-        role = current_user.user_type.value if hasattr(current_user.user_type, "value") else str(current_user.user_type)
-        role = role.upper()
-
-        if role == roles.PM:
-            pm = ProjectRepository.get_pm_by_account_id(db, current_user.account_id)
-            if not pm or pm.pm_id != project.pm_id:
-                raise UnauthorizedProjectAccessError("You are not authorized to access this project's milestones")
-        elif role == "EMPLOYEE":
-            emp = db.query(Employee).filter(Employee.account_id == current_user.account_id).first()
-            if not emp or not ProjectRepository.get_active_assignment(db, project.project_id, emp.emp_id):
-                raise UnauthorizedProjectAccessError("You are not assigned to this project")
-        elif role == "CLIENT":
-            client = db.query(Client).filter(Client.account_id == current_user.account_id).first()
-            if not client or client.client_id != project.client_id:
-                raise UnauthorizedProjectAccessError("You are not authorized to access this project's milestones")
+    @staticmethod
+    def _verify_internal_access(db: Session, project: Project, current_user: UserAccount) -> None:
+        """Roster, teams and task lists: project staff, its PM and admins only (not clients)."""
+        if not access.can_view_project_internals(db, current_user, project):
+            raise UnauthorizedProjectAccessError("You don't have access to this project's team data")
 
     # ------------------------------------------
     # Project Operations (US-06)
@@ -262,34 +276,51 @@ class ProjectService:
         skip: int = 0,
         limit: int = 20,
     ) -> Tuple[List[ProjectResponse], int]:
-        """List projects filtered by user scope (PM sees theirs; Employee sees assigned)."""
-        role = current_user.user_type.value if hasattr(current_user.user_type, "value") else str(current_user.user_type)
-        role = role.upper()
+        """List projects in the caller's scope (E-19).
 
+        Admins and executives see all projects, a PM the projects they own, an
+        employee or team lead the projects they work on, and a client their own.
+        Other roles (HR, IT) get 403.
+        """
+        role = access.role_of(current_user)
         pm_id = None
         emp_id = None
-
-        if role == "PM":
+        client_id = None
+        if role in roles.PLATFORM_ADMINS or role == roles.MNC_EXECUTIVE:
+            pass
+        elif role == roles.PM:
             pm = ProjectRepository.get_pm_by_account_id(db, current_user.account_id)
-            if pm:
-                pm_id = pm.pm_id
-        elif role == "EMPLOYEE":
-            # Find employee by account_id
-            emp = db.query(Employee).filter(Employee.account_id == current_user.account_id).first()
-            if emp:
-                emp_id = emp.emp_id
+            if not pm:
+                return [], 0
+            pm_id = pm.pm_id
+        elif role in (roles.EMPLOYEE, roles.TEAM_LEAD):
+            emp = access.employee_for(db, current_user)
+            if not emp:
+                return [], 0
+            emp_id = emp.emp_id
+        elif role == roles.CLIENT:
+            client = access.client_for(db, current_user)
+            if not client:
+                return [], 0
+            client_id = client.client_id
+        else:
+            raise UnauthorizedProjectAccessError("Your role can't list projects")
 
         projects, total = ProjectRepository.list_projects(
-            db=db, skip=skip, limit=limit, pm_id=pm_id, emp_id=emp_id
+            db=db, skip=skip, limit=limit, pm_id=pm_id, emp_id=emp_id, client_id=client_id
         )
         return [ProjectResponse.model_validate(p) for p in projects], total
 
     @staticmethod
-    def get_project(db: Session, project_id: int) -> ProjectResponse:
-        """Fetch project by ID."""
+    def get_project(
+        db: Session, project_id: int, current_user: Optional[UserAccount] = None
+    ) -> ProjectResponse:
+        """Fetch project by ID (only for users who may see it)."""
         project = ProjectRepository.get_project_by_id(db, project_id)
         if not project:
             raise ProjectNotFoundError(project_id)
+        if current_user is not None:
+            ProjectService._verify_project_access(db, project, current_user)
         response = ProjectResponse.model_validate(project)
         # Names for the project header (it used to show "PM #1" and "Client #1").
         client = ProjectRepository.get_client_by_id(db, project.client_id)
@@ -305,6 +336,7 @@ class ProjectService:
         new_status: ProjectStatus,
         current_user: UserAccount,
         ip_address: Optional[str] = None,
+        confirm: bool = False,
     ) -> ProjectStatusResponse:
         """Apply an allowed lifecycle transition for the assigned PM or an admin."""
         project = ProjectRepository.get_project_by_id(db, project_id)
@@ -316,6 +348,18 @@ class ProjectService:
         previous_status = project.status
         if new_status not in PROJECT_STATUS_TRANSITIONS[previous_status]:
             raise InvalidProjectStatusTransitionError(previous_status, new_status)
+
+        if new_status == ProjectStatus.COMPLETED and not confirm:
+            open_count = (
+                db.query(Task)
+                .filter(
+                    Task.project_id == project.project_id,
+                    Task.status.notin_([TaskStatus.DONE]),
+                )
+                .count()
+            )
+            if open_count:
+                raise ProjectHasOpenTasksError(open_count)
 
         project.status = new_status
         db.commit()
@@ -398,11 +442,15 @@ class ProjectService:
         return ProjectAssignmentResponse.model_validate(assignment)
 
     @staticmethod
-    def list_assignments(db: Session, project_id: int) -> List[ProjectAssignmentResponse]:
+    def list_assignments(
+        db: Session, project_id: int, current_user: Optional[UserAccount] = None
+    ) -> List[ProjectAssignmentResponse]:
         """List all assignments on a project."""
         project = ProjectRepository.get_project_by_id(db, project_id)
         if not project:
             raise ProjectNotFoundError(project_id)
+        if current_user is not None:
+            ProjectService._verify_internal_access(db, project, current_user)
         assignments = ProjectRepository.list_project_assignments(db, project_id)
         return [ProjectAssignmentResponse.model_validate(a) for a in assignments]
 
@@ -500,6 +548,16 @@ class ProjectService:
             # Lead must be assigned to project first
             if not ProjectRepository.get_active_assignment(db, project_id, payload.lead_emp_id):
                 raise EmployeeNotAssignedToProjectError(payload.lead_emp_id, project_id)
+            # G-16: one person leads one active team.
+            already_leads = (
+                db.query(Team)
+                .filter(Team.lead_emp_id == payload.lead_emp_id, Team.status == TeamStatus.ACTIVE)
+                .first()
+            )
+            if already_leads:
+                raise TeamLeadConflictError(
+                    f"That employee already leads the active team '{already_leads.name}'."
+                )
 
         team = Team(
             project_id=project_id,
@@ -532,11 +590,15 @@ class ProjectService:
         return TeamResponse.model_validate(team)
 
     @staticmethod
-    def list_teams(db: Session, project_id: int) -> List[TeamResponse]:
+    def list_teams(
+        db: Session, project_id: int, current_user: Optional[UserAccount] = None
+    ) -> List[TeamResponse]:
         """List all teams inside a project."""
         project = ProjectRepository.get_project_by_id(db, project_id)
         if not project:
             raise ProjectNotFoundError(project_id)
+        if current_user is not None:
+            ProjectService._verify_internal_access(db, project, current_user)
         teams = ProjectRepository.list_project_teams(db, project_id)
         return [TeamResponse.model_validate(t) for t in teams]
 
@@ -601,11 +663,17 @@ class ProjectService:
         return TeamMemberResponse.model_validate(member)
 
     @staticmethod
-    def list_team_members(db: Session, project_id: int, team_id: int) -> List[TeamMemberResponse]:
+    def list_team_members(
+        db: Session, project_id: int, team_id: int, current_user: Optional[UserAccount] = None
+    ) -> List[TeamMemberResponse]:
         """List all members of a team."""
         team = ProjectRepository.get_team_by_id(db, team_id)
         if not team or team.project_id != project_id:
             raise TeamNotFoundError(team_id)
+        if current_user is not None:
+            project = ProjectRepository.get_project_by_id(db, project_id)
+            if project is not None:
+                ProjectService._verify_internal_access(db, project, current_user)
         members = ProjectRepository.list_team_members(db, team_id)
         return [TeamMemberResponse.model_validate(m) for m in members]
 
@@ -641,6 +709,18 @@ class ProjectService:
             raise InvalidDateRangeError(
                 f"Milestone target_date ({payload.target_date}) cannot be after project end_date ({project.end_date})"
             )
+
+        duplicate = (
+            db.query(ProjectMilestone)
+            .filter(
+                ProjectMilestone.project_id == project_id,
+                ProjectMilestone.is_deleted.is_(False),
+                func.lower(ProjectMilestone.title) == payload.title.strip().lower(),
+            )
+            .first()
+        )
+        if duplicate:
+            raise DuplicateMilestoneError(payload.title.strip())
 
         status_val = payload.status or MilestoneStatus.PENDING
         completed_at = datetime.now(timezone.utc) if status_val == MilestoneStatus.COMPLETED else None

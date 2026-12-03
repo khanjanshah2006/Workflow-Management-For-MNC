@@ -2,15 +2,17 @@ import logging
 import os
 import re
 import uuid
+from datetime import date
 from typing import Any, List, Optional, Tuple
 from uuid import UUID
 from fastapi import HTTPException, Response, UploadFile, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.core import roles
+from app.core import access, roles
 from app.core.audit import write_audit_log
 from app.core.files import save_file, stream_file
+from app.core.urls import UnsafeUrlError, validate_public_url
 from app.core.notification_types import TASK_ASSIGNED, TASK_REASSIGNED
 from app.core.scope import resolve_pm
 from app.features.notifications.service import NotificationService
@@ -99,9 +101,14 @@ class TaskService:
             else str(current_user.user_type)
         ).upper()
 
-        # Admin and Project Manager have management authority
-        if user_type_val in (roles.ADMIN, roles.PM):
+        # Platform admins manage any task; a PM only tasks on projects they own (E-13).
+        if user_type_val in roles.PLATFORM_ADMINS:
             return
+        if user_type_val == roles.PM:
+            project = db.get(Project, task.project_id)
+            if project is not None and access.owns_project(db, current_user, project):
+                return
+            raise TaskAssignmentForbiddenError("Only the project's own PM can manage this task.")
 
         # Check elevated active grants if baseline is employee
         from datetime import datetime, timezone
@@ -119,7 +126,7 @@ class TaskService:
         )
         if active_grant:
             elevated_role = active_grant.granted_role.strip().upper()
-            if elevated_role in (roles.ADMIN, roles.PM, roles.TEAM_LEAD):
+            if elevated_role in roles.PLATFORM_ADMINS:
                 return
 
         # Check if user is a designated TEAM_LEAD or an EMPLOYEE who leads the task's team/project
@@ -163,6 +170,7 @@ class TaskService:
 
         # 2. Authorize caller
         TaskService.check_can_manage_task(db, current_user=current_user, task=task)
+        TaskService._ensure_not_done(task, "reassigned")
 
         # 3. Fetch target assignee
         assignee = TaskRepository.get_employee_by_id(db, emp_id=payload.assignee_id)
@@ -226,6 +234,7 @@ class TaskService:
 
         # 2. Authorize caller
         TaskService.check_can_manage_task(db, current_user=current_user, task=task)
+        TaskService._ensure_not_done(task, "reassigned")
 
         # 3. Validate reason length (min 10 characters)
         clean_reason = payload.reason.strip() if payload.reason else ""
@@ -327,7 +336,10 @@ class TaskService:
                 user_id=previous_assignee.account_id,
                 type=TASK_REASSIGNED,
                 title="Task Reassigned",
-                message=f"Task #{task.task_id} ('{task.title}') has been reassigned to another team member. Reason: {reason}",
+                message=(
+                    f"Task #{task.task_id} ('{task.title}') has been reassigned to "
+                    f"{new_assignee.full_name or 'another team member'}. Reason: {reason}"
+                ),
                 link=f"/tasks/{task.task_id}",
             )
 
@@ -438,6 +450,7 @@ class TaskService:
                 detail=f"Task must currently have status == 'REJECTED' to resubmit. Current status: '{current_task_status}'.",
             )
 
+        task.progress_pct = 100  # R2-12
         TaskRepository.update_task_status(db, task, TaskStatus.IN_REVIEW)
 
         submission = TaskRepository.create_submission(
@@ -539,10 +552,8 @@ class TaskService:
                 detail="That team belongs to another project. Pick this project's team or your department team.",
             )
 
-        is_privileged = actor.user_type in (
-            UserType.PM,
-            UserType.ADMIN,
-            UserType.SYSTEM_ADMIN,
+        is_privileged = actor.user_type in (UserType.ADMIN, UserType.SYSTEM_ADMIN) or (
+            actor.user_type == UserType.PM and access.owns_project(db, actor, project)
         )
         # Leading the task's team is what counts, whatever the account type: a
         # department-team lead is promoted to TEAM_LEAD and must still qualify.
@@ -550,7 +561,7 @@ class TaskService:
         if not is_privileged and not is_team_lead:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Forbidden: Only a Team Lead, PM, or Admin can create tasks.",
+                detail="Forbidden: Only the team's lead, the project's own PM, or an Admin can create tasks here.",
             )
 
         if payload.milestone_id is not None:
@@ -559,6 +570,12 @@ class TaskService:
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Milestone with ID {payload.milestone_id} not found.",
+                )
+            # E-14: a milestone from another project would skew both projects' progress.
+            if milestone.project_id != project.project_id:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="That milestone belongs to another project.",
                 )
 
         if (
@@ -570,6 +587,7 @@ class TaskService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="due_date cannot be earlier than start_date.",
             )
+        TaskService._check_task_window(project, payload.start_date, payload.due_date)
 
         if payload.assigned_to is not None:
             assignee = TaskRepository.get_employee_by_id(db, payload.assigned_to)
@@ -603,6 +621,17 @@ class TaskService:
         )
         TaskRepository.create_task(db, task)
 
+        # R2-8: assigning at creation notifies the assignee, like /assign does.
+        if payload.assigned_to is not None and assignee.account_id:
+            NotificationService.create_notification(
+                db=db,
+                user_id=assignee.account_id,
+                type=TASK_ASSIGNED,
+                title="New Task Assigned",
+                message=f"You have been assigned to task #{task.task_id}: '{task.title}'",
+                link=f"/tasks/{task.task_id}",
+            )
+
         write_audit_log(
             db=db,
             action=AuditAction.CREATE,
@@ -623,12 +652,49 @@ class TaskService:
         return TaskRepository.get_task_by_id(db, task.task_id) or task
 
     @staticmethod
-    def get_task(db: Session, task_id: int) -> Task:
+    def _check_task_window(project, start_date, due_date) -> None:
+        """E-14: task dates must sit inside the project's window and not be wholly past."""
+        today = date.today()
+        if due_date is not None and due_date < today:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="due_date is in the past. Pick today or a later date.",
+            )
+        for label, value in (("start_date", start_date), ("due_date", due_date)):
+            if value is None:
+                continue
+            if project.start_date is not None and value < project.start_date:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"{label} is before the project starts ({project.start_date.isoformat()}).",
+                )
+            if project.end_date is not None and value > project.end_date:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"{label} is after the project ends ({project.end_date.isoformat()}).",
+                )
+
+    @staticmethod
+    def _ensure_not_done(task: Task, action: str) -> None:
+        """E-15: a finished task is locked."""
+        if task.status == TaskStatus.DONE:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"This task is done and can't be {action}.",
+            )
+
+    @staticmethod
+    def get_task(db: Session, task_id: int, actor: Optional[UserAccount] = None) -> Task:
         task = TaskRepository.get_task_by_id(db, task_id)
         if not task:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Task with ID {task_id} not found.",
+            )
+        if actor is not None and not access.can_view_task(db, actor, task):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have access to this task.",
             )
         return task
 
@@ -657,6 +723,7 @@ class TaskService:
     def list_project_tasks(
         db: Session,
         project_id: int,
+        actor: Optional[UserAccount] = None,
         team_id: Optional[int] = None,
         milestone_id: Optional[int] = None,
         status_filter: Optional[TaskStatus] = None,
@@ -668,6 +735,11 @@ class TaskService:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Project with ID {project_id} not found.",
+            )
+        if actor is not None and not access.can_view_project_internals(db, actor, project):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You don't have access to this project's tasks.",
             )
         return TaskRepository.list_project_tasks(
             db=db,
@@ -797,6 +869,14 @@ class TaskSubmissionService:
                 detail=f"Cannot submit task with status '{current_status}'. Task status must be 'IN_PROGRESS'.",
             )
 
+        if pre_existing_file_url is not None and str(pre_existing_file_url).strip():
+            try:
+                pre_existing_file_url = validate_public_url(str(pre_existing_file_url))
+            except UnsafeUrlError as exc:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+        else:
+            pre_existing_file_url = None
+
         final_file_url = pre_existing_file_url
         final_file_name = file_name
         final_file_size = file_size_bytes
@@ -820,6 +900,7 @@ class TaskSubmissionService:
 
         old_status = current_status
         task.status = TaskStatus.IN_REVIEW
+        task.progress_pct = 100  # R2-12: submitted work counts as complete pending review
         db.flush()
 
         submission = TaskSubmission(
@@ -876,27 +957,11 @@ class TaskSubmissionService:
                 detail=f"Task with ID {task_id} not found.",
             )
 
-        if current_user.user_type in (UserType.EMPLOYEE, UserType.TEAM_LEAD):
-            employee = db.query(Employee).filter(Employee.account_id == current_user.account_id).first()
-            if not employee:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Employee record not found for the authenticated user.",
-                )
-
-            is_assigned = (task.assigned_to == employee.emp_id)
-            is_team_lead = (
-                db.query(Team)
-                .filter(Team.project_id == task.project_id, Team.lead_emp_id == employee.emp_id)
-                .first()
-                is not None
+        if not access.can_view_task(db, current_user, task):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have permission to view submissions for this task.",
             )
-
-            if not is_assigned and not is_team_lead:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Forbidden: You do not have permission to view submissions for this task.",
-                )
 
         submissions = (
             db.query(TaskSubmission)
@@ -1041,6 +1106,17 @@ class TaskProgressService:
                 detail="Forbidden: Only the assigned employee or the Team Lead can update task progress.",
             )
 
+        current = task.status.value if hasattr(task.status, "value") else str(task.status)
+        if current in (TaskStatus.DONE.value, TaskStatus.IN_REVIEW.value):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "This task is done and its progress is locked."
+                    if current == TaskStatus.DONE.value
+                    else "This task is waiting for review. Wait for the decision before changing progress."
+                ),
+            )
+
         if payload.progress_pct == 100:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -1154,8 +1230,6 @@ class TaskReviewService:
             project = db.query(Project).filter(Project.project_id == task.project_id).first()
             if pm and project and project.pm_id == pm.pm_id:
                 is_authorized = True
-            elif not pm:
-                is_authorized = True
             else:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -1215,6 +1289,33 @@ class TaskReviewService:
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Task is not awaiting review.",
             )
+
+        if payload.decision != ReviewDecision.APPROVE and (
+            not payload.feedback or len(payload.feedback.strip()) < 10
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Feedback is mandatory (minimum 10 characters) when rejecting a task.",
+            )
+
+        # Claim the review atomically (E-12): only one request can move the task
+        # out of IN_REVIEW, so parallel decisions can't each write notifications
+        # and audit rows. The others get 409.
+        target_status = (
+            TaskStatus.DONE if payload.decision == ReviewDecision.APPROVE else TaskStatus.REJECTED
+        )
+        claimed = (
+            db.query(Task)
+            .filter(Task.task_id == task.task_id, Task.status == TaskStatus.IN_REVIEW)
+            .update({Task.status: target_status}, synchronize_session=False)
+        )
+        if claimed != 1:
+            db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This submission was already reviewed.",
+            )
+        db.refresh(task)
 
         assigned_emp = db.query(Employee).filter(Employee.emp_id == task.assigned_to).first()
         milestone_status_result = None

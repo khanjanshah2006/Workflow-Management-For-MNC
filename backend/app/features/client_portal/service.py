@@ -4,7 +4,10 @@ Service layer for Client Portal (US-20, US-21, US-22, US-41, US-42).
 Business logic lives here; the router stays thin.
 """
 
+import mimetypes
+from html import escape
 from io import BytesIO
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import HTTPException, status
@@ -182,6 +185,9 @@ class ClientPortalService:
                 detail=f"Project with ID {project_id} not found.",
             )
 
+        # G-29: a PM may only change visibility on their own projects.
+        ClientPortalService._verify_pm_project_access(db, project, actor)
+
         old_val = {"is_team_visible_to_client": project.is_team_visible_to_client}
         updated = ClientPortalRepository.update_team_visibility(db, project, is_visible)
 
@@ -225,6 +231,9 @@ class ClientPortalService:
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Project not found.",
             )
+        if current_user.user_type != UserType.CLIENT:
+            # Only the project's own PM (or an admin) can export it (E-18).
+            ClientPortalService._verify_pm_project_access(db, project, current_user)
 
         total_ms, completed_ms = ClientPortalRepository.get_milestone_counts_for_project(
             db, project.project_id
@@ -373,7 +382,7 @@ class ClientPortalService:
     @staticmethod
     def _verify_pm_project_access(db: Session, project, current_user: UserAccount) -> None:
         """Allow ADMIN or the project's assigned Project Manager."""
-        if ClientPortalService._role_name(current_user) == "ADMIN":
+        if ClientPortalService._role_name(current_user) in ("ADMIN", "SYSTEM_ADMIN"):
             return
         pm = ClientPortalRepository.get_pm_by_account_id(db, current_user.account_id)
         if not pm or pm.pm_id != project.pm_id:
@@ -381,6 +390,73 @@ class ClientPortalService:
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Only the assigned Project Manager or Admin can manage project deliverables.",
             )
+
+    @staticmethod
+    def deliverable_download_url(deliverable: Deliverable) -> Optional[str]:
+        url = (deliverable.file_url or "").strip()
+        if not url:
+            return None
+        if url.lower().startswith(("http://", "https://")):
+            return url
+        return f"/api/v1/client/deliverables/{deliverable.deliverable_id}/file"
+
+    @staticmethod
+    def download_deliverable_file(
+        db: Session, deliverable_id: int, current_user: UserAccount
+    ) -> tuple[bytes, str, str]:
+        """Return (content, filename, media type) of a deliverable (R2-53).
+
+        Allowed for the client who owns the project, the project's PM and admins.
+        Files under the server's uploads folder are served as they are; when the
+        stored path has no file behind it (older demo data), a PDF with the
+        deliverable's details is returned instead, saying the original isn't stored.
+        """
+        deliverable = ClientPortalRepository.get_deliverable_by_id(db, deliverable_id)
+        if deliverable is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deliverable not found.")
+        project = ClientPortalRepository.get_project_by_id(db, deliverable.project_id)
+        if project is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deliverable not found.")
+        if ClientPortalService._role_name(current_user) == "CLIENT":
+            client = ClientPortalService._resolve_client(db, current_user)
+            if client.client_id != project.client_id:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Deliverable not found.")
+        else:
+            ClientPortalService._verify_pm_project_access(db, project, current_user)
+
+        stored_path = (deliverable.file_url or "").strip()
+        filename = Path(stored_path).name or f"deliverable-{deliverable.deliverable_id}.pdf"
+        uploads_root = (Path(__file__).resolve().parents[3] / "uploads").resolve()
+        if stored_path.startswith("/uploads/"):
+            candidate = (uploads_root / stored_path[len("/uploads/"):]).resolve()
+            if candidate.is_file() and uploads_root in candidate.parents:
+                media = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+                return candidate.read_bytes(), candidate.name, media
+
+        # No stored file: give a details sheet rather than a dead link.
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, title=deliverable.title)
+        styles = getSampleStyleSheet()
+        status_text = (
+            deliverable.status.value if hasattr(deliverable.status, "value") else str(deliverable.status)
+        )
+        submitted = deliverable.submitted_at.strftime("%d %b %Y") if deliverable.submitted_at else "-"
+        elements = [
+            Paragraph(escape(deliverable.title), styles["Title"]),
+            Paragraph(f"<b>Project:</b> {escape(project.name)} ({escape(project.project_code)})", styles["Normal"]),
+            Paragraph(f"<b>Version:</b> v{deliverable.version} &nbsp;|&nbsp; <b>Status:</b> {status_text} &nbsp;|&nbsp; <b>Submitted:</b> {submitted}", styles["Normal"]),
+            Spacer(1, 10),
+            Paragraph(escape(deliverable.description or "No description."), styles["Normal"]),
+            Spacer(1, 14),
+            Paragraph(
+                "The original file for this deliverable isn't stored on the server. "
+                "Ask your project manager for a copy.",
+                styles["Italic"],
+            ),
+        ]
+        doc.build(elements)
+        sheet_name = Path(filename).stem + ".pdf"
+        return buffer.getvalue(), sheet_name, "application/pdf"
 
     @staticmethod
     def _to_deliverable_out(
@@ -394,6 +470,7 @@ class ClientPortalService:
             title=deliverable.title,
             description=deliverable.description,
             file_url=deliverable.file_url,
+            download_url=ClientPortalService.deliverable_download_url(deliverable),
             version=deliverable.version,
             submitted_at=deliverable.submitted_at,
             status=(

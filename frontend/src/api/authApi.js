@@ -82,10 +82,13 @@ export const authApi = {
    * POST /api/v1/auth/change-password { current_password, new_password }
    */
   changePassword: async ({ currentPassword, newPassword }) => {
-    return apiClient.post("/api/v1/auth/change-password", {
+    const result = await apiClient.post("/api/v1/auth/change-password", {
       current_password: currentPassword,
       new_password: newPassword,
     });
+    // The server signs out every earlier session and returns a token for this one.
+    if (result?.access_token) setStoredToken(result.access_token);
+    return result;
   },
 
   /**

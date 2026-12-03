@@ -14,7 +14,7 @@ from io import BytesIO
 from typing import List
 
 from fastapi import APIRouter, Depends, Request, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.core.rbac import require_role
@@ -230,4 +230,30 @@ def submit_deliverable_feedback(
         payload=payload,
         current_user=current_user,
         ip_address=client_ip,
+    )
+
+
+@router.get(
+    "/deliverables/{deliverable_id}/file",
+    status_code=status.HTTP_200_OK,
+    summary="Download a deliverable file (US-22)",
+    description=(
+        "Streams a deliverable's file to the client who owns the project, the "
+        "project's PM, or an admin. Replaces the old static /uploads links, which "
+        "the web host refused (R2-53)."
+    ),
+)
+def download_deliverable_file(
+    deliverable_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserAccount = Depends(client_or_pm_guard),
+) -> Response:
+    content, filename, media_type = ClientPortalService.download_deliverable_file(
+        db=db, deliverable_id=deliverable_id, current_user=current_user
+    )
+    safe_name = "".join(ch for ch in filename if ch.isalnum() or ch in "._-") or "deliverable.pdf"
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{safe_name}"'},
     )
