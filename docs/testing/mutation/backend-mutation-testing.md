@@ -15,9 +15,9 @@
 | Test Suite (Baseline → Final) | `750 passed` → `762 passed` (0 failed, 0 skipped) |
 | Total Mutants Generated | `19,198` |
 | Evaluated | `19,198` (`100%`) |
-| Killed (`🎉`) | `12,429` |
-| Survived (`🙁`) | `5,665` |
-| No Tests / Not Covered (`🫥`) | `1,104` |
+| Killed | `12,429` |
+| Survived | `5,665` |
+| No Tests / Not Covered  | `1,104` |
 | Timeouts / Suspicious | `0` / `0` |
 | **Standard Mutation Score** | **68.69%** (`12,429 / (12,429 + 5,665) × 100`) |
 
