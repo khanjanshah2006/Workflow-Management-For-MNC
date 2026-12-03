@@ -1,4 +1,4 @@
- # WorkSphere — Object Design Document
+# WorkSphere — Object Design Document
 
 **Class, object and component design for the implemented system (Sprints 1–5)**
 
