@@ -668,14 +668,15 @@ def test_cancel_only_pending_and_only_owner(client, db):
     # 3. Trying to cancel already CANCELLED request -> 400
     res_again = client.put(f"/api/v1/leave/requests/{req.leave_id}/cancel")
     assert res_again.status_code == 400
-    assert res_again.json()["detail"] == "Only pending requests can be cancelled"
+    assert res_again.json()["detail"] == "Only pending requests, or approved leave that hasn't started yet, can be cancelled"
 
-    # 4. Trying to cancel APPROVED request -> 400
+    # 4. Trying to cancel APPROVED leave that has already started -> 400
+    #    (approved leave in the future can be cancelled: E-9)
     approved_req = LeaveRequest(
         emp_id=emp_alice.emp_id,
         leave_type_id=lt.leave_type_id,
-        start_date=date(2026, 12, 8),
-        end_date=date(2026, 12, 10),
+        start_date=date.today() - timedelta(days=1),
+        end_date=date.today() + timedelta(days=1),
         total_days=3,
         reason="Approved trip.",
         status=LeaveStatus.APPROVED,
@@ -685,7 +686,23 @@ def test_cancel_only_pending_and_only_owner(client, db):
 
     res_app_cancel = client.put(f"/api/v1/leave/requests/{approved_req.leave_id}/cancel")
     assert res_app_cancel.status_code == 400
-    assert res_app_cancel.json()["detail"] == "Only pending requests can be cancelled"
+    assert res_app_cancel.json()["detail"] == "Only pending requests, or approved leave that hasn't started yet, can be cancelled"
+
+    # 5. Approved leave that hasn't started yet -> cancelled (E-9)
+    future_req = LeaveRequest(
+        emp_id=emp_alice.emp_id,
+        leave_type_id=lt.leave_type_id,
+        start_date=date.today() + timedelta(days=30),
+        end_date=date.today() + timedelta(days=31),
+        total_days=2,
+        reason="Approved future trip.",
+        status=LeaveStatus.APPROVED,
+    )
+    db.add(future_req)
+    db.commit()
+    res_future = client.put(f"/api/v1/leave/requests/{future_req.leave_id}/cancel")
+    assert res_future.status_code == 200
+    assert res_future.json()["status"] == "CANCELLED"
 
 
 # -----------------------------------------------------------------------------

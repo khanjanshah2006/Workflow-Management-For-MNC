@@ -1,8 +1,10 @@
 from datetime import date
 from typing import Optional, Any
 from uuid import UUID
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
+from app.core.validators import validate_joining_date, validate_person_name, validate_phone
+from app.core.security import PASSWORD_RULES_TEXT, validate_password_strength
 from app.models.enums import CommonStatus, UserType
 
 
@@ -45,11 +47,33 @@ class EmployeeCreate(BaseModel):
     dept_id: Optional[int] = Field(None, description="Department ID the employee belongs to")
     date_of_joining: date = Field(..., description="Official date of joining")
     initial_password: Optional[str] = Field(
-        None, min_length=6, max_length=100, description="Optional custom initial password; auto-generated if omitted"
+        None, description="Optional custom initial password; auto-generated if omitted. " + PASSWORD_RULES_TEXT
     )
     user_type: Optional[UserType] = Field(
         default=UserType.EMPLOYEE, description="System user role (EMPLOYEE, PM, HR, ADMIN)"
     )
+
+    @field_validator("full_name")
+    @classmethod
+    def _clean_name(cls, v: str) -> str:
+        return validate_person_name(v)
+
+    @field_validator("phone")
+    @classmethod
+    def _clean_phone(cls, v: Optional[str]) -> Optional[str]:
+        return validate_phone(v)
+
+    @field_validator("date_of_joining")
+    @classmethod
+    def _joining_window(cls, v: date) -> date:
+        return validate_joining_date(v)
+
+    @field_validator("initial_password")
+    @classmethod
+    def strong_initial_password(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or v == "":
+            return None
+        return validate_password_strength(v)
 
 
 class EmployeeStatusUpdate(BaseModel):
